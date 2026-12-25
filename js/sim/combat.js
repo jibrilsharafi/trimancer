@@ -3,7 +3,7 @@ import { H, rnd } from './math.js';
 import { keep } from './near.js';
 import { TUNE } from './tuning.js';
 import { gem, heart } from './pickups.js';
-import { both, cnt, killXp, pw, shCap } from './rules.js';
+import { both, cnt, killXp, pure, pw, shCap } from './rules.js';
 
 export const safe = m => m.air > 0;
 
@@ -35,7 +35,7 @@ export function hurt(w, m, d, by, dot) {
   const src = w.mages[by],
     foe = src && src !== m;
   if (foe) {
-    d *= 1 + TUNE.style.heat * src.heat * pw(src);
+    d *= pure(src.picks) * (1 + TUNE.style.heat * src.heat * pw(src));
     if (cnt(src, 'W') > 1 && (m.slow > 0 || m.frz > 0)) d *= 1.2;
     src.dealt += Math.min(d, m.hp);
     if (!dot && src.alive) {

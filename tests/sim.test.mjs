@@ -44,3 +44,12 @@ test('every spell and ultimate can be cast', () => {
     assert.equal(seen.has('ult'), picks.length === 4, picks);
   }
 });
+
+test('three equal elements hit harder, a mix does not', () => {
+  assert.equal(SIM.pure('FFW'), 1);
+  assert.equal(SIM.pure('FF'), 1);
+  for (const e of 'FWE') {
+    assert.ok(SIM.pure(e.repeat(3)) > 1);
+    assert.equal(SIM.pure(e.repeat(3) + 'W'), SIM.pure(e.repeat(3)), 'the ultimate keeps it');
+  }
+});

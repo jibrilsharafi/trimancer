@@ -1,6 +1,6 @@
 // Guide: spell builder and reference tabs.
 import * as SIM from '../sim/index.js';
-import { EL, ULTD, describe } from '../core/content.js';
+import { EL, PETS, pureText, ULTD, describe } from '../core/content.js';
 import { $, ic, show } from '../core/dom.js';
 import { save } from '../core/save.js';
 import { mode } from '../core/state.js';
@@ -73,6 +73,8 @@ const WIKI = {
     ]
       .map(([e, t, l]) => `<h3>${ic(e)}${t}</h3>${dl(l)}`)
       .join('') +
+    `<h3>Three of the same</h3><p>A spell made of one element has no reactions of its own, so all its damage is higher.</p>` +
+    dl([...'FWE'].map(e => [EL[e], pureText(e.repeat(3)).split(': ')[1]])) +
     `<h3>Reactions</h3><p>They need a status already on the enemy. If you own both elements they hit 60% harder.</p>` +
     dl([
       ['Steam', 'Water on a burning enemy. 22 area damage'],

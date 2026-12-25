@@ -1,6 +1,6 @@
 // In-match buttons, level menu and upgrade values.
 import * as SIM from '../sim/index.js';
-import { MAPS, PERK, ROM, SKILL, STEP, STY, UPS, upIcon, upName } from '../core/content.js';
+import { MAPS, PERK, pureText, ROM, SKILL, STEP, STY, UPS, upIcon, upName } from '../core/content.js';
 import { $, esc, ic } from '../core/dom.js';
 import { me, net, w } from '../core/state.js';
 import { demo } from './flow.js';
@@ -56,6 +56,7 @@ export function hud(force) {
           `<li>${ic(e)}<span>${STY[e]} ${ROM[SIM.cnt(p, e) - 1]}<br><span style="font-size:13px;color:var(--dim)">${PERK[e][SIM.cnt(p, e) - 1]}</span></span><span></span></li>`,
       )
       .join('') +
+    (SIM.pure(p.picks) > 1 ? `<li>${ic(p.picks[0])}<span>${pureText(p.picks)}</span><span></span></li>` : '') +
     Object.keys(UPS)
       .map(k => {
         const n = p.up[k] || 0;
@@ -69,7 +70,7 @@ function stat(p, o, n) {
   const s = SIM.spell(p.picks, { ...p.up, [o]: n }),
     q = 1 + n * SIM.TUNE.up[o];
   return {
-    dmg: [s.dmg * SIM.hitDamage(p.picks[0]), 0, ''],
+    dmg: [s.dmg * SIM.hitDamage(p.picks[0]) * SIM.pure(p.picks), 0, ''],
     rate: [s.cd, 2, ' s'],
     range: [s.range, 0, ' m'],
     size: [s.size * 100, 0, '%'],

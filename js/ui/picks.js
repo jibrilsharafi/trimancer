@@ -1,6 +1,6 @@
 // Upgrade and element choices during a match.
 import * as SIM from '../sim/index.js';
-import { PERK, ROM, STEP, STY, ULTD, upIcon, upName } from '../core/content.js';
+import { PERK, pureText, ROM, STEP, STY, ULTD, upIcon, upName } from '../core/content.js';
 import { $, ic } from '../core/dom.js';
 import { save, store } from '../core/save.js';
 import { me, pickAsk, setPickAsk } from '../core/state.js';
@@ -42,8 +42,9 @@ function explain(i) {
     n = p.picks.length,
     u = el && n === 3 && SIM.recipe(p.picks + o),
     l = p.up[o] || 0;
+  const pure = el && n === 2 && SIM.pure(p.picks + o) > 1;
   $('tip').innerHTML = el
-    ? `<b>${u ? SIM.ULT[u] : STEP[n][o]}</b><br>${u ? ULTD[u] : STEP[n]['d' + o]}.<br>${STY[o]} ${ROM[SIM.cnt(p, o)]}: ${PERK[o][SIM.cnt(p, o)]}.${n === 2 ? `<br>Completes ${SIM.NAMES[p.picks + o]}.` : ''}`
+    ? `<b>${u ? SIM.ULT[u] : STEP[n][o]}</b><br>${u ? ULTD[u] : STEP[n]['d' + o]}.<br>${STY[o]} ${ROM[SIM.cnt(p, o)]}: ${PERK[o][SIM.cnt(p, o)]}.${pure ? `<br>${pureText(p.picks + o)}.` : ''}${n === 2 ? `<br>Completes ${SIM.NAMES[p.picks + o]}.` : ''}`
     : `<b>${upName(p, o)[0]}, level ${l} of ${SIM.MAXUP}</b><br>${upName(p, o)[1]}.<br>${change(p, o, l, l + 1)}`;
   // Under the cards when they are at the top, over them when they are beside the thumb
   const box = $('pick').firstElementChild.getBoundingClientRect(),
@@ -68,7 +69,7 @@ export function askPick() {
   $('next').innerHTML = p.offer
     .map((o, i) =>
       el
-        ? `<button class="${o}" data-i="${i}">${ic(o)}<b>${n === 3 ? SIM.ULT[SIM.recipe(p.picks + o)] : STEP[n][o]}</b><span>${STY[o]} ${ROM[SIM.cnt(p, o)]}</span></button>`
+        ? `<button class="${o}" data-i="${i}">${ic(o)}<b>${n === 3 ? SIM.ULT[SIM.recipe(p.picks + o)] : STEP[n][o]}</b><span>${n === 2 && SIM.pure(p.picks + o) > 1 ? pureText(p.picks + o) : `${STY[o]} ${ROM[SIM.cnt(p, o)]}`}</span></button>`
         : `<button class="up" data-i="${i}">${ic(upIcon(p, o))}<b>${upName(p, o)[0]}</b><span>${change(p, o, p.up[o] || 0, (p.up[o] || 0) + 1)}</span></button>`,
     )
     .join('');

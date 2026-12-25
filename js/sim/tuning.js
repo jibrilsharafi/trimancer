@@ -2,6 +2,8 @@
 export const TUNE = {
   power: 2.3, // multiplies all spell damage
   heal: 80, // health from a heart
+  // Damage of three equal elements, against the reactions and styles that a mix has
+  pure: { F: 1.5, W: 1.15, E: 1.05 },
   ultCooldown: 16,
   // First element: how the shot flies
   form: {
