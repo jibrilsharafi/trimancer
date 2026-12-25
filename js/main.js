@@ -129,7 +129,7 @@ function boot(d) {
     hud(true);
   } else demo();
   openInvite();
-  window.trimancer = {
+  window.wizardRage = {
     get world() {
       return w;
     },

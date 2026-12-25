@@ -3,7 +3,7 @@
   background: linear-gradient(#0f353ce6, #0f353c00 34%, #0f353c00 52%, #0c272df2 78%);
 }
 #home h1 {
-  font-size: clamp(58px, 19vw, 104px);
+  font-size: clamp(48px, 17vw, 104px);
   text-align: center;
   margin-top: max(3vh, 52px);
   text-shadow: 0 4px 0 #07191d;

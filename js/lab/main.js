@@ -231,7 +231,7 @@ $('export').onclick = async () => {
     if (!r.ok) throw Error(r.status === 404 ? 'start the project with npm start' : await r.text());
     const a = document.createElement('a');
     a.href = URL.createObjectURL(await r.blob());
-    a.download = 'trimancer.html';
+    a.download = 'wizard-rage.html';
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
     $('status').textContent = '';

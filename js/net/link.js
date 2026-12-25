@@ -11,7 +11,7 @@
 // networks that refuse direct connections (PeerJS's own default ones no longer exist).
 const ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }];
 
-const PREFIX = 'trimancer-v2-',
+const PREFIX = 'wizard-rage-v2-',
   HOST = 'host',
   FAST = ['s', 'i'],
   FROM_GUEST = ['nm', 'el', 'cc', 'i'],
@@ -28,8 +28,8 @@ const pick = (o, keep) => Object.fromEntries(Object.entries(o || {}).filter(([k]
 function guestId() {
   const fresh = 'g' + Math.random().toString(36).slice(2, 12);
   try {
-    const id = sessionStorage.getItem('trimancer.guest') || fresh;
-    sessionStorage.setItem('trimancer.guest', id);
+    const id = sessionStorage.getItem('wizard-rage.guest') || fresh;
+    sessionStorage.setItem('wizard-rage.guest', id);
     return id;
   } catch {
     return fresh;

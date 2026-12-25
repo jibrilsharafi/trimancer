@@ -54,6 +54,6 @@ export async function bundle() {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const page = await bundle();
   await mkdir(new URL('dist/', ROOT), { recursive: true });
-  await writeFile(new URL('dist/trimancer.html', ROOT), page);
-  console.log(`dist/trimancer.html, ${Math.round(Buffer.byteLength(page) / 1024)} KB`);
+  await writeFile(new URL('dist/wizard-rage.html', ROOT), page);
+  console.log(`dist/wizard-rage.html, ${Math.round(Buffer.byteLength(page) / 1024)} KB`);
 }

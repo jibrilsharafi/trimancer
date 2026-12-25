@@ -209,7 +209,7 @@ const doJoin = () => {
 async function invite() {
   const url = `${location.origin}${location.pathname}#join=${net.code}`;
   try {
-    if (navigator.share) await navigator.share({ title: 'Trimancer', url });
+    if (navigator.share) await navigator.share({ title: 'Wizard Rage', url });
     else {
       await navigator.clipboard.writeText(url);
       lobMsg('Link copied');

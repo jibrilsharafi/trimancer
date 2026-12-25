@@ -1,14 +1,14 @@
 <div align="center">
 
-# Trimancer
+# Wizard Rage
 
 **Up to 100 mages, one storm. You cast where you walk.**
 
 A battle royale you play with one thumb, straight in the browser. Nothing to install, no account.
 
-### [▶ Play now](https://jibrilsharafi.github.io/trimancer/)
+### [▶ Play now](https://jibrilsharafi.github.io/wizard-rage/)
 
-<a href="https://jibrilsharafi.github.io/trimancer/"><img src="docs/battle.gif" alt="Mages trading spells and ultimates in a snowy field and between lava rivers" width="640"></a>
+<a href="https://jibrilsharafi.github.io/wizard-rage/"><img src="docs/battle.gif" alt="Mages trading spells and ultimates in a snowy field and between lava rivers" width="640"></a>
 
 </div>
 
@@ -42,7 +42,7 @@ npm ci
 npm start      # game on http://localhost:8471/, balance lab on /lab.html
 npm run lan    # same, open to every device on the Wi-Fi
 npm test
-npm run build  # the whole game in one file, dist/trimancer.html
+npm run build  # the whole game in one file, dist/wizard-rage.html
 npm run tree   # redraw the spell tree above
 ```
 

@@ -22,12 +22,13 @@ const SECTIONS = [
   ['Gain per upgrade level', /^up\.(?!hp)/, ([, k]) => (k === 'style' ? 'Style' : UPS[k][0])],
   ['Ultimate damage, 1 is normal', /^ult\./, ([, k]) => `${ULT[k]}`],
 ];
-const KEY = 'trimancer.lab';
+const KEY = 'wizard-rage.lab',
+  OLD_KEY = 'trimancer.lab'; // changes saved before the game was renamed
 
 export function tuningForm(root, onChange) {
   let changes = {};
   try {
-    const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+    const saved = JSON.parse(localStorage.getItem(KEY) ?? localStorage.getItem(OLD_KEY) ?? '{}');
     for (const k in saved) if (k in DEFAULTS && Number.isFinite(saved[k])) changes[k] = saved[k];
   } catch {}
   const inputs = new Map();
