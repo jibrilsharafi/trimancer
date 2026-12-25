@@ -21,6 +21,9 @@ export const EVS = [
   'ult',
   'mist',
   'magma',
+  'arrow',
+  'mend',
+  'guard',
 ];
 
 export const BK = ['blast', 'meteor', 'nova', 'quake', 'collapse', 'steam'];

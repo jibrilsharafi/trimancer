@@ -152,7 +152,8 @@ export function readSnap(s) {
         e.f = m ? m.picks[0] : 'F';
       }
       if (c === 'pick') e.f = PK[v];
-      if (c === 'xp' || c === 'heart') e.d = v;
+      if (c === 'xp' || c === 'heart' || c === 'mend') e.d = v;
+      if (c === 'guard' && m) m.wait = SIM.PET.golem.every;
       if (c === 'ult') e.k = SIM.recipe(m ? m.picks.padEnd(4, 'F') : 'FFFF');
     }
     w.ev.push(e);
@@ -233,6 +234,7 @@ export function puppet(i, dt) {
   for (const k of ['cd', 'ucd', 'rec']) if (p[k] > 0) p[k] -= dt;
   for (const m of w.mages) {
     if (!m.alive) continue;
+    if (m.wait > 0) m.wait -= dt;
     if (m === p && !(m.air > 0)) {
       SIM.walk(w, m, i, dt);
       continue;

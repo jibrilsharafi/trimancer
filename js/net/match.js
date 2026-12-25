@@ -3,10 +3,11 @@ import * as SIM from '../sim/index.js';
 import { cleanCountry, country } from '../core/country.js';
 import { show } from '../core/dom.js';
 import { customSkill, selectedMap, selectedSkill } from '../core/progress.js';
-import { save } from '../core/save.js';
 import { floats, fresh, net, setMeId, setMode, setPickAsk, setWait, setWorld, w } from '../core/state.js';
 import { cleanMap, cleanName } from './codec.js';
-import { cleanCustom, cleanFocus, CUSTOM_BASE } from '../sim/custom.js';
+import { cleanCustom, CUSTOM_BASE } from '../sim/custom.js';
+import { cleanPet } from '../sim/pets.js';
+import { myPet } from '../ui/pets.js';
 import { myPeer, seen } from './room.js';
 import { buildWorld } from '../render/world.js';
 import { hud } from '../ui/hud.js';
@@ -23,7 +24,7 @@ function begin(g, ps, id) {
   const skill = Number.isInteger(g.skill) && g.skill >= 0 && g.skill <= 3 ? g.skill : 1;
   setWorld(SIM.create({
     seed: g.sd | 0, humans: ps.map(p => p[2]), map: cleanMap(g.mp), skill, custom,
-    focuses: ps.map(p => cleanFocus(p[4])),
+    pets: ps.map(p => p[4]),
   }));
   ps.forEach((p, i) => {
     w.mages[i].name = cleanName(p[1]);
@@ -49,8 +50,8 @@ export function hostStart() {
   if (!cl.length) return;
   const sd = (Math.random() * 1e6) | 0,
     ps = [
-      [me0, net.nm, net.el, country(), cleanFocus(save.focus)],
-      ...cl.map(p => [p.peer, cleanName(p.presence.nm), el(p), cleanCountry(p.presence.cc), cleanFocus(p.presence.focus)]),
+      [me0, net.nm, net.el, country(), myPet()],
+      ...cl.map(p => [p.peer, cleanName(p.presence.nm), el(p), cleanCountry(p.presence.cc), cleanPet(p.presence.pet)]),
     ];
   Object.assign(net, {
     gid: 1 + ((Math.random() * 8e8) | 0),
@@ -72,7 +73,7 @@ export function hostStart() {
 export function joinMatch(g, i) {
   const ps = g.ps
     .slice(0, 4)
-    .map(q => [String(q[0]), cleanName(q[1]), ['F', 'W', 'E'].includes(q[2]) ? q[2] : 'F', q[3], cleanFocus(q[4])]);
+    .map(q => [String(q[0]), cleanName(q[1]), ['F', 'W', 'E'].includes(q[2]) ? q[2] : 'F', q[3], cleanPet(q[4])]);
   Object.assign(net, {
     gid: g.id,
     n: 0,

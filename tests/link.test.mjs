@@ -71,12 +71,12 @@ test('host and guests share values, and the host passes them on', async t => {
   t.after(() => [a, b, host].forEach(r => r.leave()));
   const idA = a.peers().find(p => p.sameTab).peer;
   host.presence({ r: 'h', mp: 2 });
-  a.presence({ nm: 'Ada', r: 'h', focus: 4, i: [1] });
+  a.presence({ nm: 'Ada', r: 'h', pet: 'owl', i: [1] });
   await settle();
   assert.equal(value(b, 'host').mp, 2);
   assert.equal(value(b, idA).nm, 'Ada');
   assert.equal(value(host, idA).r, 'c', 'a guest cannot claim to be the host');
-  assert.equal(value(host, idA).focus, 4);
+  assert.equal(value(host, idA).pet, 'owl');
   assert.deepEqual(value(host, idA).i, [1]);
   assert.equal(value(b, idA).i, undefined, 'inputs go to the host only');
   host.presence({ s: 'snapshot 1' });
