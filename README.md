@@ -1,12 +1,33 @@
+<div align="center">
+
 # Trimancer
 
-A mage battle royale for the phone browser. Walk with one thumb, cast where you walk, and mix fire, water and earth into 27 spells. Play against bots or with up to three friends.
+**70 mages, one storm. You cast where you walk.**
 
-**[Play now](https://jibrilsharafi.github.io/trimancer/)**
+A battle royale you play with one thumb, straight in the browser. Nothing to install, no account.
+
+### [▶ Play now](https://jibrilsharafi.github.io/trimancer/)
+
+<a href="https://jibrilsharafi.github.io/trimancer/"><img src="docs/battle.gif" alt="Mages trading spells and ultimates in a snowy field and between lava rivers" width="640"></a>
+
+</div>
+
+## Mix three elements
+
+Start with fire, water or earth and add more as you level up. The order matters, so three picks make **27 different spells**, and a fourth unlocks your ultimate. Elements also react with each other on the ground and on your enemies, into steam, magma and shattering ice.
+
+| Wildlands | Labyrinth | Lava Isles |
+| :---: | :---: | :---: |
+| <img src="docs/wildlands.jpg" alt="A steam blast on the snow" width="240"> | <img src="docs/labyrinth.jpg" alt="Tidal waves between hedges" width="240"> | <img src="docs/lava-isles.jpg" alt="Ice spikes next to a lava river" width="240"> |
+
+- **Three maps**, each with its own walls, lava, ice, bushes and jump pads
+- **Bots from Easy to Master**, marked with 🤖
+- **Up to four friends** in the same match, everyone against everyone
+- **A guide in the game** where you can try every spell
 
 ## Play with friends
 
-Tap Friends, create a game and send the invite link. Phones connect directly to each other over WebRTC, and the phone that created the game runs the match, so keep that page open. [PeerJS](https://peerjs.com) only introduces the phones to each other.
+Tap **Friends**, create a game and send the invite link. Phones connect directly to each other over WebRTC, and the phone that created the game runs the match, so keep that page open. [PeerJS](https://peerjs.com) only introduces the phones to each other.
 
 ## Develop
 
