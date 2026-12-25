@@ -7,7 +7,7 @@
 body { font: 16px system-ui, sans-serif; background: #0c272d; color: #fff3d9; }
 canvas { display: none; }
 figure { display: inline-block; margin: 8px; }
-img { display: block; width: 280px; border-radius: 12px; }
+img { display: block; width: 440px; border-radius: 12px; }
 a { color: #ffe08a; }
 </style>
 </head>
@@ -24,31 +24,43 @@ import { setWorld } from '../js/core/state.js';
 import { initScene, R3 } from '../js/render/scene.js';
 import { buildWorld } from '../js/render/world.js';
 
-const W = 640,
-  H = 320;
+const W = 960,
+  H = 540;
+// Where the camera looks and from how far, so that each picture shows what makes the map special
+const SHOT = [
+  { z: 4, far: 150 }, // Wildlands
+  { z: 2, far: 135 }, // Labyrinth
+  { z: 4, far: 105 }, // Lava Isles
+  { z: 1, far: 62 }, // Courtyard
+  { z: 0, far: 96 }, // Frozen Lake
+];
 initScene();
 const { ren, sc, cam, T } = R3;
-ren.setPixelRatio(1);
+ren.setPixelRatio(2); // drawn twice as big, then made smaller, for clean edges
 ren.setSize(W, H, false);
 cam.fov = 30;
 cam.far = 900;
 cam.aspect = W / H;
 cam.updateProjectionMatrix();
-sc.fog = null;
-sc.background = new T.Color(0x0c272d);
+sc.background = new T.Color(0x174a50);
 for (const o of [R3.storm, R3.wall, R3.mine, R3.pm, R3.gm]) o.visible = false;
+const small = document.createElement('canvas');
+small.width = W;
+small.height = H;
+const pen = small.getContext('2d');
+pen.imageSmoothingQuality = 'high';
 
 SIM.ARENA.forEach((arena, map) => {
+  const { x = 0, z, far } = SHOT[map];
   setWorld(SIM.create({ seed: 35, map }));
   buildWorld();
   for (const m of R3.mages) m.g.visible = false;
-  // The map sits to the right, the card writes its name on the left
-  const far = Math.max(arena.hx * 1.28, arena.hz * 1.62) / Math.tan((cam.fov * Math.PI) / 360) / cam.aspect,
-    x = -far * 0.13;
-  cam.position.set(x, far * 0.95, far * 0.9);
-  cam.lookAt(x, 0, arena.hz * 0.09);
+  sc.fog = new T.Fog(0x174a50, far * 1.1, far * 2.4);
+  cam.position.set(x, far * 0.62, z + far * 0.78);
+  cam.lookAt(x, 0, z);
   ren.render(sc, cam);
-  const url = ren.domElement.toDataURL('image/webp', 0.82),
+  pen.drawImage(ren.domElement, 0, 0, W, H);
+  const url = small.toDataURL('image/webp', 0.85),
     box = document.createElement('figure'),
     img = new Image(),
     link = document.createElement('a');
