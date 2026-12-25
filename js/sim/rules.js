@@ -30,21 +30,13 @@ export const main = m => {
 /** Seconds between two ultimates. Short in practice, where nobody wants to wait. */
 export const ultCooldown = (w, m) => (w.practice ? 4 : TUNE.ultCooldown / (1 + (m.up.rate || 0) * TUNE.up.rate));
 
-/** What the focus slider asks for: offense at one end, survival at the other. */
-export const LEAN = [
-  ['dmg', 'rate', 'size'],
-  ['hp', 'move', 'style'],
-];
-
 export function offer(w, m) {
   // upgrades lean toward the style you are building
   if (ptype(m) === 'el') return ['F', 'W', 'E'];
   const f = FAV[main(m)],
-    lean = (m.focus ?? 2) - 2,
-    wanted = lean ? LEAN[lean < 0 ? 0 : 1] : [],
     a = Object.keys(TUNE.up)
       .filter(k => (m.up[k] || 0) < MAXUP)
-      .flatMap(k => Array(1 + (k === 'style' || f.includes(k) ? 1 : 0) + (wanted.includes(k) ? 2 * Math.abs(lean) : 0)).fill(k)),
+      .flatMap(k => Array(k === 'style' || f.includes(k) ? 2 : 1).fill(k)),
     o = [];
   while (o.length < 3 && a.length) {
     const k = a.splice((rnd(w) * a.length) | 0, 1)[0];

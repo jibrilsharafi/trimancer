@@ -21,8 +21,6 @@ export function cleanCustom(value) {
   };
 }
 
-export const cleanFocus = value => (Number.isInteger(value) && value >= 0 && value <= 4 ? value : 2);
-
 const at = i => [i % GRID_SIZE, Math.floor(i / GRID_SIZE)];
 const isWall = (grid, x, y) => x >= 0 && y >= 0 && x < GRID_SIZE && y < GRID_SIZE && grid[y * GRID_SIZE + x] === 'w';
 

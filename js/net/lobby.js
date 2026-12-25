@@ -11,9 +11,9 @@ import { hostStart, joinMatch } from './match.js';
 import { openRoom } from './link.js';
 import { myPeer, seen } from './room.js';
 import { keepAwake } from './wake.js';
-import { cleanFocus, CUSTOM_BASE } from '../sim/custom.js';
+import { CUSTOM_BASE } from '../sim/custom.js';
 import { myArena } from '../ui/custom.js';
-import { demo, drawFocus } from '../ui/flow.js';
+import { demo } from '../ui/flow.js';
 import { drawMaps, mapNow, onLocked } from '../ui/maps.js';
 import { beforeMatch } from '../ui/tutorial.js';
 import { drawPets, myPet } from '../ui/pets.js';
@@ -277,12 +277,6 @@ export function initLobby() {
     if (wantsCustom && !net.custom) lobMsg('Your arena has closed ground. Open a gap in Custom game first.');
     publishArena();
     renderLobby();
-  };
-  $('lobbyFocus').oninput = () => {
-    save.focus = cleanFocus(Number($('lobbyFocus').value));
-    store();
-    drawFocus('lobbyFocus', save.focus);
-    if (net) net.rm.presence({ focus: save.focus });
   };
   $('invite').onclick = invite;
   // A link only helps when friends can open this page too

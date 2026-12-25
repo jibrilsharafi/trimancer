@@ -15,12 +15,11 @@ const world = (g, more) => create({ seed: 33, custom: { name: 'Test', grid: g, m
 
 test('host and guest build the same arena from the blueprint', () => {
   const custom = { name: 'Test', mages: 20, grid: grid({ w: [[0, 0]], b: [[1, 0]], i: [[2, 0]], l: [[3, 0]], r: [[5, 0]], p: [[6, 0]], s: [[7, 0]] }) };
-  const opts = { seed: 33, custom, skill: 3, humans: ['F', 'W'], focuses: [0, 4] };
+  const opts = { seed: 33, custom, skill: 3, humans: ['F', 'W'] };
   const host = create(opts),
     guest = create({ ...opts, custom: JSON.parse(JSON.stringify(cleanCustom(custom))) });
   assert.deepEqual(host, guest);
   assert.equal(host.mages.length, 20);
-  assert.equal(host.mages[1].focus, 4);
   assert.deepEqual(host.areas.map(a => a.t), ['bush', 'ice', 'lava']);
   assert.equal(host.pads.length, 1);
   assert.equal(host.shrines.length, 2);
@@ -67,22 +66,6 @@ test('closed rooms are found', () => {
   assert.deepEqual(sealedTiles(grid({ w: ring })), [CENTER]);
   assert.deepEqual(sealedTiles(grid({ w: ring.slice(1) })), [], 'a missing corner is a way out');
   assert.deepEqual(sealedTiles(EMPTY_GRID), []);
-});
-
-test('the focus slider changes which upgrades come up', () => {
-  const share = focus => {
-    let n = 0;
-    for (let seed = 1; seed <= 200; seed++) {
-      const w = create({ seed, map: 3, player: 'F', focuses: [focus] }),
-        m = w.mages[0];
-      m.lvl = 2;
-      step(w, {}, 1 / 60);
-      n += m.offer.filter(o => ['hp', 'move', 'style'].includes(o)).length;
-    }
-    return n;
-  };
-  const [attack, even, survive] = [0, 2, 4].map(share);
-  assert.ok(attack < even && even < survive, `${attack} ${even} ${survive}`);
 });
 
 test('levels and shrines stay off in practice and work in the tutorial', () => {

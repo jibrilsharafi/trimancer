@@ -1,7 +1,7 @@
 // Builds a new match: walls, rivers, rocks, pads and mages.
 import { biome, hitWall, inside } from './arena.js';
 import { ARENA, BOTS } from './constants.js';
-import { cleanCustom, cleanFocus, CUSTOM_BASE, placeTiles } from './custom.js';
+import { cleanCustom, CUSTOM_BASE, placeTiles } from './custom.js';
 import { H, rnd } from './math.js';
 import { gem, heart } from './pickups.js';
 import { cleanPet } from './pets.js';
