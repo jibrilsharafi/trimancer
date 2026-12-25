@@ -249,6 +249,15 @@
   display: flex;
   font-size: 20px;
 }
+.ults span > .i:first-child {
+  font-size: 40px;
+}
+.ults span i {
+  flex: 1;
+}
+.ults span {
+  align-items: center;
+}
 .ults small {
   font-size: 15px;
   color: var(--dim);

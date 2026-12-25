@@ -4,6 +4,7 @@ import { PERK, pureText, ROM, STEP, STY, ULTD, upIcon, upName } from '../core/co
 import { $, ic } from '../core/dom.js';
 import { save, store } from '../core/save.js';
 import { me, pickAsk, setPickAsk } from '../core/state.js';
+import { ultIcon } from '../core/ult-icons.js';
 import { change } from './hud.js';
 import { hideTip, setTipT, toast } from './widgets.js';
 
@@ -69,7 +70,7 @@ export function askPick() {
   $('next').innerHTML = p.offer
     .map((o, i) =>
       el
-        ? `<button class="${o}" data-i="${i}">${ic(o)}<b>${n === 3 ? SIM.ULT[SIM.recipe(p.picks + o)] : STEP[n][o]}</b><span>${n === 2 && SIM.pure(p.picks + o) > 1 ? pureText(p.picks + o) : `${STY[o]} ${ROM[SIM.cnt(p, o)]}`}</span></button>`
+        ? `<button class="${o}" data-i="${i}">${n === 3 ? ultIcon(SIM.recipe(p.picks + o)) : ic(o)}<b>${n === 3 ? SIM.ULT[SIM.recipe(p.picks + o)] : STEP[n][o]}</b><span>${n === 2 && SIM.pure(p.picks + o) > 1 ? pureText(p.picks + o) : `${STY[o]} ${ROM[SIM.cnt(p, o)]}`}</span></button>`
         : `<button class="up" data-i="${i}">${ic(upIcon(p, o))}<b>${upName(p, o)[0]}</b><span>${change(p, o, p.up[o] || 0, (p.up[o] || 0) + 1)}</span></button>`,
     )
     .join('');

@@ -155,6 +155,8 @@ function initAccount() {
     drawLooks();
     drawPets();
     show('account');
+    $('robe').querySelector('[aria-pressed=true]').scrollIntoView({ block: 'nearest', inline: 'center' });
+    $('account').querySelector('.sheet').scrollTop = 0;
   };
   $('profileName').onchange = () => {
     const typed = $('profileName').value.trim();

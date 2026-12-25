@@ -1,8 +1,9 @@
 // In-match buttons, level menu and upgrade values.
 import * as SIM from '../sim/index.js';
-import { MAPS, PERK, pureText, ROM, SKILL, STEP, STY, UPS, upIcon, upName } from '../core/content.js';
+import { MAPS, PERK, pureText, ROM, SKILL, STEP, STY, ULTD, UPS, upIcon, upName } from '../core/content.js';
 import { $, esc, ic } from '../core/dom.js';
 import { me, net, w } from '../core/state.js';
+import { ultIcon } from '../core/ult-icons.js';
 import { demo } from './flow.js';
 import { stopTutorial } from './tutorial.js';
 import { openBook } from './guide.js';
@@ -11,7 +12,8 @@ import { mmss } from './widgets.js';
 export const spellName = p =>
   SIM.NAMES[p.picks.slice(0, 3)] || [STEP[0][p.picks[0]], STEP[1][p.picks[1]]].filter(Boolean).join(' + ');
 
-let hk = '';
+let hk = '',
+  ultShown = '';
 
 export function hud(force) {
   const p = me(),
@@ -25,7 +27,14 @@ export function hud(force) {
   const U = $('ult');
   U.hidden = p.picks.length < 4;
   if (!U.hidden) {
-    const u = Math.max(0, p.ucd);
+    const u = Math.max(0, p.ucd),
+      recipe = SIM.recipe(p.picks);
+    if (recipe !== ultShown) {
+      ultShown = recipe;
+      $('ui').innerHTML = ultIcon(recipe);
+      U.setAttribute('aria-label', `Cast ultimate, ${SIM.ULT[recipe]}: ${ULTD[recipe]}`);
+      [...recipe].forEach((e, i) => U.style.setProperty(`--u${i}`, `var(--${e})`)); // its own elements around it
+    }
     U.className = u > 0 ? 'wait' : '';
     U.style.setProperty('--p', (1 - u / SIM.ultCooldown(w, p)) * 100 + '%');
     const t = u > 0 ? String(Math.ceil(u)) : '';
