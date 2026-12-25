@@ -3,15 +3,15 @@ import assert from 'node:assert/strict';
 import * as SIM from '../js/sim/index.js';
 import { runMatch } from '../js/lab/runner.js';
 
-for (const map of [0, 1, 2])
+for (const map of SIM.ARENA.keys())
   test(`map ${map}: a match ends with one winner and valid places`, () => {
     const r = runMatch({ seed: 11 + map, map });
-    assert.equal(r.mages.length, 70);
+    assert.equal(r.mages.length, SIM.ARENA[map].mages);
     assert.ok(r.winner >= 0);
     assert.equal(r.mages[r.winner].place, 1);
     assert.deepEqual(
       r.mages.map(m => m.place).sort((a, b) => a - b),
-      Array.from({ length: 70 }, (_, i) => i + 1),
+      Array.from({ length: SIM.ARENA[map].mages }, (_, i) => i + 1),
     );
     assert.ok(r.mages.every(m => m.picks === m.goal.slice(0, m.picks.length)));
   });

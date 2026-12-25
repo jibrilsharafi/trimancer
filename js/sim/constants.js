@@ -58,16 +58,94 @@ export const ULT = {
 export const TURN = 5.6;
 
 export const BOTS =
-  'Orlo Brina Cato Nim Vesper Tullo Isolde Pike Rue Moss Wren Dario Fenn Sable Juno Ombra Kit Lumen Bex Thorn Mira Zeno Pico Hazel Rook Ivo Tansy Quill Nera Gus Alba Otto Lyra Bram Cleo Dune Echo Faro Gwen Hugo Iris Jory Kaya Leif Milo Noor Opal Penn Rhea Saul Tess Ugo Vera Wolf Xeno Yara Zuri Aldo Brio Cora Drax Elio Fern Gale Hale Ines Jona Kurt Lior Maja Nilo Oren Pia'.split(
+  'Orlo Brina Cato Nim Vesper Tullo Isolde Pike Rue Moss Wren Dario Fenn Sable Juno Ombra Kit Lumen Bex Thorn Mira Zeno Pico Hazel Rook Ivo Tansy Quill Nera Gus Alba Otto Lyra Bram Cleo Dune Echo Faro Gwen Hugo Iris Jory Kaya Leif Milo Noor Opal Penn Rhea Saul Tess Ugo Vera Wolf Xeno Yara Zuri Aldo Brio Cora Drax Elio Fern Gale Hale Ines Jona Kurt Lior Maja Nilo Oren Pia Alma Basil Cleta Dag Edda Frida Gil Hedda Ilio Jude Kira Lars Mina Nico Olga Pavo Quin Rina Sven Tilda Ulla Vito Wanda Ximo Yuri Zelda Anselm Berta Corin Dalia'.split(
     ' ',
   );
 
-// Round Wildlands, square Labyrinth, long Lava Isles. hx/hz are half sizes, r0 is where the storm starts.
+/* Maps. hx/hz are half sizes (r: round), r0 is where the storm starts: it waits, then closes in `close` seconds.
+   The rest is how much to scatter around. A map keeps its number forever: saved runs and friends' phones use it. */
 export const ARENA = [
-  { r: 1, hx: 92, hz: 92, r0: 92 },
-  { hx: 77, hz: 77, r0: 109 },
-  { hx: 98, hz: 56, r0: 113 },
+  {
+    name: 'Wildlands',
+    mages: 100,
+    r: 1,
+    hx: 92,
+    hz: 92,
+    r0: 92,
+    wait: 35,
+    close: 195,
+    shrines: 46,
+    bush: 32,
+    pads: 12,
+    rocks: 175,
+    gems: 420,
+    hearts: 44,
+  },
+  {
+    name: 'Labyrinth',
+    mages: 70,
+    hx: 77,
+    hz: 77,
+    r0: 109,
+    wait: 25,
+    close: 195,
+    shrines: 46,
+    bush: 34,
+    pads: 12,
+    rocks: 110,
+    gems: 420,
+    hearts: 44,
+  },
+  {
+    name: 'Lava Isles',
+    mages: 50,
+    hx: 98,
+    hz: 56,
+    r0: 113,
+    wait: 25,
+    close: 195,
+    shrines: 46,
+    bush: 34,
+    pads: 18,
+    rocks: 125,
+    gems: 420,
+    hearts: 44,
+  },
+  {
+    name: 'Courtyard',
+    mages: 12,
+    r: 1,
+    hx: 44,
+    hz: 44,
+    r0: 44,
+    wait: 35,
+    close: 130,
+    shrines: 0,
+    bush: 11,
+    pads: 5,
+    rocks: 34,
+    gems: 95,
+    hearts: 10,
+  },
+  {
+    name: 'Frozen Lake',
+    mages: 30,
+    r: 1,
+    hx: 66,
+    hz: 66,
+    r0: 66,
+    wait: 35,
+    close: 160,
+    shrines: 36,
+    bush: 18,
+    pads: 7,
+    rocks: 80,
+    gems: 215,
+    hearts: 23,
+  },
 ];
+/** Map numbers from the smallest match to the largest. */
+export const BY_SIZE = ARENA.map((_, i) => i).sort((a, b) => ARENA[a].mages - ARENA[b].mages);
 
 export const MAXUP = 5;
 export const FAV = { F: ['dmg', 'rate'], W: ['move', 'range'], E: ['hp', 'size'] };

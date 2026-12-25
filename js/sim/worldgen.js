@@ -79,6 +79,21 @@ function layout(w, spot, free) {
           for (let q = 0; q <= s; q += 2) wall(a ? X : o + x * s + q, a ? o + y * s + q : Z, a ? 1.571 : 0);
         }
   }
+  if (w.map === 3) {
+    // Two broken rings of hedge around the shrine
+    for (const [R, n, width] of [
+      [14, 3, 8],
+      [29, 5, 11],
+    ]) {
+      const gap = gaps(R, n, width);
+      for (let a = 0; a < 6.283; a += 1.9 / R) if (!gap(a)) wall(Math.cos(a) * R, Math.sin(a) * R, a + 1.571);
+    }
+  }
+  if (w.map === 4)
+    for (let i = 0; i < 14; i++) {
+      const p = spot(12, 8);
+      line(p.x, p.z, rnd(w) * 6.283, 6 + rnd(w) * 8, (rnd(w) - 0.5) * 0.34);
+    }
   if (w.map === 2)
     for (let i = 0; i < 12; i++) {
       const p = spot(9);
@@ -108,8 +123,8 @@ function rivers(w) {
 
 export function create({
   seed = 1,
-  mages = 70,
   map = 0,
+  mages = ARENA[map].mages,
   skill = 1,
   player = '',
   practice = false,
@@ -137,6 +152,7 @@ export function create({
     over: false,
   };
   const A = ARENA[map],
+    near = Math.min(1, A.hx / 77), // small maps keep less room free around the center
     spot = (min, g = 6) => {
       for (;;) {
         const x = (rnd(w) * 2 - 1) * A.hx,
@@ -149,13 +165,13 @@ export function create({
     w.pads.every(o => H(o.x - x, o.z - z) > 2 + g) &&
     w.shrines.every(o => H(o.x - x, o.z - z) > 4 + g);
   w.shrines.push({ x: 0, z: 0, p: 0, by: -1, cool: 0 });
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; A.shrines && i < 3; i++) {
     const a = -Math.PI + (i + 0.5) * 2.0944;
-    w.shrines.push({ x: Math.cos(a) * 46, z: Math.sin(a) * 46, p: 0, by: -1, cool: 0 });
+    w.shrines.push({ x: Math.cos(a) * A.shrines, z: Math.sin(a) * A.shrines, p: 0, by: -1, cool: 0 });
   }
   const put = (t, b, n, r0, r1) => {
     for (let k = 0, c = 0; k < 500 && c < n; k++) {
-      const p = spot(b ? 23 : 9),
+      const p = spot((b ? 23 : 9) * near),
         r = r0 + rnd(w) * (r1 - r0);
       if ((!b || biome(p.x, p.z, map) === b) && free(p.x, p.z, r + 1)) {
         w.areas.push({ t, ...p, r });
@@ -168,17 +184,21 @@ export function create({
     put('ice', 'W', 8, 5.5, 9);
   }
   if (map === 2 && !practice) rivers(w);
-  put('bush', '', map ? 34 : 32, 2.1, 3);
-  for (let k = 0, c = 0; k < 200 && c < (map === 2 ? 18 : 12); k++) {
-    const p = spot(map ? 12 : 22, 14);
+  if (map === 4) {
+    put('ice', 'W', 3, 9, 12);
+    put('ice', 'W', 6, 4, 6.5);
+  }
+  put('bush', '', A.bush, 2.1, 3);
+  for (let k = 0, c = 0; k < 200 && c < A.pads; k++) {
+    const p = spot((map ? 12 : 22) * near, 14 * near);
     if (!free(p.x, p.z, 3)) continue;
     const a = Math.atan2(-p.z, -p.x) + (rnd(w) - 0.5) * 2.4;
     w.pads.push({ ...p, dx: Math.cos(a), dz: Math.sin(a) });
     c++;
   }
   if (!practice) layout(w, spot, free);
-  for (let k = 0; k < 2500 && w.rocks.length < (map === 1 ? 110 : map === 2 ? 125 : 175); k++) {
-    const p = spot(8, 3),
+  for (let k = 0; k < 2500 && w.rocks.length < A.rocks; k++) {
+    const p = spot(8 * near, 3),
       b = biome(p.x, p.z, map),
       q = rnd(w),
       kind =
@@ -300,7 +320,7 @@ export function create({
         b = w.mages[j];
       [a.x, a.z, b.x, b.z] = [b.x, b.z, a.x, a.z];
     } // the player does not always start in the middle
-  for (let i = 0; i < 420; i++) gem(w);
-  for (let i = 0; i < 44; i++) heart(w);
+  for (let i = 0; i < A.gems; i++) gem(w);
+  for (let i = 0; i < A.hearts; i++) heart(w);
   return w;
 }

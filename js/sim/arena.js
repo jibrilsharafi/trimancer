@@ -8,9 +8,12 @@ export const inside = (w, x, z, g = 0) => {
 };
 
 // Map 0 Wildlands: meadow center, then volcano, snow and canyon. 1 Labyrinth. 2 Lava Isles.
+// 3 Courtyard: all meadow. 4 Frozen Lake: snow around a meadow.
 export const biome = (x, z, map = 0) => {
   const R = H(x, z),
     a = Math.atan2(z, x) + Math.PI;
+  if (map === 3) return 'M';
+  if (map === 4) return R < 11 ? 'M' : 'W';
   return map === 1
     ? Math.max(Math.abs(x), Math.abs(z)) < 49
       ? 'M'
@@ -137,6 +140,6 @@ export function clear(w, a, b, feet) {
 }
 
 export const ringAt = (w, t) => {
-  const r = ARENA[w.map].r0;
-  return Math.max(1, r - (Math.max(0, t - (w.map ? 25 : 35)) * r) / 195);
+  const { r0, wait, close } = ARENA[w.map];
+  return Math.max(1, r0 - (Math.max(0, t - wait) * r0) / close);
 };
