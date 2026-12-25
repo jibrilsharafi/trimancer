@@ -193,11 +193,12 @@
     grid-row: 2;
     margin-top: 0;
   }
-  #lobOut:not(:has(#mkBox[hidden])) .row {
+  #lobOut:not(:has(#mkBox[hidden])) :is(#mkBox, .row) {
     grid-row: 3;
   }
   #lobOut .big {
-    margin: 12px 0 0;
+    min-height: 50px;
+    margin: 0;
   }
   #lobMsg {
     margin: 6px 0;

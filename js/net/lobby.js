@@ -4,7 +4,7 @@ import { country } from '../core/country.js';
 import { label } from '../core/label.js';
 import { $, ic, show } from '../core/dom.js';
 import { ownChosen, selectedMap } from '../core/progress.js';
-import { save, store } from '../core/save.js';
+import { save } from '../core/save.js';
 import { mode, net, setMeId, setNet, w } from '../core/state.js';
 import { cleanMap, cleanName } from './codec.js';
 import { readSnap } from './guest.js';
@@ -61,11 +61,9 @@ async function open(code) {
 
 /** Joins the game with this code, or creates one when there is no code. */
 async function enter(joining) {
-  const nm = cleanName($('nick').value),
+  const nm = cleanName(save.nick),
     mine = ++attempt,
     host = !joining;
-  save.nick = nm;
-  store();
   lobMsg('Connecting...');
   $('mkRoom').disabled = $('joinRoom').disabled = true;
   try {
@@ -266,7 +264,7 @@ export function openInvite() {
   show('lobby');
   renderLobby();
   $('code').value = m[1].toUpperCase();
-  lobMsg('Type your name and tap Join.');
+  lobMsg('Tap Join to enter the game.');
 }
 
 function openLobby() {
@@ -277,7 +275,6 @@ function openLobby() {
 }
 
 export function initLobby() {
-  $('nick').value = save.nick || '';
   $('toLobby').onclick = openLobby;
   $('mkRoom').onclick = () => beforeMatch('F', () => {
       show('lobby');

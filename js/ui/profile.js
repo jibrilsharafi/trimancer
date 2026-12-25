@@ -161,7 +161,7 @@ function initAccount() {
   $('profileName').onchange = () => {
     const typed = $('profileName').value.trim();
     save.nick = typed ? cleanName(typed) : '';
-    $('profileName').value = $('nick').value = save.nick;
+    $('profileName').value = save.nick;
     store();
   };
   $('accountBack').onclick = demo;
