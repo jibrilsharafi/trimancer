@@ -1,4 +1,4 @@
-// Settings and My account.
+// Settings, and the screen for your mage and pet.
 import * as SIM from '../sim/index.js';
 import { HATS, ROBES } from '../core/content.js';
 import { $, show } from '../core/dom.js';

@@ -19,6 +19,20 @@
   place-items: center;
   font-size: 22px;
 }
+.corner #toAccount {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: auto;
+  padding: 0 15px 0 12px;
+  border-radius: 22px;
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+#toAccount .i {
+  font-size: 22px;
+}
 .corner #mute {
   margin-left: auto;
 }
@@ -181,6 +195,9 @@
     grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
     grid-template-rows: auto 1fr;
     gap: 0 24px;
+  }
+  .corner {
+    flex-wrap: wrap;
   }
   #home header {
     grid-area: 2 / 1;

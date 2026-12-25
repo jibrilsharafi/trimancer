@@ -16,7 +16,7 @@ export function drawPets() {
 
 export function initPets() {
   for (const box of document.querySelectorAll('.pets')) {
-    box.innerHTML = `<b>Pet</b><div class="segments" role="group" aria-label="Pet">${Object.entries(PETS)
+    box.innerHTML = `<b>Your pet, with you in every match</b><div class="segments" role="group" aria-label="Pet">${Object.entries(PETS)
       .map(([kind, [name]]) => `<button data-pet="${kind}">${name}</button>`)
       .join('')}</div><p role="status"></p>`;
     box.addEventListener('click', e => {

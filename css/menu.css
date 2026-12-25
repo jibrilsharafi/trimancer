@@ -1,4 +1,4 @@
-/* Settings, account, match history and the arena editor. */
+/* Settings, mage and pet, match history and the arena editor. */
 .page {
   display: block;
   overflow-y: auto;
@@ -135,7 +135,7 @@
   }
 }
 
-/* My account: the mage stands above the sheet */
+/* Your mage and pet: the mage stands above the sheet */
 #account {
   padding: 0;
   justify-content: space-between;
