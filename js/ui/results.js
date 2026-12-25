@@ -2,15 +2,15 @@
 import { label } from '../core/label.js';
 import * as SIM from '../sim/index.js';
 import { beep } from '../core/audio.js';
-import { EL, upIcon, upName } from '../core/content.js';
+import { upIcon, upName } from '../core/content.js';
 import { $, ic, show } from '../core/dom.js';
 import { save, store } from '../core/save.js';
 import { death, hits, me, net, setEnded, w } from '../core/state.js';
-import { renderLobby, setEl, setLobKey } from '../net/lobby.js';
-import { demo, play } from './flow.js';
+import { renderLobby, setLobKey } from '../net/lobby.js';
+import { demo } from './flow.js';
 import { spellName } from './hud.js';
 import { drop } from './input.js';
-import { hideTip, mmss, start, trio } from './widgets.js';
+import { hideTip, mmss } from './widgets.js';
 
 function addRun(p, T, by) {
   if (w.practice || p.saved) return '';
@@ -71,6 +71,8 @@ function report(p, T, note) {
   );
 }
 
+const goText = () => (net ? 'Back to the lobby' : 'Home');
+
 export function showDeath() {
   const p = me(),
     k = death && death.k,
@@ -112,8 +114,7 @@ export function showDeath() {
     li.append(n, b, d);
     ul.append(li);
   }
-  $('deadGo').textContent = net ? 'Back to the lobby' : `Play again with ${EL[p.picks[0]]}`;
-  $('deadSet').hidden = !!net;
+  $('deadGo').textContent = goText();
   show('dead');
 }
 
@@ -126,6 +127,7 @@ export function finishMatch() {
   }
   $('endT').textContent = won ? 'You won!' : `You placed ${p.place} of ${w.mages.length}`;
   $('endD').innerHTML = report(p, death ? death.at : w.t, won ? addRun(p, w.t, '') : '');
+  $('endGo').textContent = goText();
   setEnded(true);
   hideTip();
   drop();
@@ -134,31 +136,16 @@ export function finishMatch() {
 }
 
 export function initResults() {
-  $('deadGo').onclick = () => {
-    if (net) {
-      show('lobby');
-      setLobKey('');
-      renderLobby();
-    } else play(me().picks[0]);
+  // With friends the way out is the lobby, so the group stays together
+  $('deadGo').onclick = $('endGo').onclick = () => {
+    if (!net) return demo();
+    show('lobby');
+    setLobKey('');
+    renderLobby();
   };
-  $('deadSet').onclick = () => finishMatch();
   $('deadEye').onclick = () => {
     if (w.over) return;
     show('watch');
   };
   $('watchX').onclick = () => show('dead');
-  $('endHome').onclick = demo;
-  trio(
-    'again',
-    0,
-    e => {
-      if (net) {
-        setEl(e);
-        show('lobby');
-        setLobKey('');
-        renderLobby();
-      } else play(e);
-    },
-    start,
-  );
 }
