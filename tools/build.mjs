@@ -20,6 +20,7 @@ async function fonts() {
   );
   return (await Promise.all(faces)).join('\n');
 }
+const dataUrl = async (type, path) => `data:${type};base64,${(await readFile(new URL(path, ROOT))).toString('base64')}`;
 const inline = code => `<script>\n${code.replace(/<\/script/gi, '<\\/script')}\n</script>`;
 
 /** Puts the pictures of a style sheet inside it. */
@@ -54,6 +55,8 @@ export async function bundle() {
   sheets.slice(1).forEach(m => (page = page.replace(m[0], '')));
   swap(/<link rel="stylesheet" href="css\/[^"]+">/, `<style>\n${await fonts()}\n${css.join('\n')}</style>`);
   swap(/<link rel="stylesheet" href="https:\/\/fonts[^>]*>\n/, '');
+  swap(/img\/icon\.svg/, await dataUrl('image/svg+xml', 'img/icon.svg'));
+  swap(/img\/icon-180\.png/, await dataUrl('image/png', 'img/icon-180.png'));
   swap(/<script src="https:[^"]*three[^"]*"><\/script>/, inline(await read('node_modules/three/build/three.min.js')));
   swap(/<script src="https:[^"]*peerjs[^"]*"><\/script>/, inline(await read('node_modules/peerjs/dist/peerjs.min.js')));
   swap(/<script type="module" src="js\/main\.js"><\/script>/, inline(js.outputFiles[0].text));
