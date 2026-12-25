@@ -151,7 +151,6 @@ export const HATS = ['Classic', 'Tall', 'Wide'];
 export const pureText = picks => `Pure ${EL[picks[0]].toLowerCase()}: +${Math.round((SIM.pure(picks) - 1) * 100)}% damage`;
 
 export const PETS = {
-  '': ['None', 'You fight alone'],
   owl: ['Owl', 'Points at the nearest enemy'],
   elf: ['Elf', 'Shoots arrows at enemies close to you'],
   wisp: ['Wisp', 'Heals you whenever you are not being hit'],

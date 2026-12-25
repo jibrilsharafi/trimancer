@@ -4,7 +4,8 @@ import { save, store } from '../core/save.js';
 import { net } from '../core/state.js';
 import { cleanPet } from '../sim/pets.js';
 
-export const myPet = () => cleanPet(save.pet);
+/** Everyone has a pet: the owl until you choose another. */
+export const myPet = () => cleanPet(save.pet) || 'owl';
 
 export function drawPets() {
   for (const box of document.querySelectorAll('.pets')) {

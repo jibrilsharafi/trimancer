@@ -120,11 +120,7 @@ const WIKI = {
       ['On its own', 'Never comes back, unless you have a wisp'],
     ]) +
     `<h3>Pets</h3>` +
-    dl(
-      Object.entries(PETS)
-        .filter(([kind]) => kind)
-        .map(([, text]) => text),
-    ) +
+    dl(Object.values(PETS)) +
     `<h3>On the ground</h3>` +
     dl([
       ['Lava', '12 damage every 0.4 s, and you burn'],
