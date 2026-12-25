@@ -121,6 +121,7 @@ const WIKI = {
     ]) +
     `<h3>Pets</h3>` +
     dl(Object.values(PETS)) +
+    `<p>The circles under your mage are timers for your pet, fury, shield and rescues. A full one is ready or active, a ring with a number tells the seconds left.</p>` +
     `<h3>On the ground</h3>` +
     dl([
       ['Lava', '12 damage every 0.4 s, and you burn'],

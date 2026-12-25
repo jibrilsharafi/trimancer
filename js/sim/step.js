@@ -2,7 +2,7 @@
 import { around, ringAt } from './arena.js';
 import { botPick, think } from './bots.js';
 import { hurt, safe, status } from './combat.js';
-import { ARENA, TURN, WR } from './constants.js';
+import { ARENA, TURN, WR, TIMES } from './constants.js';
 import { TUNE } from './tuning.js';
 import { H, rnd } from './math.js';
 import { areasNear, keep, rocksNear } from './near.js';
@@ -202,9 +202,9 @@ export function step(w, inputs, dt) {
     if (wet) m.hp = Math.min(m.max, m.hp + TUNE.style.flow * cnt(m, 'W') * pw(m) * dt);
     if (m.heat > 0 && m.heatT <= 0) {
       m.heat--;
-      m.heatT = 0.9;
+      m.heatT = TIMES.cool;
     }
-    if (m.last > 3) m.sh = Math.min(shCap(m), m.sh + 8 * cnt(m, 'E') * dt);
+    if (m.last > TIMES.shield) m.sh = Math.min(shCap(m), m.sh + 8 * cnt(m, 'E') * dt);
     // Health never comes back by itself: hearts, shrines, kills and your own water only
     const mg = 3.2;
     for (let j = w.gems.length; j--;) {

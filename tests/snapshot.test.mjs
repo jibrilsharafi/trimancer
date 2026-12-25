@@ -57,13 +57,14 @@ for (const map of SIM.ARENA.keys())
     assert.ok(biggest < 8000, `${biggest} characters`);
   });
 
-test('a guest sees what the pets do', () => {
+test('a guest sees what the pets do and their own timers', () => {
   const start = { seed: 3, map: 3, humans: ['F', 'W'], pets: ['golem', 'wisp'] },
     host = SIM.create(start),
     guest = SIM.create(start);
   setNet({ ids: ['host', 'g1'], ack: {}, gone: {}, evq: [], eq: 0, sq: 0, rocks: [...host.rocks] });
   setWorld(host);
   const { x, z } = host.mages[1];
+  Object.assign(host.mages[1], { heat: 2, heatT: 3, last: 1, shcd: 6, mcd: 12 });
   host.ev = [
     { t: 'arrow', id: 1, by: 2, x, z },
     { t: 'mend', id: 1, x, z, d: SIM.PET.wisp.heal },
@@ -84,4 +85,7 @@ test('a guest sees what the pets do', () => {
     ],
   );
   assert.equal(guest.mages[0].wait, SIM.PET.golem.every, 'the shield is down on the guest too');
+  assert.equal(guest.mages[1].wait, SIM.PET.wisp.every);
+  const { heatT, last, shcd, mcd } = guest.mages[1];
+  [heatT, last, shcd, mcd].forEach((v, i) => near(v, [3, 1, 6, 12][i], 0.2));
 });

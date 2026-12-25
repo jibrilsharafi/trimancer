@@ -72,6 +72,10 @@ export function readSnap(s) {
       rec = r.a() / 100,
       heat = r.a(),
       mist = r.a() / 30,
+      heatT = r.a() / 20,
+      last = r.a() / 25,
+      shcd = r.a() / 10,
+      mcd = r.a() / 6,
       xp = r.b(),
       k = r.a(),
       up = {};
@@ -91,6 +95,10 @@ export function readSnap(s) {
       rec,
       heat,
       mist,
+      heatT,
+      last,
+      shcd,
+      mcd,
       xp,
       n: k,
       up,
@@ -153,7 +161,7 @@ export function readSnap(s) {
       }
       if (c === 'pick') e.f = PK[v];
       if (c === 'xp' || c === 'heart' || c === 'mend') e.d = v;
-      if (c === 'guard' && m) m.wait = SIM.PET.golem.every;
+      if ((c === 'arrow' || c === 'mend' || c === 'guard') && SIM.PET[m?.pet]) m.wait = SIM.PET[m.pet].every;
       if (c === 'ult') e.k = SIM.recipe(m ? m.picks.padEnd(4, 'F') : 'FFFF');
     }
     w.ev.push(e);
@@ -231,7 +239,8 @@ export function puppet(i, dt) {
   w.t += dt;
   w.ring = SIM.ringAt(w, w.t);
   const p = w.mages[meId];
-  for (const k of ['cd', 'ucd', 'rec']) if (p[k] > 0) p[k] -= dt;
+  for (const k of ['cd', 'ucd', 'rec', 'heatT', 'shcd', 'mcd']) if (p[k] > 0) p[k] -= dt;
+  p.last += dt;
   for (const m of w.mages) {
     if (!m.alive) continue;
     if (m.wait > 0) m.wait -= dt;

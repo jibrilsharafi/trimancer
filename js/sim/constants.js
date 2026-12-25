@@ -150,3 +150,6 @@ export const BY_SIZE = ARENA.map((_, i) => i).sort((a, b) => ARENA[a].mages - AR
 export const MAXUP = 5;
 export const FAV = { F: ['dmg', 'rate'], W: ['move', 'range'], E: ['hp', 'size'] };
 export const WR = 1.15; // wall block radius
+
+/** Seconds: how long heat lasts and then each stack, how long a shield waits after a hit, and the two rescues. */
+export const TIMES = { heat: 4, cool: 0.9, shield: 3, erupt: 8, mist: 14 };

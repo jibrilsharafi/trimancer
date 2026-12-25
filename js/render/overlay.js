@@ -5,11 +5,12 @@ import { label } from '../core/label.js';
 import { floats, me, stick, w } from '../core/state.js';
 import { rank } from './gear.js';
 import { R3 } from './scene.js';
+import { drawTimers, timers } from './timers.js';
 import { fx } from './viewport.js';
 import { padHome } from '../ui/input.js';
 
 /** The arrows around your mage. They come after every name and health bar, and go around your own. */
-function arrows(p, pt) {
+function arrows(p, pt, below) {
   const [x, y] = pt(p.x, 0, p.z),
     unit = pt(p.x + 1, 0, p.z)[0] - x, // pixels in a metre
     bar = y - pt(p.x, 4 + R3.mages[w.mages.indexOf(p)].rank * 0.16, p.z)[1] + 14; // from the feet to the top of your bar
@@ -17,7 +18,10 @@ function arrows(p, pt) {
     const [ox, oy] = pt(p.x + dx * 0.5, 0, p.z + dz * 0.5),
       a = Math.atan2(oy - y, ox - x),
       up = Math.max(0, Math.min(1, (-Math.sin(a) - 0.15) / 0.4)),
-      far = near + Math.max(0, bar + 14 - 1.6 * unit) * up * up * (3 - 2 * up); // farther out when it points at the bar
+      down = Math.max(0, Math.min(1, (Math.sin(a) - 0.3) / 0.4)),
+      ease = k => k * k * (3 - 2 * k),
+      // farther out when it points at the bar, or at the circles under the mage
+      far = near + Math.max(0, bar + 14 - 1.6 * unit) * ease(up) + (text ? Math.max(0, below - near) * ease(down) : 0);
     fx.save();
     fx.translate(x + Math.cos(a) * far, y + Math.sin(a) * far);
     fx.rotate(a);
@@ -116,16 +120,19 @@ export function overlay(dt, W, H) {
       fx.fillText(s, x, y - 10);
     }
   });
-  if (p.alive) arrows(p, pt);
+  const [px, py] = pt(p.x, 0, p.z),
+    low = 2.1 * (pt(p.x + 1, 0, p.z)[0] - px), // just past the tip of the aim arrow
+    row = p.alive ? timers(p) : [];
+  if (p.alive) arrows(p, pt, low + (row.length ? 48 : 0) + (hidden ? 20 : 0));
+  drawTimers(fx, row, px, py + low + 20);
   if (hidden) {
-    const [x, y] = pt(p.x, 0, p.z),
-      unit = pt(p.x + 1, 0, p.z)[0] - x;
+    const y = py + low + (row.length ? 52 : 18);
     fx.font = '800 15px "Alegreya Sans",sans-serif';
     fx.lineWidth = 4;
     fx.strokeStyle = '#07191d';
     fx.fillStyle = '#b8f5b0';
-    fx.strokeText('Hidden', x, y + 2.1 * unit + 18);
-    fx.fillText('Hidden', x, y + 2.1 * unit + 18);
+    fx.strokeText('Hidden', px, y);
+    fx.fillText('Hidden', px, y);
   }
   for (let i = floats.length; i--;) {
     const q = floats[i];

@@ -126,6 +126,10 @@ export function snap() {
       e1(m.rec > 0 ? m.rec * 100 : 0) +
       e1(m.heat) +
       e1(m.mist * 30) +
+      e1(m.heatT > 0 ? m.heatT * 20 : 0) +
+      e1(Math.min(m.last, 3) * 25) +
+      e1(m.shcd > 0 ? m.shcd * 10 : 0) +
+      e1(m.mcd > 0 ? m.mcd * 6 : 0) +
       e2(m.xp) +
       e1(m.n) +
       KEYS.map(k => e1(m.up[k] || 0)).join('') +

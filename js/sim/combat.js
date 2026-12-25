@@ -1,4 +1,5 @@
 // Damage, status effects, reactions and breaking rocks.
+import { TIMES } from './constants.js';
 import { H, rnd } from './math.js';
 import { keep } from './near.js';
 import { TUNE } from './tuning.js';
@@ -43,7 +44,7 @@ export function hurt(w, m, d, by, dot) {
         e = cnt(src, 'E');
       if (f) {
         src.heat = Math.min(2 * f, src.heat + 1);
-        src.heatT = 4;
+        src.heatT = TIMES.heat;
       }
       if (e) src.sh = Math.min(shCap(src), src.sh + 4 * e * pw(src));
     }
@@ -54,7 +55,7 @@ export function hurt(w, m, d, by, dot) {
     m.sh -= a;
     d -= a;
     if (m.sh <= 0 && cnt(m, 'E') > 2 && m.shcd <= 0) {
-      m.shcd = 8;
+      m.shcd = TIMES.erupt;
       w.zones.push({
         t: 's',
         k: 'quake',
@@ -76,7 +77,7 @@ export function hurt(w, m, d, by, dot) {
   if (m.hp > 0) {
     if (m.hp < m.max * 0.35 && cnt(m, 'W') > 2 && m.mcd <= 0) {
       m.mist = 1.8;
-      m.mcd = 14;
+      m.mcd = TIMES.mist;
       m.slow = m.stun = m.frz = 0;
       w.ev.push({ t: 'mist', id: m.id, x: m.x, z: m.z });
     }
