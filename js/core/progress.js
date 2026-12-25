@@ -35,6 +35,8 @@ export const customUnlocked = () =>
 
 export const selectedMap = () => (Number.isInteger(save.map) && mapUnlocked(save.map) ? save.map : BY_SIZE[0]);
 export const selectedSkill = () => Math.min(isSkill(save.skill) ? save.skill : 0, skillLimit(selectedMap()));
+/** True when the player chose their own arena instead of a map. */
+export const ownChosen = () => !!save.playOwn && customUnlocked();
 export const customSkill = () => (isSkill(save.customSkill) ? save.customSkill : 1);
 
 /** Counts a solo win and returns what it opened: { skill, map, custom }. */

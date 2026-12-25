@@ -78,7 +78,7 @@ function unlocks(got) {
   return [
     got.map !== null && `${MAPS[got.map]} is open`,
     got.skill !== null && `${SKILL[got.skill]} is open on ${MAPS[w.map]}`,
-    got.custom && 'Custom games are open, build your own arena',
+    got.custom && 'You can build your own arena, it is after the last map',
   ]
     .filter(Boolean)
     .map(line => `<p class="opened">${ic('check')}${line}</p>`)

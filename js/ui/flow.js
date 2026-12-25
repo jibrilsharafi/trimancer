@@ -1,13 +1,13 @@
 // Starts the demo, a match or a practice.
 import * as SIM from '../sim/index.js';
 import { show } from '../core/dom.js';
-import { customSkill, selectedMap, selectedSkill } from '../core/progress.js';
+import { customSkill, ownChosen, selectedMap, selectedSkill } from '../core/progress.js';
 import { save } from '../core/save.js';
-import { cleanCustom } from '../sim/custom.js';
 import { floats, fresh, me, seed, setMeId, setMode, setSeed, setWait, setWorld } from '../core/state.js';
 import { leaveNet } from '../net/lobby.js';
 import { buildWorld } from '../render/world.js';
 import { hud } from './hud.js';
+import { arena, myArena } from './custom.js';
 import { drop } from './input.js';
 import { drawMaps } from './maps.js';
 import { myPet } from './pets.js';
@@ -18,16 +18,14 @@ export function demo() {
   leaveNet();
   setMeId(0);
   setMode('demo');
-  setWorld(SIM.create({ seed: setSeed(seed + 1), map: selectedMap() }));
+  setWorld(SIM.create({ seed: setSeed(seed + 1), map: selectedMap(), custom: ownChosen() ? arena() : null }));
   drawMaps();
   buildWorld();
   show('home');
 }
 
-/** The home screen starts a match on the chosen map. */
-export const play = element => prepare(element);
-
-function startMatch(element, custom) {
+function startMatch(element) {
+  const custom = ownChosen() ? myArena() : null;
   leaveNet();
   setMeId(0);
   fresh();
@@ -65,8 +63,8 @@ export function practice(p) {
   toast('Hold the big button for the spell, tap the small one for the ultimate');
 }
 
-/** Starts a solo match, after the tutorial for a new player. A blueprint means a custom arena. */
-export const prepare = (element, blueprint) => beforeMatch(element, () => startMatch(element, cleanCustom(blueprint)));
+/** Starts a solo match on the chosen map or arena, after the tutorial for a new player. */
+export const play = element => beforeMatch(element, () => startMatch(element));
 
 export function initHome() {
   trio('first', 0, play, start);

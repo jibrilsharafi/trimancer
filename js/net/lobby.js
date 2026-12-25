@@ -2,7 +2,7 @@
 import { country } from '../core/country.js';
 import { label } from '../core/label.js';
 import { $, ic, show } from '../core/dom.js';
-import { customUnlocked, selectedMap } from '../core/progress.js';
+import { ownChosen, selectedMap } from '../core/progress.js';
 import { save, store } from '../core/save.js';
 import { mode, net, setMeId, setNet, w } from '../core/state.js';
 import { cleanMap, cleanName } from './codec.js';
@@ -30,12 +30,13 @@ const TROUBLE = {
   blocked: 'The two phones could not connect. Turn off any VPN, or try with both on the same Wi-Fi.',
 };
 let attempt = 0; // goes up when the player gives up waiting
-let wantsCustom = false;
-const hostArena = () => (wantsCustom ? myArena() : null);
 
-function publishArena() {
-  const arena = net.custom;
+/** Tells the room which map or arena the host has chosen. */
+export function pickArena() {
+  if (!net?.host) return;
+  const arena = (net.custom = ownChosen() ? myArena() : null);
   net.rm.presence({ mp: arena ? CUSTOM_BASE : selectedMap(), customName: arena?.name || '' });
+  renderLobby();
 }
 
 const newCode = () => {
@@ -75,7 +76,7 @@ async function enter(joining) {
       rm,
       code,
       host,
-      custom: host ? hostArena() : null,
+      custom: null,
       el: 'F',
       nm,
       hp: null,
@@ -97,7 +98,7 @@ async function enter(joining) {
     keepAwake(true);
     lobMsg('');
     rm.presence({ r: host ? 'h' : 'c', nm, el: 'F', cc: country(), pet: myPet() });
-    if (host) publishArena();
+    pickArena();
     rm.onPeers(onPeers, () => dropNet('The connection to the host ended.'));
     drawPets();
     renderLobby();
@@ -173,16 +174,15 @@ export function renderLobby() {
     net.custom?.name,
     net.customName,
     onLocked('lobby'),
+    ownChosen(),
   ]);
   if (k === lobKey) return;
   lobKey = k;
   drawMaps();
-  const customName = net.host ? net.custom?.name : net.customName;
-  $('arenaKind').hidden = !(net.host && customUnlocked());
-  for (const b of $('arenaKind').children) b.setAttribute('aria-pressed', !!b.dataset.own === !!net.custom);
-  $('lobbyArena').hidden = !customName;
+  const { customName } = net; // only a guest has it
+  $('lobbyArena').hidden = net.host || !customName;
   $('lobbyArena').textContent = customName ? `Custom arena, ${customName}` : '';
-  $('lobIn').querySelector('.carousel').hidden = !!customName;
+  $('lobIn').querySelector('.carousel').hidden = !net.host && !!customName;
   $('bigCode').textContent = net.code;
   const ul = $('who');
   ul.textContent = '';
@@ -205,9 +205,9 @@ export function renderLobby() {
   $('goNet').hidden = !net.host;
   $('goNet').textContent =
     ps.length < 2 ? 'Waiting for a friend' : busy ? 'Start a new match for everyone' : 'Start the match';
-  $('goNet').disabled = ps.length < 2 || (net.host && !net.custom && onLocked('lobby'));
+  $('goNet').disabled = ps.length < 2 || (net.host && (onLocked('lobby') || (ownChosen() && !net.custom)));
   $('lobWait').textContent = net.host
-    ? 'Friends open your link, or tap Friends and type the code. Stay on this page, your phone runs the match.'
+    ? 'Friends open your link, or tap Play online and type the code. Stay on this page, your phone runs the match.'
     : h
       ? 'Waiting for the host to start.'
       : 'Looking for the game...';
@@ -255,8 +255,7 @@ export function openInvite() {
   lobMsg('Type your name and tap Join.');
 }
 
-export function openLobby(custom = false) {
-  wantsCustom = custom;
+function openLobby() {
   show('lobby');
   renderLobby();
   lobMsg('');
@@ -264,20 +263,11 @@ export function openLobby(custom = false) {
 
 export function initLobby() {
   $('nick').value = save.nick || '';
-  $('toLobby').onclick = () => openLobby();
+  $('toLobby').onclick = openLobby;
   $('mkRoom').onclick = () => beforeMatch('F', () => {
       show('lobby');
       enter();
     });
-  $('arenaKind').onclick = e => {
-    const b = e.target.closest('button');
-    if (!b || !net?.host) return;
-    wantsCustom = !!b.dataset.own;
-    net.custom = hostArena();
-    if (wantsCustom && !net.custom) lobMsg('Your arena has closed ground. Open a gap in Custom game first.');
-    publishArena();
-    renderLobby();
-  };
   $('invite').onclick = invite;
   // A link only helps when friends can open this page too
   $('invite').hidden = !location.protocol.startsWith('http') || ['localhost', '127.0.0.1'].includes(location.hostname);

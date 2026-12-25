@@ -180,19 +180,6 @@
 }
 
 /* Arena editor */
-.closed {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 18px;
-  border-radius: 16px;
-  background: var(--sky);
-  font-weight: 700;
-}
-.closed .i {
-  width: 26px;
-  height: 26px;
-}
 .palette {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -272,15 +259,6 @@
 #mapGrid .tile-shrine,
 .tile-shrine {
   background: radial-gradient(#fff3d9 12%, #ffe08a 26%, #7d8078 30% 58%, #4a8f6c 62%);
-}
-#customTools > .skill {
-  margin: 14px 0;
-}
-#customTools > .skill button {
-  background: var(--sky);
-}
-#customTools > .skill [aria-pressed='true'] {
-  background: var(--ink);
 }
 
 /* New maps and difficulties on the last screen */

@@ -3,10 +3,7 @@ import { $, show } from '../core/dom.js';
 import { customUnlocked } from '../core/progress.js';
 import { save, store } from '../core/save.js';
 import { CENTER, cleanCustom, CUSTOM_MAGES, EMPTY_GRID, GRID_SIZE, sealedTiles } from '../sim/custom.js';
-import { openLobby } from '../net/lobby.js';
-import { prepare } from './flow.js';
-import { drawSkills } from './maps.js';
-import { start, trio } from './widgets.js';
+import { demo } from './flow.js';
 
 const TILES = {
   w: ['wall', 'Wall'],
@@ -25,12 +22,15 @@ const widen = grid => {
   const edge = '.'.repeat(GRID_SIZE);
   return edge + grid.match(/.{7}/g).map(row => `.${row}.`).join('') + edge;
 };
-const arena = () =>
+/** The saved arena, or an empty one. */
+export const arena = () =>
   cleanCustom(save.customArena && { ...save.customArena, grid: widen(save.customArena.grid) }) ||
   cleanCustom({ grid: EMPTY_GRID });
 
 let brush = 'w',
   painting = null; // pointer that is drawing
+
+export const tileLook = (tile, i) => `tile-${TILES[i === CENTER ? 's' : tile][0]}`;
 
 const change = changes => {
   save.customArena = cleanCustom({ ...arena(), ...changes });
@@ -40,8 +40,8 @@ const change = changes => {
 function draw() {
   const { grid, mages } = arena();
   [...$('mapGrid').children].forEach((b, i) => {
-    const [look, name] = TILES[i === CENTER ? 's' : grid[i]];
-    b.className = `tile-${look}`;
+    const name = TILES[i === CENTER ? 's' : grid[i]][1];
+    b.className = tileLook(grid[i], i);
     b.setAttribute(
       'aria-label',
       `Row ${Math.floor(i / GRID_SIZE) + 1}, column ${(i % GRID_SIZE) + 1}: ${i === CENTER || grid[i] !== '.' ? name : 'Grass'}`,
@@ -53,7 +53,6 @@ function draw() {
   $('arenaNote').textContent = closed
     ? 'Some ground is closed in by walls. Open a gap to play here.'
     : 'Tap or drag to paint. The shrine in the middle always stays.';
-  for (const b of [...$('customFirst').children, $('customFriends')]) b.disabled = closed;
 }
 
 function paint(i) {
@@ -88,12 +87,8 @@ function surprise() {
 }
 
 function open() {
-  const free = customUnlocked();
-  $('customTools').hidden = !free;
-  $('customLocked').hidden = free;
   $('arenaName').value = arena().name;
   draw();
-  drawSkills();
   show('custom');
   $('custom').scrollTop = 0;
 }
@@ -106,9 +101,8 @@ export function initCustom() {
     .map(([tile, [look, name]]) => `<button data-tile="${tile}"><i class="tile-${look}"></i>${name}</button>`)
     .join('');
   $('arenaMages').innerHTML = CUSTOM_MAGES.map(n => `<button data-n="${n}">${n}</button>`).join('');
-  trio('customFirst', 0, e => prepare(e, arena()), start);
-
-  $('toCustom').onclick = open;
+  $('home').addEventListener('click', e => e.target.closest('.on .edit') && open());
+  $('arenaDone').onclick = demo; // back home, with the arena as it is now
   $('arenaName').onchange = () => {
     change({ name: $('arenaName').value });
     $('arenaName').value = arena().name;
@@ -169,7 +163,6 @@ export function initCustom() {
     change({ grid: surprise() });
     draw();
   };
-  $('customFriends').onclick = () => openLobby(true);
 }
 
 /** The saved arena, ready to play, or null while it is locked or closed in. */

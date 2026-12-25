@@ -101,6 +101,51 @@
 .m4 {
   --photo: url('../img/maps/4.webp');
 }
+/* The last card: a plan of your own arena instead of a picture */
+.own {
+  position: relative;
+  background-image: none;
+  align-items: flex-start;
+}
+.own:not(.locked) {
+  --plan: calc(clamp(116px, 21vh, 172px) - 20px);
+  justify-content: center;
+  padding-right: calc(var(--plan) + 24px);
+}
+.own h3 {
+  flex: none;
+  max-width: 100%;
+  padding-bottom: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.own .plan {
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  right: 14px;
+  aspect-ratio: 1;
+  display: grid;
+  grid-template: repeat(9, 1fr) / repeat(9, 1fr);
+  overflow: hidden;
+  border-radius: 14%;
+}
+.own .edit {
+  min-height: 36px;
+  margin-top: 6px;
+  padding: 4px 18px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: #14110c;
+  font-weight: 800;
+}
+.own:not(.on) .edit {
+  pointer-events: none;
+}
+#lobby .edit {
+  display: none; /* leaving the room to draw would close it */
+}
 .dots {
   display: flex;
   justify-content: center;

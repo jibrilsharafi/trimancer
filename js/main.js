@@ -3,7 +3,7 @@ import * as SIM from './sim/index.js';
 import { beep, initAudio } from './core/audio.js';
 import { $, show } from './core/dom.js';
 import { label } from './core/label.js';
-import { selectedMap, tapRage } from './core/progress.js';
+import { ownChosen, selectedMap, tapRage } from './core/progress.js';
 import {
   ended,
   me,
@@ -29,7 +29,7 @@ import { initScene } from './render/scene.js';
 import { pace, resize } from './render/viewport.js';
 import { buildWorld } from './render/world.js';
 import { demo, initHome, play, practice } from './ui/flow.js';
-import { initCustom } from './ui/custom.js';
+import { arena, initCustom } from './ui/custom.js';
 import { initGuide } from './ui/guide.js';
 import { initHistory } from './ui/history.js';
 import { hud, initHud } from './ui/hud.js';
@@ -91,7 +91,7 @@ function frame(ms) {
     setWait(wait + dt);
     if (wait > 3) {
       setWait(0);
-      setWorld(SIM.create({ seed: setSeed(seed + 1), map: selectedMap() }));
+      setWorld(SIM.create({ seed: setSeed(seed + 1), map: selectedMap(), custom: ownChosen() ? arena() : null }));
       buildWorld();
     }
   }
