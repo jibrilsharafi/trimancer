@@ -1,0 +1,55 @@
+// What a mage can do: styles, levels, upgrade offers, spell stats.
+import { FAV, FORM, MAXUP, POWER, UP } from './constants.js';
+import { rnd } from './math.js';
+
+export const recipe = p => [...p].sort((a, b) => 'FWE'.indexOf(a) - 'FWE'.indexOf(b)).join('');
+export const cnt = (m, e) => {
+  let n = 0;
+  for (const c of m.picks) if (c === e) n++;
+  return n;
+};
+export const pw = m => 1 + UP.style * (m.up.style || 0);
+export const shCap = m => 16 * cnt(m, 'E') * pw(m);
+export const both = (m, a, b) => (m && cnt(m, a) && cnt(m, b) ? 1.6 : 1);
+
+// Each level costs more, so crystals (1 XP) fade while kills keep paying.
+export const need = l => Math.round(4 + 1.2 * l + 0.27 * l * l);
+
+export const killXp = (k, v) => Math.round((12 + 7 * v.lvl) * (1 + 0.2 * Math.max(0, Math.min(5, v.lvl - k.lvl))));
+export const ptype = m => (m.n % 4 === 3 && m.picks.length < 4 ? 'el' : 'up');
+export const pickOf = w => 'FWE'[(rnd(w) * 3) | 0];
+export const main = m => {
+  let b = m.picks[0];
+  for (const e of 'FWE') if (cnt(m, e) > cnt(m, b)) b = e;
+  return b;
+};
+
+export function offer(w, m) {
+  // upgrades lean toward the style you are building
+  if (ptype(m) === 'el') return ['F', 'W', 'E'];
+  const f = FAV[main(m)],
+    a = Object.keys(UP)
+      .filter(k => (m.up[k] || 0) < MAXUP)
+      .flatMap(k => (k === 'style' || f.includes(k) ? [k, k] : [k])),
+    o = [];
+  while (o.length < 3 && a.length) {
+    const k = a.splice((rnd(w) * a.length) | 0, 1)[0];
+    if (!o.includes(k)) o.push(k);
+  }
+  return o;
+}
+
+export function spell(p, u = {}) {
+  const q = k => 1 + (u[k] || 0) * UP[k],
+    f = FORM[p[0]];
+  return {
+    form: p[0],
+    speed: f.speed * (1 + (u.range || 0) * 0.08),
+    range: f.range * q('range'),
+    r: f.r * q('size'),
+    cd: f.cd / q('rate'),
+    dmg: POWER * q('dmg'),
+    size: q('size'),
+    dur: 1 + (u.size || 0) * 0.1,
+  };
+}
