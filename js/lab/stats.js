@@ -34,7 +34,7 @@ function tally(matches, keyOf) {
       all.n++;
       all.sum += s;
       g.wins += match.winner === id;
-      g.top += m.place <= 10;
+      g.top += m.place <= Math.max(1, Math.floor(match.mages.length * 0.15));
       g.kills += m.kills;
       g.dealt += m.dealt;
     });

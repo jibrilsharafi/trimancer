@@ -1,5 +1,5 @@
 // Balance lab page: runs many bot matches and shows who wins.
-import { NAMES, ULT } from '../sim/index.js';
+import { ARENA, BY_SIZE, NAMES, ULT } from '../sim/index.js';
 import { ic } from '../core/dom.js';
 import { EL, MAPS, SKILL, UPS } from '../core/content.js';
 import { COLOR, matchupChart, strengthChart } from './charts.js';
@@ -58,7 +58,7 @@ function drawRanking(shown, before) {
   }
   strengthChart($('chart'), rows, { ...v, before: old });
   const verdict = r => (isClear(r) ? (r.strength > 0 ? '▲ Strong' : '▼ Weak') : 'Even');
-  const head = [v.tab.slice(0, -1), 'Strength', 'Verdict', 'Wins', 'Win rate', 'Top 10', 'Kills', 'Damage', 'Mages'];
+  const head = [v.tab.slice(0, -1), 'Strength', 'Verdict', 'Wins', 'Win rate', 'Top 15%', 'Kills', 'Damage', 'Mages'];
   if (delta) head.splice(3, 0, 'Change');
   $('table').innerHTML = table(
     head,
@@ -200,7 +200,9 @@ function label() {
   $('play').textContent = n ? 'Play with changes' : 'Play';
 }
 
-$('map').innerHTML = ['All maps', ...MAPS].map((n, i) => `<option value="${i ? i - 1 : 'all'}">${n}</option>`).join('');
+$('map').innerHTML =
+  '<option value="all">All maps</option>' +
+  BY_SIZE.map(i => `<option value="${i}">${MAPS[i]}, ${ARENA[i].mages}</option>`).join('');
 $('skill').innerHTML = SKILL.map((n, i) => `<option value="${i}" ${i === 3 ? 'selected' : ''}>${n}</option>`).join('');
 const form = tuningForm($('tuning'), c => {
   changes = c;
