@@ -230,7 +230,7 @@ export function step(w, inputs, dt) {
           break;
         }
       }
-    while (!w.practice && m.xp >= need(m.lvl)) {
+    while ((!w.practice || w.school) && m.xp >= need(m.lvl)) {
       m.xp -= need(m.lvl);
       m.lvl++;
       m.max += 5;
@@ -255,7 +255,7 @@ export function step(w, inputs, dt) {
       continue;
     }
     const a = w.mages.filter(m => m.alive && !m.dummy && H(m.x - s.x, m.z - s.z) < 3);
-    if (a.length === 1 && !w.practice) {
+    if (a.length === 1 && (!w.practice || w.school)) {
       if (s.by !== a[0].id) {
         s.by = a[0].id;
         s.p = 0;
