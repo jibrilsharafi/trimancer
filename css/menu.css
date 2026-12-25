@@ -1,0 +1,447 @@
+/* Settings, account, match history, focus and the arena editor. */
+.page {
+  display: block;
+  overflow-y: auto;
+  background: var(--panel);
+}
+.page .in {
+  width: min(100%, 560px);
+  min-height: 100%;
+  margin: 0 auto;
+}
+.page .middle {
+  display: flex;
+  flex-direction: column;
+}
+.page .middle .focus {
+  margin: auto 0;
+}
+.page header,
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.page h2,
+.top h2 {
+  font-size: clamp(32px, 9vw, 46px);
+}
+.page h3 {
+  margin: 22px 0 10px;
+  font-size: 20px;
+  font-weight: 800;
+}
+.page .plain,
+.sheet .plain {
+  background: var(--sky);
+}
+.wide {
+  width: 100%;
+}
+.note {
+  margin: 10px 0;
+  color: var(--dim);
+  font-size: 16px;
+}
+.setting {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 0;
+  font-weight: 700;
+}
+.setting > :last-child {
+  flex: 0 1 270px;
+}
+.setting input {
+  height: 46px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--sky);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink);
+  font: inherit;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.segments {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--sky);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.segments button {
+  min-height: 40px;
+  padding: 4px 2px;
+  border-radius: 10px;
+  background: none;
+  font-weight: 700;
+  font-size: 16px;
+}
+.segments [aria-pressed='true'] {
+  background: var(--ink);
+  color: #14110c;
+}
+
+/* Touch controls, drawn as two small phones */
+.layouts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.layouts button {
+  padding: 12px 8px;
+  border-radius: 16px;
+  background: var(--sky);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1.2;
+}
+.layouts [aria-pressed='true'] {
+  box-shadow: inset 0 0 0 3px var(--gold);
+}
+.phone {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  width: 84px;
+  height: 118px;
+  margin: 0 auto 10px;
+  padding: 9px;
+  border-radius: 13px;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 2px var(--dim);
+}
+.phone i {
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+}
+.phone .walk {
+  background: radial-gradient(var(--ink) 38%, #fff3d940 42%);
+}
+.phone .fire {
+  background: var(--F);
+  box-shadow: 0 0 0 2px var(--ink);
+}
+.keys {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .keys {
+    display: block;
+  }
+}
+
+/* My account: the mage stands above the sheet */
+#account {
+  padding: 0;
+  justify-content: space-between;
+}
+#account .top {
+  margin: 0;
+  padding: max(16px, env(safe-area-inset-top)) 16px 0;
+  text-shadow: 0 2px 4px #07191d;
+}
+.sheet {
+  padding: 12px 16px max(18px, env(safe-area-inset-bottom));
+  border-radius: 24px 24px 0 0;
+  background: #0c272df5;
+}
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px 6px;
+  justify-items: center;
+}
+.swatches button {
+  width: 36px;
+  height: 36px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--c);
+}
+.swatches [aria-pressed='true'] {
+  box-shadow:
+    0 0 0 3px #0c272d,
+    0 0 0 6px var(--gold);
+}
+@media (min-aspect-ratio: 1/1) {
+  #account .low {
+    width: min(56%, 480px);
+    max-height: calc(100% - 70px);
+    overflow-y: auto;
+    margin: auto 0 0 auto;
+    border-radius: 24px 0 0 0;
+  }
+}
+
+/* Focus slider */
+.focus-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 700;
+}
+.focus-label output {
+  color: var(--gold);
+  font-weight: 800;
+}
+.focus-slider {
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin: 4px 0;
+  accent-color: var(--gold);
+}
+.leanings {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.leanings ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.leanings li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--sky);
+  font-weight: 700;
+  opacity: 0.45;
+  transition: opacity 0.2s;
+}
+.leanings ul:last-child li {
+  flex-direction: row-reverse;
+}
+.leanings .i {
+  width: 24px;
+  height: 24px;
+}
+.leanings .lean0 li {
+  opacity: 0.7;
+}
+.leanings .lean1 li {
+  opacity: 1;
+}
+.leanings .lean2 li {
+  opacity: 1;
+  background: var(--gold);
+  color: #14110c;
+}
+.leanings .lean2 .i {
+  --c: #14110c;
+}
+
+/* Arena editor */
+.closed {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px;
+  border-radius: 16px;
+  background: var(--sky);
+  font-weight: 700;
+}
+.closed .i {
+  width: 26px;
+  height: 26px;
+}
+.palette {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin: 8px 0 12px;
+}
+.palette button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 7px;
+  border-radius: 12px;
+  background: var(--sky);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-size: 15px;
+  font-weight: 700;
+}
+.palette [aria-pressed='true'] {
+  background: var(--ink);
+  color: #14110c;
+}
+.palette i {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+}
+#mapGrid {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  width: min(100%, 52vh, 420px);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 14%;
+  background: #4a8f6c;
+  touch-action: none;
+  cursor: crosshair;
+}
+#mapGrid button {
+  min-height: 0;
+  padding: 0;
+  background: none;
+  box-shadow: inset 0 0 0 0.5px #0c272d40;
+  cursor: inherit;
+}
+#mapGrid button:focus-visible {
+  outline-offset: -3px;
+}
+.tile-grass {
+  background: #4a8f6c;
+}
+#mapGrid .tile-wall,
+.tile-wall {
+  background: linear-gradient(#9ad05c 70%, #5a4a38 0);
+}
+#mapGrid .tile-rocks,
+.tile-rocks {
+  background: radial-gradient(circle at 34% 38%, #2f7a5c 27%, #0000 30%), radial-gradient(circle at 68% 66%, #9aa39f 22%, #0000 25%), #4a8f6c;
+}
+#mapGrid .tile-bush,
+.tile-bush {
+  background: radial-gradient(#56b56f 25%, #2c7a48 60%, #4a8f6c 63%);
+}
+#mapGrid .tile-ice,
+.tile-ice {
+  background: radial-gradient(#8fd9f2 55%, #dff4fa 60%, #4a8f6c 66%);
+}
+#mapGrid .tile-lava,
+.tile-lava {
+  background: radial-gradient(#ffc45a 15%, #ff6a26 45%, #2a1a1c 60%, #4a8f6c 64%);
+}
+#mapGrid .tile-pad,
+.tile-pad {
+  background: radial-gradient(#ffe08a 18%, #35505a 22% 52%, #4a8f6c 56%);
+}
+#mapGrid .tile-shrine,
+.tile-shrine {
+  background: radial-gradient(#fff3d9 12%, #ffe08a 26%, #7d8078 30% 58%, #4a8f6c 62%);
+}
+#customTools > .skill {
+  margin: 14px 0;
+}
+#customTools > .skill button {
+  background: var(--sky);
+}
+#customTools > .skill [aria-pressed='true'] {
+  background: var(--ink);
+}
+
+/* New maps and difficulties on the last screen */
+.opened {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #ffe08a22;
+  box-shadow: inset 0 0 0 2px var(--gold);
+  font-weight: 700;
+}
+.opened .i {
+  --c: var(--gold);
+  width: 22px;
+  height: 22px;
+}
+
+/* Playable tutorial */
+#coach {
+  position: absolute;
+  top: calc(max(10px, env(safe-area-inset-top)) + 48px);
+  left: 16px;
+  right: 16px;
+  display: grid;
+  justify-items: center;
+}
+#coach > div {
+  width: min(100%, 420px);
+  padding: 12px 16px 14px;
+  border-radius: 16px;
+  background: #0c272df0;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+#coach small {
+  float: right;
+  color: var(--dim);
+  font-size: 15px;
+}
+#coach b {
+  display: block;
+  color: var(--gold);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+#coach p {
+  margin: 4px 0 0;
+  font-size: 16px;
+}
+#coachBar {
+  height: 6px;
+  margin-top: 10px;
+  border-radius: 3px;
+  background: #fff3d930;
+  overflow: hidden;
+}
+#coachBar i {
+  display: block;
+  height: 100%;
+  width: var(--x, 0%);
+  background: var(--gold);
+}
+#hud #coachGo {
+  margin: 12px 0 0;
+}
+#hud .show-me {
+  outline: 3px solid var(--gold);
+  outline-offset: 4px;
+  animation: show-me 0.9s infinite alternate;
+}
+@keyframes show-me {
+  to {
+    outline-offset: 9px;
+  }
+}
+#profileStats {
+  grid-template-columns: repeat(3, 1fr);
+}
+/* On its side the phone has no room above the mage, so the coach moves to the corner */
+@media (max-height: 520px) and (orientation: landscape) {
+  #coach {
+    right: auto;
+    width: 280px;
+  }
+}
+@media (max-width: 350px) {
+  .palette button {
+    flex-direction: column;
+    gap: 3px;
+  }
+}

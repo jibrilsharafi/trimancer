@@ -1,50 +1,154 @@
+// Settings and My account.
+import * as SIM from '../sim/index.js';
+import { HATS, PETS, ROBES } from '../core/content.js';
 import { $, show } from '../core/dom.js';
-import { ROBES } from '../core/content.js';
 import { save, store } from '../core/save.js';
+import { meId, seed, setMeId, setMode, setWorld, w } from '../core/state.js';
 import { cleanName } from '../net/codec.js';
-import { refreshControls, castKey, ultKey, BINDINGS } from './input.js';
+import { leaveNet } from '../net/lobby.js';
+import { buildWorld } from '../render/world.js';
+import { demo } from './flow.js';
+import { bindable, castKey, keyName, refreshControls, ultKey } from './input.js';
 import { openTutorial } from './tutorial.js';
 
-export function initProfile() {
-  for (const button of document.querySelectorAll('[data-home]')) button.onclick = () => show('home');
+/* ---- settings ---- */
+let listening = null; // the key button waiting for a key
+
+function drawSettings() {
+  for (const b of $('layouts').children) b.setAttribute('aria-pressed', !!b.dataset.swap === !!save.swapTouch);
+  for (const [id, key] of [
+    ['castKey', castKey()],
+    ['ultKey', ultKey()],
+  ])
+    $(id).textContent = listening === id ? 'Press a key' : keyName(key);
+}
+
+function setKey(id, code) {
+  const [mine, other] = id === 'castKey' ? [castKey(), 'ultKey'] : [ultKey(), 'castKey'],
+    taken = id === 'castKey' ? ultKey() : castKey();
+  if (code === taken) save[other] = mine; // the two swap
+  save[id] = code;
+  store();
+  refreshControls();
+}
+
+function initSettings() {
   $('toSettings').onclick = () => {
-    $('swapTouch').checked = !!save.swapTouch;
-    $('castKey').value = castKey();
-    $('ultKey').value = ultKey();
+    listening = null;
+    drawSettings();
     show('settings');
   };
-  $('swapTouch').onchange = e => {
-    save.swapTouch = e.target.checked;
+  $('layouts').onclick = e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    save.swapTouch = !!b.dataset.swap;
     store();
     refreshControls();
+    drawSettings();
   };
-  for (const [id, other, current] of [['castKey', 'ultKey', castKey], ['ultKey', 'castKey', ultKey]]) {
-    const select = $(id);
-    for (const [value, label] of Object.entries(BINDINGS)) select.add(new Option(label, value));
-    select.onchange = () => {
-      if ($(other).value === select.value) save[other] = $(other).value = current();
-      save[id] = select.value;
-      store();
-      refreshControls();
+  for (const id of ['castKey', 'ultKey']) {
+    $(id).onclick = () => {
+      listening = id;
+      drawSettings();
+    };
+    $(id).onblur = () => {
+      listening = null;
+      drawSettings();
     };
   }
-  $('replayTutorial').onclick = () => openTutorial(() => show('settings'));
+  // Before everything else, so that Space or Enter do not press the button again
+  addEventListener(
+    'keydown',
+    e => {
+      if (!listening) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.code !== 'Escape') {
+        if (!bindable(e.code)) {
+          $('keyNote').textContent = `${keyName(e.code)} is already used by the game. Try another key.`;
+          return;
+        }
+        setKey(listening, e.code);
+      }
+      $('keyNote').textContent = 'Walk with WASD or the arrows, choose upgrades with 1, 2 and 3.';
+      listening = null;
+      drawSettings();
+    },
+    true,
+  );
+  $('settings').addEventListener('keyup', e => e.target.closest('.keys') && e.preventDefault());
+  $('replayTutorial').onclick = () => openTutorial('F', null);
+}
+
+/* ---- account ---- */
+/** Shows your mage alone on the grass, facing you. */
+function pose() {
+  const world = SIM.create({ seed, player: w.booth ? w.mages[meId].picks : 'F', practice: true });
+  world.mages.length = 1;
+  for (const k of ['rocks', 'areas', 'walls', 'pads', 'shrines', 'gems', 'hearts']) world[k] = [];
+  Object.assign(world.mages[0], { x: 0, z: 0, fx: 0.2, fz: 0.98 });
+  world.booth = true;
+  setWorld(world);
+  buildWorld();
+}
+
+const LOOKS = {
+  robe: { list: ROBES.map(([name], i) => [i, name]), now: () => (ROBES[save.robe] ? save.robe : 0) },
+  hat: { list: HATS.map((name, i) => [i, name]), now: () => (HATS[save.hat] ? save.hat : 0) },
+  pet: { list: Object.entries(PETS), now: () => (Object.hasOwn(PETS, save.pet ?? '') ? (save.pet ?? '') : '') },
+};
+
+function drawLooks() {
+  for (const [id, { now }] of Object.entries(LOOKS))
+    for (const b of $(id).children) b.setAttribute('aria-pressed', b.dataset.v === String(now()));
+}
+
+function initAccount() {
+  for (const [id, { list }] of Object.entries(LOOKS)) {
+    $(id).innerHTML = list
+      .map(([v, name]) =>
+        id === 'robe'
+          ? `<button data-v="${v}" aria-label="${name}" style="--c:#${ROBES[v][1].toString(16).padStart(6, '0')}"></button>`
+          : `<button data-v="${v}">${name}</button>`,
+      )
+      .join('');
+    $(id).onclick = e => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      save[id] = id === 'pet' ? b.dataset.v : Number(b.dataset.v);
+      store();
+      drawLooks();
+      pose();
+    };
+  }
   $('toAccount').onclick = () => {
+    leaveNet();
+    setMeId(0);
+    setMode('practice');
+    pose();
     $('profileName').value = save.nick || '';
-    $('robe').value = ROBES[save.robe] ? save.robe : 0;
-    $('hat').value = [1, 2].includes(save.hat) ? save.hat : 0;
-    $('pet').value = ['wisp', 'ember'].includes(save.pet) ? save.pet : '';
-    $('profileStats').innerHTML = `<div><b>${Number(save.wins) || 0}</b>Wins</div><div><b>${save.runs.length}</b>Logged matches</div>`;
+    const best = Math.min(...save.runs.map(q => q.pl));
+    $('profileStats').innerHTML = [
+      [save.runs.length, 'matches'],
+      [Number(save.wins) || 0, 'wins'],
+      [save.runs.length ? best : '-', 'best place'],
+    ]
+      .map(([a, b]) => `<div><b>${a}</b>${b}</div>`)
+      .join('');
+    drawLooks();
     show('account');
   };
   $('profileName').onchange = () => {
-    save.nick = cleanName($('profileName').value);
+    const typed = $('profileName').value.trim();
+    save.nick = typed ? cleanName(typed) : '';
     $('profileName').value = $('nick').value = save.nick;
     store();
   };
-  ROBES.forEach(([label], id) => $('robe').add(new Option(label, id)));
-  for (const id of ['robe', 'hat', 'pet']) $(id).onchange = () => {
-    save[id] = id === 'pet' ? $(id).value : Number($(id).value);
-    store();
-  };
+  $('accountBack').onclick = demo;
+}
+
+export function initProfile() {
+  for (const b of document.querySelectorAll('[data-home]')) b.onclick = () => show('home');
+  initSettings();
+  initAccount();
 }

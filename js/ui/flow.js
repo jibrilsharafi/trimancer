@@ -1,7 +1,8 @@
 // Starts the demo, a match or a practice.
 import * as SIM from '../sim/index.js';
-import { $, show } from '../core/dom.js';
-import { selectedMap, selectedSkill } from '../core/progress.js';
+import { MAPS, SKILL, UPS } from '../core/content.js';
+import { $, ic, show } from '../core/dom.js';
+import { customSkill, selectedMap, selectedSkill } from '../core/progress.js';
 import { save, store } from '../core/save.js';
 import { cleanCustom, cleanFocus } from '../sim/custom.js';
 import { floats, fresh, me, seed, setMeId, setMode, setSeed, setWait, setWorld } from '../core/state.js';
@@ -23,26 +24,42 @@ export function demo() {
   show('home');
 }
 
-export function play(e) {
-  prepare(e);
-}
+/** The home screen starts a match on the chosen map. */
+export const play = element => prepare(element);
 
 const FOCUS = ['Full offense', 'Offense', 'Balanced', 'Survival', 'Full survival'];
 export const drawFocus = (id, value) => {
-  $(id).value = cleanFocus(value);
-  $(`${id}Name`).textContent = FOCUS[cleanFocus(value)];
+  const focus = cleanFocus(value);
+  $(id).value = focus;
+  $(`${id}Name`).textContent = FOCUS[focus];
 };
 
-function startMatch(e, custom) {
+/** Which upgrades each end of the slider brings more often. */
+function drawLeanings(element, focus) {
+  $('leanings').innerHTML = SIM.LEAN.map((list, i) => {
+    const pull = Math.max(0, i ? focus - 2 : 2 - focus);
+    return `<ul class="lean${pull}">${list
+      .map(k => `<li>${ic(k === 'style' ? element : k)}${UPS[k][0]}</li>`)
+      .join('')}</ul>`;
+  }).join('');
+}
+
+function startMatch(element, custom) {
   leaveNet();
   setMeId(0);
   fresh();
   setMode('match');
   setWait(0);
-  setWorld(SIM.create({
-    seed: setSeed(seed + 1), player: e, map: selectedMap(), skill: selectedSkill(),
-    custom, focuses: [cleanFocus(save.focus)],
-  }));
+  setWorld(
+    SIM.create({
+      seed: setSeed(seed + 1),
+      player: element,
+      map: selectedMap(),
+      skill: custom ? customSkill() : selectedSkill(),
+      custom,
+      focuses: [cleanFocus(save.focus)],
+    }),
+  );
   if (save.nick) me().name = save.nick;
   floats.length = 0;
   drop();
@@ -65,16 +82,19 @@ export function practice(p) {
   toast('Hold the big button for the spell, tap the small one for the ultimate');
 }
 
-export function initHome() {
-  trio('first', 0, play, start);
-  $('focus').oninput = () => drawFocus('focus', Number($('focus').value));
-}
-
+/** Asks for the focus, then starts. A blueprint means a custom arena. */
 export function prepare(element, blueprint) {
   const custom = cleanCustom(blueprint);
-  beforeMatch(() => {
-    drawFocus('focus', save.focus);
-    $('setupArena').textContent = custom ? custom.name : SIM.ARENA[selectedMap()].name;
+  beforeMatch(element, () => {
+    const draw = focus => {
+      drawFocus('focus', focus);
+      drawLeanings(element, cleanFocus(focus));
+    };
+    draw(save.focus);
+    $('focus').oninput = () => draw(Number($('focus').value));
+    $('setupArena').textContent = custom
+      ? `${custom.name}, ${SKILL[customSkill()]}`
+      : `${MAPS[selectedMap()]}, ${SKILL[selectedSkill()]}`;
     $('setupBack').onclick = () => show(custom ? 'custom' : 'home');
     $('startMatch').onclick = () => {
       save.focus = cleanFocus(Number($('focus').value));
@@ -83,4 +103,8 @@ export function prepare(element, blueprint) {
     };
     show('setup');
   });
+}
+
+export function initHome() {
+  trio('first', 0, play, start);
 }
