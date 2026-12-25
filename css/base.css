@@ -63,6 +63,18 @@ canvas {
   height: 100%;
   touch-action: none;
 }
+/* Dark leaves around the screen while nobody can see your mage */
+#cover {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+  background: radial-gradient(ellipse 75% 62% at 50% 48%, transparent 45%, #0c3a1ecc 82%, #06210ff2 100%);
+}
+#cover.on {
+  opacity: 1;
+}
 #fx {
   pointer-events: none;
 }

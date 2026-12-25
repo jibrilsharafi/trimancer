@@ -15,7 +15,9 @@ export function overlay(dt, W, H) {
       v.set(x, y, z).project(R3.cam);
       return [((v.x + 1) * W) / 2, ((1 - v.y) * H) / 2];
     },
-    p = me();
+    p = me(),
+    hidden = !!(p && p.alive && p.hid);
+  $('cover').classList.toggle('on', hidden);
   const point = (o, color) => {
     const [x, y] = pt(p.x, 0.5, p.z),
       [ox, oy] = pt(p.x + (o.x - p.x) * 0.02, 0.5, p.z + (o.z - p.z) * 0.02), // close by, so it is never behind the camera
@@ -95,6 +97,15 @@ export function overlay(dt, W, H) {
       fx.fillText(s, x, y - 10);
     }
   });
+  if (hidden) {
+    const [x, y] = pt(p.x, 0, p.z);
+    fx.font = '800 15px "Alegreya Sans",sans-serif';
+    fx.lineWidth = 4;
+    fx.strokeStyle = '#07191d';
+    fx.fillStyle = '#b8f5b0';
+    fx.strokeText('Hidden', x, y + 34);
+    fx.fillText('Hidden', x, y + 34);
+  }
   // An arrow circles your mage: the tutorial shows where to go, the owl where the nearest enemy is
   const target = w.goal || (p.pet === 'owl' && SIM.nearestFoe(w, p));
   if (target && p.alive) point(target, w.goal ? '#ffe08a' : '#ff5c8a');
