@@ -7,12 +7,12 @@
   text-align: center;
   margin: 8px 0 18px;
 }
-#lobby label {
+#lobOut label {
   display: block;
   font-weight: 700;
   margin-bottom: 6px;
 }
-#lobby input {
+#lobby input:not([type='range']) {
   width: 100%;
   height: 50px;
   border: 0;
@@ -86,4 +86,27 @@
 #lobMsg {
   color: var(--gold);
   min-height: 1.4em;
+}
+#lobIn > * + * {
+  margin-top: 14px;
+}
+#lobIn .hint {
+  margin-top: 5px;
+}
+#lobIn .skill {
+  margin-top: 4px;
+}
+#lobIn .skill button {
+  background: var(--sky);
+}
+#lobIn .skill [aria-pressed='true'] {
+  background: var(--ink);
+}
+#lobbyArena {
+  margin-bottom: 0;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--sky);
+  text-align: center;
+  font-weight: 700;
 }

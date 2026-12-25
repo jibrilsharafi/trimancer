@@ -11,9 +11,10 @@ import { hostStart, joinMatch } from './match.js';
 import { openRoom } from './link.js';
 import { myPeer, seen } from './room.js';
 import { keepAwake } from './wake.js';
-import { cleanCustom, cleanFocus, CUSTOM_BASE, EMPTY_GRID } from '../sim/custom.js';
+import { cleanFocus, CUSTOM_BASE } from '../sim/custom.js';
+import { myArena } from '../ui/custom.js';
 import { demo, drawFocus } from '../ui/flow.js';
-import { drawMaps, mapNow } from '../ui/maps.js';
+import { drawMaps, mapNow, onLocked } from '../ui/maps.js';
 import { beforeMatch } from '../ui/tutorial.js';
 import { trio } from '../ui/widgets.js';
 
@@ -29,9 +30,7 @@ const TROUBLE = {
 };
 let attempt = 0; // goes up when the player gives up waiting
 let wantsCustom = false;
-const hostArena = () => wantsCustom && customUnlocked()
-  ? cleanCustom(save.customArena) || cleanCustom({ grid: EMPTY_GRID })
-  : null;
+const hostArena = () => (wantsCustom ? myArena() : null);
 
 function publishArena() {
   const arena = net.custom;
@@ -172,16 +171,17 @@ export function renderLobby() {
     mapNow(),
     net.custom?.name,
     net.customName,
+    onLocked('lobby'),
   ]);
   if (k === lobKey) return;
   lobKey = k;
   drawMaps();
   const customName = net.host ? net.custom?.name : net.customName;
-  $('hostCustom').hidden = !(net.host && customUnlocked());
-  $('useCustom').checked = !!net.custom;
+  $('arenaKind').hidden = !(net.host && customUnlocked());
+  for (const b of $('arenaKind').children) b.setAttribute('aria-pressed', !!b.dataset.own === !!net.custom);
   $('lobbyArena').hidden = !customName;
-  $('lobbyArena').textContent = customName ? `Custom arena · ${customName}` : '';
-  $('lobIn').querySelector('.map-browser').hidden = !!customName;
+  $('lobbyArena').textContent = customName ? `Custom arena, ${customName}` : '';
+  $('lobIn').querySelector('.carousel').hidden = !!customName;
   $('bigCode').textContent = net.code;
   const ul = $('who');
   ul.textContent = '';
@@ -204,7 +204,7 @@ export function renderLobby() {
   $('goNet').hidden = !net.host;
   $('goNet').textContent =
     ps.length < 2 ? 'Waiting for a friend' : busy ? 'Start a new match for everyone' : 'Start the match';
-  $('goNet').disabled = ps.length < 2;
+  $('goNet').disabled = ps.length < 2 || (net.host && !net.custom && onLocked('lobby'));
   $('lobWait').textContent = net.host
     ? 'Friends open your link, or tap Friends and type the code. Stay on this page, your phone runs the match.'
     : h
@@ -225,7 +225,7 @@ const doJoin = () => {
     lobMsg('The code has four letters.');
     return;
   }
-  beforeMatch(() => {
+  beforeMatch('F', () => {
     show('lobby');
     enter(c);
   });
@@ -264,14 +264,16 @@ export function openLobby(custom = false) {
 export function initLobby() {
   $('nick').value = save.nick || '';
   $('toLobby').onclick = () => openLobby();
-  $('mkRoom').onclick = () => beforeMatch(() => {
-    show('lobby');
-    enter();
-  });
-  $('useCustom').onchange = () => {
-    wantsCustom = $('useCustom').checked;
-    if (!net?.host) return;
+  $('mkRoom').onclick = () => beforeMatch('F', () => {
+      show('lobby');
+      enter();
+    });
+  $('arenaKind').onclick = e => {
+    const b = e.target.closest('button');
+    if (!b || !net?.host) return;
+    wantsCustom = !!b.dataset.own;
     net.custom = hostArena();
+    if (wantsCustom && !net.custom) lobMsg('Your arena has closed ground. Open a gap in Custom game first.');
     publishArena();
     renderLobby();
   };

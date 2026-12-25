@@ -2,7 +2,7 @@
 import * as SIM from '../sim/index.js';
 import { cleanCountry, country } from '../core/country.js';
 import { show } from '../core/dom.js';
-import { selectedMap, selectedSkill } from '../core/progress.js';
+import { customSkill, selectedMap, selectedSkill } from '../core/progress.js';
 import { save } from '../core/save.js';
 import { floats, fresh, net, setMeId, setMode, setPickAsk, setWait, setWorld, w } from '../core/state.js';
 import { cleanMap, cleanName } from './codec.js';
@@ -61,7 +61,7 @@ export function hostStart() {
     eq: 0,
   });
   const g = {
-    id: net.gid, sd, ps, skill: selectedSkill(),
+    id: net.gid, sd, ps, skill: net.custom ? customSkill() : selectedSkill(),
     mp: net.custom ? CUSTOM_BASE : selectedMap(), custom: net.custom,
   };
   begin(g, ps, 0);
