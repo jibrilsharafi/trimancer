@@ -111,11 +111,9 @@ function paint(c) {
       ? ''
       : locked
         ? `${ic('lock')}Win on ${MAPS[ORDER[i - 1]]}`
-        : SKILL.map((_, k) => `<i class="${k <= won ? 'won' : ''}"></i>`).join('');
-    card.querySelector('.state').setAttribute(
-      'aria-label',
-      locked ? '' : won < 0 ? 'Not beaten yet' : `Beaten on ${SKILL[won]}`,
-    );
+        : won < 0
+          ? ''
+          : `${ic('check')}Won on ${SKILL[won]}`;
   });
   [...c.dots.children].forEach((dot, i) => dot.classList.toggle('on', i === c.at));
   c.root.querySelector('[data-turn="-1"]').disabled = c.at === 0;
@@ -136,7 +134,7 @@ function paintOwn(card, locked) {
 
 function build(root) {
   root.innerHTML = `<div class="reel" tabindex="0" role="group" aria-label="Maps, swipe or use the arrow keys">${ORDER.map(
-    map => map === OWN ? '<article class="map own"></article>' : `<article class="map m${map}"><h3>${MAPS[map]}</h3><p>${SIM.ARENA[map].mages} mages</p><p>${MAP_NOTE[map]}</p><p class="state"></p></article>`,
+    map => map === OWN ? '<article class="map own"></article>' : `<article class="map m${map}"><h3>${MAPS[map]}</h3><p>${MAP_NOTE[map]}</p><p class="count">${ic('mage')}${SIM.ARENA[map].mages} mages</p><p class="state"></p></article>`,
   ).join('')}</div>
   <button class="turn" data-turn="-1" aria-label="Previous map">‹</button><button class="turn" data-turn="1" aria-label="Next map">›</button>
   <div class="dots" aria-hidden="true">${'<i></i>'.repeat(ORDER.length)}</div>`;

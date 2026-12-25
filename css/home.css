@@ -176,7 +176,7 @@
   height: 1px;
   background: var(--line);
 }
-@media (max-height: 640px) {
+@media (max-height: 700px) {
   #home .trio span {
     display: none;
   }
@@ -210,8 +210,8 @@
     grid-area: 1 / 2 / 3 / 2;
     margin: auto 0;
   }
-  #home .map {
-    height: 98px;
+  #home .carousel {
+    --card: 98px;
   }
   #home .or {
     display: none;
