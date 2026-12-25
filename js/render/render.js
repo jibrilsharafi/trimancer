@@ -1,7 +1,8 @@
 // Draws one frame of the 3D scene.
 import { HEX } from '../core/content.js';
 import { ended, me, mode, w, wait, watched } from '../core/state.js';
-import { burst, float1 } from './effects.js';
+import { burst, flash, float1 } from './effects.js';
+import { dress } from './gear.js';
 import { overlay } from './overlay.js';
 import { R3 } from './scene.js';
 import { calm } from './viewport.js';
@@ -55,7 +56,18 @@ export function render(dt, now) {
     o.b.rotation.y += d * Math.min(1, dt * 16);
     o.b.position.y = y + Math.abs(Math.sin(o.ph)) * (mv > 0.5 ? 0.18 : 0.04);
     o.b.rotation.z = mv > 0.5 ? Math.sin(o.ph) * 0.07 : 0;
-    o.b.scale.setScalar(1.18);
+    if (!m.dummy && dress(o, m.lvl) && !y) {
+      flash(m.x, 1.6, m.z, 7, 0xffd35a, 0.5);
+      burst(m.x, 1.4, m.z, 22, 0xffd35a, 7, 0.26, 0.9, 1);
+    }
+    o.b.scale.setScalar(1.18 + o.rank * 0.045); // only the looks: everyone is hit at the same distance
+    if (o.gem) o.gem.material = M.o[m.picks[0]];
+    if (o.halo) {
+      o.halo.rotation.y = now * 0.9;
+      o.halo.scale.setScalar(1.25 + Math.sin(now * 3 + i) * 0.06);
+      if (Math.random() < dt * 7)
+        float1(m.x + (Math.random() - 0.5) * 1.8, 0.4, m.z + (Math.random() - 0.5) * 1.8, 2.4, 0xffdc6b, 0.17, 0.9);
+    }
     o.fz.visible = m.frz > 0;
     o.orb.material = M.o[m.picks[0]];
     o.orb.scale.setScalar(m.cd < 0.15 ? 1.7 : 0.9);

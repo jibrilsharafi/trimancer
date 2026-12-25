@@ -1,5 +1,6 @@
 // Builds the 3D objects of a match from its world state.
 import { me, meId, mode, w } from '../core/state.js';
+import { dress, style } from './gear.js';
 import { R3 } from './scene.js';
 
 export function buildWorld() {
@@ -203,19 +204,22 @@ export function buildWorld() {
     add(b, G.head, M.skin, 0, 1.5, 0);
     const be = add(b, G.nose, M.beard, 0, 1.18, 0.32);
     be.rotation.x = Math.PI - 0.25;
-    add(b, G.brim, h, 0, 1.74, 0);
+    const br = add(b, G.brim, h, 0, 1.74, 0);
     const ht = add(b, G.hat, h, 0, 2.28, -0.05);
     ht.rotation.x = -0.16;
     const tp = add(b, G.tip, h, 0, 2.82, -0.34);
     tp.rotation.x = -0.95;
-    add(b, G.staff, M.wood, 0.72, 1, 0.22);
+    const st = add(b, G.staff, M.wood, 0.72, 1, 0.22);
+    if (!m.dummy) style(m.id, { b, brim: br, hat: ht, tip: tp, beard: be, add, color: COL[k] });
     const orb = add(b, G.orb, M.o[m.picks[0]], 0.72, 2.08, 0.22),
       fz = add(g, G.box, M.block, 0, 1.4, 0);
     fz.scale.set(1.9, 2.9, 1.9);
     fz.rotation.y = 0.6;
     const mini = [0, 1, 2, 3].map(() => add(g, G.mini, M.o.F, 0, 1, 0));
     world.add(g);
-    R3.mages.push({ g, b, orb, mini, fz, sh, ph: m.id * 2 });
+    const o = { g, b, orb, mini, fz, sh, ph: m.id * 2, rank: 0, staff: st, hat: ht, tip: tp, brim: br };
+    if (!m.dummy) dress(o, m.lvl);
+    R3.mages.push(o);
   }
   const p = me();
   R3.cx = p ? p.x : 0;

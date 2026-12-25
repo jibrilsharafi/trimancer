@@ -3,6 +3,7 @@ import * as SIM from '../sim/index.js';
 import { $ } from '../core/dom.js';
 import { label } from '../core/label.js';
 import { floats, me, stick, w } from '../core/state.js';
+import { rank } from './gear.js';
 import { R3 } from './scene.js';
 import { fx } from './viewport.js';
 import { padHome } from '../ui/input.js';
@@ -34,7 +35,7 @@ export function overlay(dt, W, H) {
     }
   w.mages.forEach((m, i) => {
     if (!m.alive || !R3.mages[i].g.visible) return;
-    const [x, y] = pt(m.x, 3.3, m.z);
+    const [x, y] = pt(m.x, 4 + R3.mages[i].rank * 0.16, m.z); // over the hat, which tells the level
     if (x < -40 || x > W + 40 || y < -20 || y > H + 20) return;
     const mine = m === p,
       b = mine ? 78 : 56,
@@ -61,7 +62,7 @@ export function overlay(dt, W, H) {
     fx.fillText(n, x, y + (mine ? 6.5 : 7));
     if (!mine) {
       fx.font = '700 13px "Alegreya Sans",sans-serif';
-      fx.fillStyle = m.human ? '#8fe3ff' : '#fff3d9';
+      fx.fillStyle = m.human ? '#8fe3ff' : rank(m.lvl) > 1 ? '#ffd35a' : '#fff3d9';
       const s = m.dummy ? m.name : `${label(m)} · Lv ${m.lvl}`;
       fx.strokeText(s, x, y - 10);
       fx.fillText(s, x, y - 10);

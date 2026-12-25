@@ -178,7 +178,7 @@ export function initScene() {
     sh: B(0x0b2a25, { transparent: true, opacity: 0.35, depthWrite: false }),
     o: { F: B(HEX.F), W: B(HEX.W), E: B(HEX.E) },
   };
-  const COL = [0xf5efdf, 0xe85d8a, 0x7f63d8, 0x2b8f86, 0xf2c230, 0x3c5bd0, 0x9c3d54, 0x88b13c, 0xe9893b, 0x6b7a86];
+  const COL = [0xf5efdf, 0xe85d8a, 0x7f63d8, 0x2b8f86, 0x6fc9d8, 0x3c5bd0, 0x9c3d54, 0x88b13c, 0xe9893b, 0x6b7a86];
   // Pools
   const N = 1100,
     parts = [],
