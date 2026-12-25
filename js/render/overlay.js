@@ -4,7 +4,7 @@ import { $ } from '../core/dom.js';
 import { label } from '../core/label.js';
 import { floats, me, stick, w } from '../core/state.js';
 import { rank } from './gear.js';
-import { R3 } from './scene.js';
+import { inSight, R3 } from './scene.js';
 import { drawTimers, timers } from './timers.js';
 import { fx } from './viewport.js';
 import { padHome } from '../ui/input.js';
@@ -72,7 +72,7 @@ export function overlay(dt, W, H) {
   fx.lineJoin = 'round';
   if (!p || w.booth) return;
   for (const s of w.shrines)
-    if (s.p > 0 && s.cool <= 0) {
+    if (s.p > 0 && s.cool <= 0 && inSight(s, 3)) {
       const [x, y] = pt(s.x, 4.6, s.z);
       fx.lineWidth = 7;
       fx.strokeStyle = '#07191dcc';

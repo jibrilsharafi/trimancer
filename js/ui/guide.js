@@ -1,5 +1,6 @@
 // Guide: spell builder and reference tabs.
 import * as SIM from '../sim/index.js';
+import { SIGHT } from '../render/sight.js';
 import { ultIcon } from '../core/ult-icons.js';
 import { EL, PETS, pureText, ULTD, describe } from '../core/content.js';
 import { $, ic, show } from '../core/dom.js';
@@ -133,6 +134,7 @@ const WIKI = {
       ['Walls', 'Stop every flying spell, but blasts reach behind them'],
       ['Jump pads', 'Throw you far; nothing can hit you in the air'],
     ]) +
+    `<h3>Sight</h3><p>Everyone sees the same circle of ground, ${SIGHT} m wide on each side, on a phone held either way, a tablet or a computer. Outside it the ground is darker, and mages and spells do not show. Every Range upgrade makes it 5% wider.</p>` +
     `<h3>Rivals</h3><p>Bots have your exact body: same health, speed, turning and spells. Difficulty only changes how well they think: how fast they react, how far ahead they aim, what they dodge and when they run.</p>`,
 };
 
