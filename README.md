@@ -14,7 +14,7 @@ A battle royale you play with one thumb, straight in the browser. Nothing to ins
 
 ## Mix three elements
 
-Start with fire, water or earth and add more as you level up. The order matters, so three picks make **27 different spells**, and a fourth unlocks your ultimate. Elements also react with each other on the ground and on your enemies, into steam, magma and shattering ice.
+Start with fire, water or earth and add more as you level up. The order matters, so three picks make **27 different spells**, and a fourth unlocks your ultimate. Elements also react with each other on the ground and on your enemies, into steam, magma and shattering ice. Three of the same give up the reactions and hit harder.
 
 <div align="center">
 <img src="docs/spell-tree.svg" alt="Spell tree: fire, water and earth branch into 27 spells, and a fourth element adds one of 15 ultimates" width="880">
@@ -28,6 +28,9 @@ Start with fire, water or earth and add more as you level up. The order matters,
 
 - **Five maps**, from a 12-mage Courtyard to 100 mages in the Wildlands, each with its own walls, lava, ice, bushes and jump pads
 - **Bots from Easy to Master**, marked with 🤖
+- **Win to go on**: beating a difficulty opens the next one on that map, and the first win opens the next map
+- **Your own arena**: beat Master and paint walls, lava, ice and shrines on a grid, then play it alone or with friends
+- **A pet that helps**: an owl that points at the nearest enemy, an elf with a bow, a healing wisp or a golem that blocks spells
 - **Up to four friends** in the same match, everyone against everyone
 - **A guide in the game** with the spell tree, where you can try every spell and every ultimate
 
