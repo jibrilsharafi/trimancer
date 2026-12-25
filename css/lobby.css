@@ -165,8 +165,61 @@
 #lobOut #codeL {
   margin-top: 14px;
 }
-@media (max-height: 520px) {
+/* A phone on its side: create on the left, join on the right, and one low line to start */
+@media (max-height: 520px) and (orientation: landscape) {
+  #lobby .low {
+    max-width: 720px;
+  }
+  #lobby h2 {
+    font-size: 34px;
+    margin: 0 0 8px;
+  }
+  #lobOut {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 24px;
+  }
+  #lobOut:has(#mkBox[hidden]) {
+    grid-template-columns: 1fr;
+  }
+  #lobHow {
+    grid-column: 1 / -1;
+    margin-bottom: 10px;
+  }
+  #lobOut:not(:has(#mkBox[hidden])) :is(#codeL, .row) {
+    grid-column: 2;
+  }
+  #lobOut:not(:has(#mkBox[hidden])) #codeL {
+    grid-row: 2;
+    margin-top: 0;
+  }
+  #lobOut:not(:has(#mkBox[hidden])) .row {
+    grid-row: 3;
+  }
+  #lobOut .big {
+    margin: 12px 0 0;
+  }
+  #lobMsg {
+    margin: 6px 0;
+  }
+  #lobOut .or {
+    display: none;
+  }
   #lobGo {
-    position: static;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 8px 16px;
+  }
+  #lobGo p {
+    flex: 1;
+    font-size: 15px;
+    line-height: 1.2;
+    text-align: left;
+  }
+  #lobGo .big {
+    flex: 1;
+    min-height: 46px;
+    margin: 0;
   }
 }

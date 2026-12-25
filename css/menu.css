@@ -142,11 +142,13 @@
 }
 #account .top {
   margin: 0;
-  padding: max(16px, env(safe-area-inset-top)) 16px 0;
+  padding: max(16px, env(safe-area-inset-top)) var(--right) 0 var(--left);
   text-shadow: 0 2px 4px #07191d;
 }
 .sheet {
-  padding: 12px 16px max(18px, env(safe-area-inset-bottom));
+  max-height: min(64%, calc(100% - 200px)); /* the mage needs the rest */
+  overflow-y: auto;
+  padding: 12px var(--right) max(18px, env(safe-area-inset-bottom)) var(--left);
   border-radius: 24px 24px 0 0;
   background: #0c272df5;
 }
@@ -163,6 +165,10 @@
   padding: 0;
   border-radius: 50%;
   background: var(--c);
+  box-shadow: inset 0 0 0 1px #fff3d940;
+}
+#beardColor {
+  grid-template-columns: repeat(5, 1fr);
 }
 .swatches [aria-pressed='true'] {
   box-shadow:
@@ -175,6 +181,7 @@
     max-height: calc(100% - 70px);
     overflow-y: auto;
     margin: auto 0 0 auto;
+    padding-left: 16px;
     border-radius: 24px 0 0 0;
   }
 }
@@ -283,8 +290,8 @@
 #coach {
   position: absolute;
   top: calc(max(10px, env(safe-area-inset-top)) + 48px);
-  left: 16px;
-  right: 16px;
+  left: var(--left);
+  right: var(--right);
   display: grid;
   justify-items: center;
 }
@@ -337,14 +344,19 @@
     outline-offset: 9px;
   }
 }
-#profileStats {
-  grid-template-columns: repeat(3, 1fr);
-}
 /* On its side the phone has no room above the mage, so the coach moves to the corner */
 @media (max-height: 520px) and (orientation: landscape) {
   #coach {
     right: auto;
-    width: 280px;
+    width: min(280px, 38%);
+  }
+  .swap-touch #coach {
+    left: auto;
+    right: var(--right);
+  }
+  .phone {
+    width: 118px;
+    height: 62px;
   }
 }
 @media (max-width: 350px) {
@@ -369,7 +381,7 @@
 /* A thumb that shows how to drag, over the walking pad */
 #hand {
   position: absolute;
-  left: 60px;
+  left: calc(var(--left) + 44px);
   bottom: 86px;
   width: 52px;
   height: 52px;
@@ -380,7 +392,7 @@
 }
 .swap-touch #hand {
   left: auto;
-  right: 60px;
+  right: calc(var(--right) + 44px);
 }
 @keyframes hand {
   0%,

@@ -15,6 +15,7 @@ import {
   stick,
   ultAsk,
 } from '../core/state.js';
+import { notch, sideways } from '../render/viewport.js';
 import { menu } from './hud.js';
 import { choose } from './picks.js';
 
@@ -31,7 +32,10 @@ export const ultKey = () => {
 /** "ShiftLeft" becomes "Left Shift", "KeyQ" becomes "Q". */
 export const keyName = code =>
   code.replace(/^(Key|Digit)/, '').replace(/^(Shift|Control|Alt)(Left|Right)$/, '$2 $1').replace(/([a-z])([A-Z0-9])/g, '$1 $2');
-export const padHome = () => [save.swapTouch ? innerWidth - 86 : 86, innerHeight - 112];
+export const padHome = () => [
+  save.swapTouch ? innerWidth - 86 - notch.right : 86 + notch.left,
+  innerHeight - (sideways() ? 92 : 112),
+];
 export const refreshControls = () => {
   document.body.classList.toggle('swap-touch', !!save.swapTouch);
   $('cast').title = `Cast spell (${keyName(castKey())})`;
@@ -94,7 +98,8 @@ export function initInput() {
     const W = innerWidth,
       H = innerHeight;
     if (save.swapTouch ? e.clientX < W * 0.4 : e.clientX > W * 0.6) {
-      if (e.clientY > H * 0.6) {
+      // On its side the phone is short, and the button takes a bigger part of the height
+      if (e.clientY > H * (sideways() ? 0.4 : 0.6)) {
         setCastOn(setCastAsk(true));
         castId = e.pointerId;
       }

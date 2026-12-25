@@ -1,6 +1,6 @@
 // Settings, and the screen for your mage and pet.
 import * as SIM from '../sim/index.js';
-import { HATS, ROBES } from '../core/content.js';
+import { BEARD, BEARD_COLORS, BEARDS, HATS, ROBES } from '../core/content.js';
 import { $, show } from '../core/dom.js';
 import { eraseSave, save, store } from '../core/save.js';
 import { meId, seed, setMeId, setMode, setWorld, w } from '../core/state.js';
@@ -113,9 +113,13 @@ function pose() {
   buildWorld();
 }
 
+/** One choice: the names, and the colors when it is made of swatches. */
+const looks = (id, names, colors, usual = 0) => ({ names, colors, now: () => (names[save[id]] ? save[id] : usual) });
 const LOOKS = {
-  robe: { list: ROBES.map(([name], i) => [i, name]), now: () => (ROBES[save.robe] ? save.robe : 0) },
-  hat: { list: HATS.map((name, i) => [i, name]), now: () => (HATS[save.hat] ? save.hat : 0) },
+  robe: looks('robe', ROBES.map(r => r[0]), ROBES.map(r => r[1])),
+  hat: looks('hat', HATS),
+  beard: looks('beard', BEARDS.map(b => b[0]), null, BEARD),
+  beardColor: looks('beardColor', BEARD_COLORS.map(c => c[0]), BEARD_COLORS.map(c => c[1])),
 };
 
 function drawLooks() {
@@ -124,11 +128,11 @@ function drawLooks() {
 }
 
 function initAccount() {
-  for (const [id, { list }] of Object.entries(LOOKS)) {
-    $(id).innerHTML = list
-      .map(([v, name]) =>
-        id === 'robe'
-          ? `<button data-v="${v}" aria-label="${name}" style="--c:#${ROBES[v][1].toString(16).padStart(6, '0')}"></button>`
+  for (const [id, { names, colors }] of Object.entries(LOOKS)) {
+    $(id).innerHTML = names
+      .map((name, v) =>
+        colors
+          ? `<button data-v="${v}" aria-label="${name}" style="--c:#${colors[v].toString(16).padStart(6, '0')}"></button>`
           : `<button data-v="${v}">${name}</button>`,
       )
       .join('');
@@ -148,14 +152,6 @@ function initAccount() {
     setMode('practice');
     pose();
     $('profileName').value = save.nick || '';
-    const best = Math.min(...save.runs.map(q => q.pl));
-    $('profileStats').innerHTML = [
-      [save.runs.length, 'matches'],
-      [Number(save.wins) || 0, 'wins'],
-      [save.runs.length ? best : '-', 'best place'],
-    ]
-      .map(([a, b]) => `<div><b>${a}</b>${b}</div>`)
-      .join('');
     drawLooks();
     drawPets();
     show('account');

@@ -6,7 +6,7 @@ import { dress } from './gear.js';
 import { overlay } from './overlay.js';
 import { flyArrows } from './pet.js';
 import { R3 } from './scene.js';
-import { calm } from './viewport.js';
+import { calm, sideways } from './viewport.js';
 import { drawZones } from './zones.js';
 
 /** Close-up of your mage for the account screen, in the middle of what the sheet leaves free. */
@@ -32,11 +32,12 @@ export function render(dt, now) {
   if (f) {
     const k = 1 - Math.exp(-(p && p.alive ? 9 : 1.6) * dt),
       q = 1 - Math.exp(-2.4 * dt),
-      on = p && p.alive;
+      on = p && p.alive,
+      side = sideways();
     R3.ax += ((on ? p.fx * 2.6 : 0) - R3.ax) * q;
-    R3.az += ((on ? p.fz * 2.6 : 0) - R3.az) * q;
+    R3.az += ((on ? p.fz * (side ? 4 : 2.6) : 0) - R3.az) * q;
     R3.cx += (f.x + R3.ax - R3.cx) * k;
-    R3.cz += (f.z + R3.az - R3.cz) * k;
+    R3.cz += (f.z + R3.az + (side ? 1.8 : 0) - R3.cz) * k;
   }
   const W = innerWidth,
     H = innerHeight,
@@ -54,13 +55,14 @@ export function render(dt, now) {
     cam.position.set(R3.cx + sx, D * 0.86, R3.cz + D * 0.51 + sz);
     cam.lookAt(R3.cx + sx, 0, R3.cz + sz);
   }
+  R3.wide = Math.max(30, D * 1.34 * th * as + 2); // half of what the far edge of the screen shows
   sc.fog.near = D + 20;
   sc.fog.far = D + 85;
   w.mages.forEach((m, i) => {
     const o = R3.mages[i],
       seen =
         m.alive &&
-        Math.abs(m.x - R3.cx) < 30 &&
+        Math.abs(m.x - R3.cx) < R3.wide &&
         Math.abs(m.z - R3.cz) < 44 &&
         !(p && m !== p && m.hid && Math.hypot(m.x - p.x, m.z - p.z) > 4);
     o.g.visible = seen;
@@ -234,8 +236,8 @@ export function render(dt, now) {
   R3.pm.instanceColor.needsUpdate = true;
   let gn = 0;
   for (const q of w.gems) {
-    if (gn >= 200) break;
-    if (Math.abs(q.x - R3.cx) > 27 || Math.abs(q.z - R3.cz) > 42) continue;
+    if (gn >= 400) break;
+    if (Math.abs(q.x - R3.cx) > R3.wide || Math.abs(q.z - R3.cz) > 42) continue;
     obj.position.set(q.x, 0.5 + Math.sin(now * 3 + q.x) * 0.1, q.z);
     obj.rotation.set(0, now * 2, 0);
     obj.scale.set(1, 1.35, 1);
@@ -246,7 +248,7 @@ export function render(dt, now) {
   R3.gm.instanceMatrix.needsUpdate = true;
   R3.hearts.forEach((o, i) => {
     const h = w.hearts[i];
-    o.visible = !!h && Math.abs(h.x - R3.cx) < 28 && Math.abs(h.z - R3.cz) < 42;
+    o.visible = !!h && Math.abs(h.x - R3.cx) < R3.wide && Math.abs(h.z - R3.cz) < 42;
     if (!o.visible) return;
     const k = 1 + Math.max(0, Math.sin(now * 5 + h.x)) * 0.16;
     o.position.set(h.x, 1.15 + Math.sin(now * 2.2 + h.z) * 0.12, h.z);

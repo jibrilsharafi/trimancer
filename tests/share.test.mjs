@@ -4,7 +4,7 @@ import { share, shareText } from '../js/core/share.js';
 import * as SIM from '../js/sim/index.js';
 
 const match = (mage, world) => {
-  const w = { map: 4, skill: 2, custom: null, mages: Array(30).fill({}), ...world },
+  const w = { map: 4, skill: 2, custom: null, mages: Array.from({ length: 30 }, (_, i) => ({ bot: i > 1, human: i < 2 })), ...world },
     p = { place: 1, kills: 7, dealt: 1234.4, lvl: 14, picks: 'FFWE', ...mage };
   return [w, p, 200];
 };
@@ -19,7 +19,7 @@ test('a win says where, how and with which spell', () => {
 
 test('a loss with an unfinished spell leaves nothing undefined', () => {
   const text = shareText(...match({ place: 12, kills: 1, picks: 'W', lvl: 2 }, { custom: { name: 'A & B' } }), true);
-  assert.match(text, /I placed 12 of 30 in Wizard Rage \(A & B, online\)/);
+  assert.match(text, /I placed 12th in Wizard Rage \(A & B, online, 28 bots, 2 humans\)/);
   assert.match(text, /1 kill,/);
   assert.match(text, /💧 level 2\n/);
   assert.doesNotMatch(text, /undefined|false/);

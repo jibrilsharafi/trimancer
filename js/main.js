@@ -26,7 +26,7 @@ import { netStep, netWatch } from './net/sync.js';
 import { events } from './render/events.js';
 import { render } from './render/render.js';
 import { initScene } from './render/scene.js';
-import { pace, resize } from './render/viewport.js';
+import { fit, pace, resize } from './render/viewport.js';
 import { buildWorld } from './render/world.js';
 import { demo, initHome, play, practice } from './ui/flow.js';
 import { arena, initCustom } from './ui/custom.js';
@@ -46,6 +46,7 @@ let prev = 0;
 
 function frame(ms) {
   requestAnimationFrame(frame);
+  fit();
   if (prev) pace(Math.min(60, ms - prev));
   let dt = Math.min(0.05, (ms - prev) / 1000 || 0.016);
   prev = ms;

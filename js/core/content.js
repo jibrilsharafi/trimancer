@@ -147,12 +147,34 @@ export const ROBES = [
   ['Coal', 0x4a4e57],
 ];
 export const HATS = ['Classic', 'Tall', 'Wide'];
+/** Name and length, 0 is no beard. */
+export const BEARDS = [
+  ['None', 0],
+  ['Short', 0.6],
+  ['Medium', 1],
+  ['Long', 1.45],
+];
+/** The beard of who has never chosen one: medium. */
+export const BEARD = 2;
+export const BEARD_COLORS = [
+  ['White', 0xf4efe2],
+  ['Brown', 0x4a3328],
+  ['Ginger', 0xc9772e],
+  ['Gray', 0x9aa3a8],
+  ['Black', 0x23262e],
+];
 /** What three equal elements give, such as "Pure fire: +50% damage". */
 export const pureText = picks => `Pure ${EL[picks[0]].toLowerCase()}: +${Math.round((SIM.pure(picks) - 1) * 100)}% damage`;
 
+const { elf, wisp, golem } = SIM.PET;
+const arc = Math.round((Math.acos(golem.front) * 360) / Math.PI);
+/** Name and exact effect. The numbers come from the rules, so they follow every change of balance. */
 export const PETS = {
-  owl: ['Owl', 'Points at the nearest enemy'],
-  elf: ['Elf', 'Shoots arrows at enemies close to you'],
-  wisp: ['Wisp', 'Heals you whenever you are not being hit'],
-  golem: ['Golem', `Blocks a spell coming from the front every ${SIM.PET.golem.every} seconds`],
+  owl: ['Owl', 'Arrow with the distance in metres to the nearest enemy, at any range. Mages in a bush count only within 4 m. No cooldown.'],
+  elf: [
+    'Elf',
+    `${elf.dmg} damage every ${elf.every} s (${(elf.dmg / elf.every).toFixed(1)} per second) to the nearest enemy in sight within ${elf.reach} m. Never misses. Fury and pure elements raise it.`,
+  ],
+  wisp: ['Wisp', `Heals ${wisp.heal} health every ${wisp.every} s (${(wisp.heal / wisp.every).toFixed(1)} per second), after ${wisp.calm} s without taking damage.`],
+  golem: ['Golem', `Blocks 1 spell shot from the ${arc}° in front of you, then recharges for ${golem.every} s. It does not stop blasts or pools.`],
 };
