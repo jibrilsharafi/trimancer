@@ -283,7 +283,6 @@ export function render(dt, now) {
   R3.mine.visible = !!(p && p.alive && !w.booth);
   if (p) {
     R3.mine.position.set(p.x, 0.07, p.z);
-    R3.mine.rotation.y = Math.atan2(p.fx, p.fz);
   }
   ren.render(sc, cam);
   overlay(dt, W, H);

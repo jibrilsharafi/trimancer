@@ -282,10 +282,8 @@ export function initScene() {
   sc.add(wall);
   // Under your mage: a ring with an arrow on its edge, pointing where the spell will go
   const gold = B(0xffe08a, { transparent: true, opacity: 0.95, depthWrite: false, side: T.DoubleSide }),
-    arrow = new T.BufferGeometry(),
     mine = new T.Group();
-  arrow.setAttribute('position', new T.Float32BufferAttribute([-0.5, 0, 1.28, 0, 0, 2.05, 0.5, 0, 1.28], 3));
-  mine.add(new T.Mesh(new T.RingGeometry(1.08, 1.24, 32).rotateX(-Math.PI / 2), gold), new T.Mesh(arrow, gold));
+  mine.add(new T.Mesh(new T.RingGeometry(1.08, 1.24, 32).rotateX(-Math.PI / 2), gold)); // its arrow is in overlay.js, over the names
   sc.add(mine);
   const world = new T.Group();
   sc.add(world);

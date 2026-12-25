@@ -8,24 +8,20 @@ import { R3 } from './scene.js';
 import { fx } from './viewport.js';
 import { padHome } from '../ui/input.js';
 
-export function overlay(dt, W, H) {
-  fx.clearRect(0, 0, W, H);
-  const v = R3.v,
-    pt = (x, y, z) => {
-      v.set(x, y, z).project(R3.cam);
-      return [((v.x + 1) * W) / 2, ((1 - v.y) * H) / 2];
-    },
-    p = me(),
-    hidden = !!(p && p.alive && p.hid);
-  $('cover').classList.toggle('on', hidden);
-  const point = (o, color) => {
-    const [x, y] = pt(p.x, 0.5, p.z),
-      [ox, oy] = pt(p.x + (o.x - p.x) * 0.02, 0.5, p.z + (o.z - p.z) * 0.02), // close by, so it is never behind the camera
+/** The arrows around your mage. They come after every name and health bar, and go around your own. */
+function arrows(p, pt) {
+  const [x, y] = pt(p.x, 0, p.z),
+    unit = pt(p.x + 1, 0, p.z)[0] - x, // pixels in a metre
+    bar = y - pt(p.x, 4 + R3.mages[w.mages.indexOf(p)].rank * 0.16, p.z)[1] + 14; // from the feet to the top of your bar
+  const draw = (dx, dz, near, size, color, text) => {
+    const [ox, oy] = pt(p.x + dx * 0.5, 0, p.z + dz * 0.5),
       a = Math.atan2(oy - y, ox - x),
-      text = `${Math.round(Math.hypot(o.x - p.x, o.z - p.z))} m`;
+      up = Math.max(0, Math.min(1, (-Math.sin(a) - 0.15) / 0.4)),
+      far = near + Math.max(0, bar + 14 - 1.6 * unit) * up * up * (3 - 2 * up); // farther out when it points at the bar
     fx.save();
-    fx.translate(x + Math.cos(a) * 62, y + Math.sin(a) * 62);
+    fx.translate(x + Math.cos(a) * far, y + Math.sin(a) * far);
     fx.rotate(a);
+    fx.scale(size, size);
     fx.beginPath();
     fx.moveTo(15, 0);
     fx.lineTo(-9, -11);
@@ -38,13 +34,36 @@ export function overlay(dt, W, H) {
     fx.fillStyle = color;
     fx.fill();
     fx.restore();
+    if (!text) return;
     fx.font = '800 14px "Alegreya Sans",sans-serif';
     fx.lineWidth = 3;
     fx.strokeStyle = '#07191d';
     fx.fillStyle = '#fff3d9';
-    fx.strokeText(text, x + Math.cos(a) * 90, y + Math.sin(a) * 88 + 5);
-    fx.fillText(text, x + Math.cos(a) * 90, y + Math.sin(a) * 88 + 5);
+    fx.strokeText(text, x + Math.cos(a) * (far + 28), y + Math.sin(a) * (far + 26) + 5);
+    fx.fillText(text, x + Math.cos(a) * (far + 28), y + Math.sin(a) * (far + 26) + 5);
   };
+  // Where the tutorial wants you, or where the owl sees the nearest enemy
+  const target = w.goal || (p.pet === 'owl' && SIM.nearestFoe(w, p));
+  if (target) {
+    const dx = target.x - p.x,
+      dz = target.z - p.z,
+      d = Math.hypot(dx, dz) || 1;
+    // An enemy this close is in plain sight, and the arrow would cover its name
+    if (w.goal || d > 8) draw(dx / d, dz / d, 1.6 * unit + 34, 1, w.goal ? '#ffe08a' : '#ff5c8a', `${Math.round(d)} m`);
+  }
+  draw(p.fx, p.fz, 1.6 * unit, 0.8, '#ffe08a'); // where you look and cast
+}
+
+export function overlay(dt, W, H) {
+  fx.clearRect(0, 0, W, H);
+  const v = R3.v,
+    pt = (x, y, z) => {
+      v.set(x, y, z).project(R3.cam);
+      return [((v.x + 1) * W) / 2, ((1 - v.y) * H) / 2];
+    },
+    p = me(),
+    hidden = !!(p && p.alive && p.hid);
+  $('cover').classList.toggle('on', hidden);
   fx.textAlign = 'center';
   fx.lineJoin = 'round';
   if (!p || w.booth) return;
@@ -97,18 +116,17 @@ export function overlay(dt, W, H) {
       fx.fillText(s, x, y - 10);
     }
   });
+  if (p.alive) arrows(p, pt);
   if (hidden) {
-    const [x, y] = pt(p.x, 0, p.z);
+    const [x, y] = pt(p.x, 0, p.z),
+      unit = pt(p.x + 1, 0, p.z)[0] - x;
     fx.font = '800 15px "Alegreya Sans",sans-serif';
     fx.lineWidth = 4;
     fx.strokeStyle = '#07191d';
     fx.fillStyle = '#b8f5b0';
-    fx.strokeText('Hidden', x, y + 34);
-    fx.fillText('Hidden', x, y + 34);
+    fx.strokeText('Hidden', x, y + 2.1 * unit + 18);
+    fx.fillText('Hidden', x, y + 2.1 * unit + 18);
   }
-  // An arrow circles your mage: the tutorial shows where to go, the owl where the nearest enemy is
-  const target = w.goal || (p.pet === 'owl' && SIM.nearestFoe(w, p));
-  if (target && p.alive) point(target, w.goal ? '#ffe08a' : '#ff5c8a');
   for (let i = floats.length; i--;) {
     const q = floats[i];
     q.l -= dt;
