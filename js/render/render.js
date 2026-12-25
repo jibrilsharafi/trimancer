@@ -8,6 +8,20 @@ import { R3 } from './scene.js';
 import { calm } from './viewport.js';
 import { drawZones } from './zones.js';
 
+/** Close-up of your mage for the account screen, in the middle of what the sheet leaves free. */
+function booth(cam, th, W, H) {
+  const { x, z } = w.mages[0],
+    sheet = document.querySelector('#account .low').getBoundingClientRect(),
+    beside = sheet.left > W * 0.3,
+    top = 62, // the title
+    wide = beside ? sheet.left : W,
+    high = (beside ? H : sheet.top) - top,
+    D = (H / 2 / th) * Math.max(4.7 / high, 5.6 / wide); // room for the hat above and a pet beside
+  cam.position.set(x, 2 + D * 0.2, z + D * 0.98);
+  cam.lookAt(x, 2, z);
+  cam.setViewOffset(W, H, W / 2 - wide / 2, H / 2 - top - high / 2, W, H);
+}
+
 export function render(dt, now) {
   const { T, ren, sc, cam, G, M, obj, col } = R3,
     p = me(),
@@ -33,8 +47,12 @@ export function render(dt, now) {
   const s = calm ? 0 : R3.shake * 1.6,
     sx = (Math.random() - 0.5) * s,
     sz = (Math.random() - 0.5) * s;
-  cam.position.set(R3.cx + sx, D * 0.86, R3.cz + D * 0.51 + sz);
-  cam.lookAt(R3.cx + sx, 0, R3.cz + sz);
+  if (w.booth) booth(cam, th, W, H);
+  else {
+    if (cam.view?.enabled) cam.clearViewOffset();
+    cam.position.set(R3.cx + sx, D * 0.86, R3.cz + D * 0.51 + sz);
+    cam.lookAt(R3.cx + sx, 0, R3.cz + sz);
+  }
   sc.fog.near = D + 20;
   sc.fog.far = D + 85;
   w.mages.forEach((m, i) => {
@@ -56,10 +74,7 @@ export function render(dt, now) {
     o.b.rotation.y += d * Math.min(1, dt * 16);
     o.b.position.y = y + Math.abs(Math.sin(o.ph)) * (mv > 0.5 ? 0.18 : 0.04);
     o.b.rotation.z = mv > 0.5 ? Math.sin(o.ph) * 0.07 : 0;
-    if (o.pet) {
-      o.pet.position.set(-m.fx * 1.7 + m.fz * 1.3, y + 1.45 + Math.sin(now * 4) * 0.25, -m.fz * 1.7 - m.fx * 1.3);
-      o.pet.rotation.y = o.b.rotation.y;
-    }
+    o.pet?.follow(m, y, dt, now);
     if (!m.dummy && dress(o, m.lvl) && !y) {
       flash(m.x, 1.6, m.z, 7, 0xffd35a, 0.5);
       burst(m.x, 1.4, m.z, 22, 0xffd35a, 7, 0.26, 0.9, 1);
@@ -260,7 +275,7 @@ export function render(dt, now) {
   R3.storm.scale.set(w.ring, 1, w.ring);
   R3.wall.scale.set(w.ring, 1, w.ring);
   R3.storm.visible = R3.wall.visible = !w.practice;
-  R3.mine.visible = !!(p && p.alive);
+  R3.mine.visible = !!(p && p.alive && !w.booth);
   if (p) {
     R3.mine.position.set(p.x, 0.07, p.z);
     R3.mine.rotation.y = Math.atan2(p.fx, p.fz);

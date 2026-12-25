@@ -3,6 +3,7 @@ import { ROBES } from '../core/content.js';
 import { save } from '../core/save.js';
 import { me, meId, mode, w } from '../core/state.js';
 import { dress, style } from './gear.js';
+import { makePet } from './pet.js';
 import { R3 } from './scene.js';
 
 export function buildWorld() {
@@ -223,19 +224,7 @@ export function buildWorld() {
     const mini = [0, 1, 2, 3].map(() => add(g, G.mini, M.o.F, 0, 1, 0));
     world.add(g);
     const o = { g, b, orb, mini, fz, sh, ph: m.id * 2, rank: 0, staff: st, hat: ht, tip: tp, brim: br };
-    if (mine && ['wisp', 'ember'].includes(save.pet)) {
-      const tone = save.pet === 'wisp' ? 0x90eeff : 0xff9659;
-      o.pet = new T.Group();
-      const body = add(o.pet, G.gem, P(tone, { emissive: tone, emissiveIntensity: 0.38 }), 0, 0, 0);
-      body.scale.set(0.85, 1.15, 0.85);
-      for (const x of [-0.16, 0.16]) {
-        add(o.pet, G.mini, P(0x10232e), x, 0.045, 0.25).scale.setScalar(0.34);
-      }
-      const glow = new T.Sprite(R3.glow(tone));
-      glow.scale.setScalar(1.7);
-      o.pet.add(glow);
-      g.add(o.pet);
-    }
+    if (mine) o.pet = makePet(save.pet, world, m);
     if (!m.dummy) dress(o, m.lvl);
     R3.mages.push(o);
   }

@@ -18,7 +18,7 @@ export function overlay(dt, W, H) {
     p = me();
   fx.textAlign = 'center';
   fx.lineJoin = 'round';
-  if (!p) return;
+  if (!p || w.booth) return;
   for (const s of w.shrines)
     if (s.p > 0 && s.cool <= 0) {
       const [x, y] = pt(s.x, 4.6, s.z);
