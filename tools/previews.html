@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Map previews</title>
+<style>
+body { font: 16px system-ui, sans-serif; background: #0c272d; color: #fff3d9; }
+canvas { display: none; }
+figure { display: inline-block; margin: 8px; }
+img { display: block; width: 280px; border-radius: 12px; }
+a { color: #ffe08a; }
+</style>
+</head>
+<body>
+<h1>Map previews</h1>
+<p>Open this page from <code>npm start</code> after changing a map, then save each picture into <code>img/maps</code>.</p>
+<canvas id="gl"></canvas>
+<div id="out"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script type="module">
+// Photographs every map from the air for the map picker.
+import * as SIM from '../js/sim/index.js';
+import { setWorld } from '../js/core/state.js';
+import { initScene, R3 } from '../js/render/scene.js';
+import { buildWorld } from '../js/render/world.js';
+
+const W = 640,
+  H = 320;
+initScene();
+const { ren, sc, cam, T } = R3;
+ren.setPixelRatio(1);
+ren.setSize(W, H, false);
+cam.fov = 30;
+cam.far = 900;
+cam.aspect = W / H;
+cam.updateProjectionMatrix();
+sc.fog = null;
+sc.background = new T.Color(0x0c272d);
+for (const o of [R3.storm, R3.wall, R3.mine, R3.pm, R3.gm]) o.visible = false;
+
+SIM.ARENA.forEach((arena, map) => {
+  setWorld(SIM.create({ seed: 35, map }));
+  buildWorld();
+  for (const m of R3.mages) m.g.visible = false;
+  // The map sits to the right, the card writes its name on the left
+  const far = Math.max(arena.hx * 1.28, arena.hz * 1.62) / Math.tan((cam.fov * Math.PI) / 360) / cam.aspect,
+    x = -far * 0.13;
+  cam.position.set(x, far * 0.95, far * 0.9);
+  cam.lookAt(x, 0, arena.hz * 0.09);
+  ren.render(sc, cam);
+  const url = ren.domElement.toDataURL('image/webp', 0.82),
+    box = document.createElement('figure'),
+    img = new Image(),
+    link = document.createElement('a');
+  img.src = link.href = url;
+  link.download = `${map}.webp`;
+  link.textContent = `${arena.name}, ${map}.webp`;
+  box.append(img, link);
+  document.getElementById('out').append(box);
+});
+document.body.dataset.ready = 1;
+</script>
+</body>
+</html>

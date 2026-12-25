@@ -22,6 +22,15 @@ async function fonts() {
 }
 const inline = code => `<script>\n${code.replace(/<\/script/gi, '<\\/script')}\n</script>`;
 
+/** Puts the pictures of a style sheet inside it. */
+async function pictures(css) {
+  for (const [link, path] of css.matchAll(/url\('\.\.\/(img\/[^']+\.webp)'\)/g)) {
+    const data = (await readFile(new URL(path, ROOT))).toString('base64');
+    css = css.replace(link, () => `url(data:image/webp;base64,${data})`);
+  }
+  return css;
+}
+
 /** Returns the standalone page as text. */
 export async function bundle() {
   let page = await read('index.html');
@@ -41,7 +50,7 @@ export async function bundle() {
     write: false,
   });
   const sheets = [...page.matchAll(/<link rel="stylesheet" href="(css\/[^"]+)">\n/g)],
-    css = await Promise.all(sheets.map(m => read(m[1])));
+    css = await Promise.all(sheets.map(async m => pictures(await read(m[1]))));
   sheets.slice(1).forEach(m => (page = page.replace(m[0], '')));
   swap(/<link rel="stylesheet" href="css\/[^"]+">/, `<style>\n${await fonts()}\n${css.join('\n')}</style>`);
   swap(/<link rel="stylesheet" href="https:\/\/fonts[^>]*>\n/, '');
