@@ -23,5 +23,16 @@ export function shareText(w, p, T, online) {
   ].join('\n');
 }
 
-/** Opens WhatsApp with the message written, ready to choose who gets it. */
-export const whatsApp = text => `https://wa.me/?text=${encodeURIComponent(text)}`;
+/** Opens the share menu of the phone, or copies the message where there is none. True when it was copied. */
+export async function share(text) {
+  if (navigator.share) {
+    try {
+      await navigator.share({ text });
+      return false;
+    } catch (e) {
+      if (e.name === 'AbortError') return false; // closed without choosing
+    }
+  }
+  await navigator.clipboard.writeText(text);
+  return true;
+}

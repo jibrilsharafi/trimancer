@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { shareText, whatsApp } from '../js/core/share.js';
+import { share, shareText } from '../js/core/share.js';
 import * as SIM from '../js/sim/index.js';
 
 const match = (mage, world) => {
@@ -25,7 +25,22 @@ test('a loss with an unfinished spell leaves nothing undefined', () => {
   assert.doesNotMatch(text, /undefined|false/);
 });
 
-test('the WhatsApp link carries the whole message', () => {
-  const text = shareText(...match({}, { custom: { name: 'A & B #1' } }), false);
-  assert.equal(new URL(whatsApp(text)).searchParams.get('text'), text);
+test('sharing uses the menu of the phone, and copies where there is none', async t => {
+  const old = Object.getOwnPropertyDescriptor(globalThis, 'navigator'),
+    set = value => Object.defineProperty(globalThis, 'navigator', { value, configurable: true });
+  t.after(() => Object.defineProperty(globalThis, 'navigator', old));
+  const sent = [],
+    clipboard = { writeText: async text => sent.push(['copy', text]) },
+    fail = name => async () => {
+      throw Object.assign(Error(name), { name });
+    };
+  set({ clipboard, share: async ({ text }) => sent.push(['menu', text]) });
+  assert.equal(await share('a'), false);
+  set({ clipboard });
+  assert.equal(await share('b'), true);
+  set({ clipboard, share: fail('AbortError') });
+  assert.equal(await share('c'), false);
+  set({ clipboard, share: fail('NotAllowedError') });
+  assert.equal(await share('d'), true);
+  assert.deepEqual(sent, [['menu', 'a'], ['copy', 'b'], ['copy', 'd']]);
 });

@@ -5,7 +5,7 @@ import { beep } from '../core/audio.js';
 import { MAPS, SKILL, upIcon, upName } from '../core/content.js';
 import { $, ic, show } from '../core/dom.js';
 import { recordWin } from '../core/progress.js';
-import { shareText, whatsApp } from '../core/share.js';
+import { share, shareText } from '../core/share.js';
 import { save, store } from '../core/save.js';
 import { death, hits, me, net, setEnded, w } from '../core/state.js';
 import { renderLobby, setLobKey } from '../net/lobby.js';
@@ -90,7 +90,16 @@ const goText = () => (net ? 'Back to the lobby' : 'Home');
 
 function drawShare(id, p, T) {
   $(id).hidden = !!w.practice;
-  $(id).href = whatsApp(shareText(w, p, T, !!net));
+  const text = shareText(w, p, T, !!net),
+    b = $(id);
+  b.textContent = 'Share the result';
+  b.onclick = async () => {
+    try {
+      if (await share(text)) b.textContent = 'Copied, paste it anywhere';
+    } catch {
+      b.textContent = 'This browser cannot share';
+    }
+  };
 }
 
 export function showDeath() {
