@@ -55,7 +55,7 @@ export function hostStart() {
     0,
     save.map | 0,
   );
-  net.rm.presence({ g: { id: net.gid, sd, ps, mp: save.map | 0 }, s: null }).catch(() => {});
+  net.rm.presence({ g: { id: net.gid, sd, ps, mp: save.map | 0 }, s: null });
   toast('Drag to walk. You cast where you walk.');
 }
 

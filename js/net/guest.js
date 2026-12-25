@@ -11,6 +11,7 @@ export function readSnap(s) {
     const d = (sq - net.lastSq + 8000) % 8000;
     if (!d || d > 4000) return;
   }
+  const joined = net.lastSq < 0;
   net.lastSq = sq;
   net.lastSnap = now;
   const t = r.b() / 20;
@@ -125,6 +126,7 @@ export function readSnap(s) {
   }
   const first = r.b(),
     ne = r.a();
+  if (joined) net.lastEv = (first + 7999) % 8000; // coming back mid-match: older events are gone
   for (let i = 0; i < ne; i++) {
     const c = EVS[r.a()],
       a = r.a(),

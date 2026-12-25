@@ -5,7 +5,9 @@ import { mode, net, setMeId, setNet, w } from '../core/state.js';
 import { cleanName } from './codec.js';
 import { readSnap } from './guest.js';
 import { hostStart, joinMatch } from './match.js';
-import { CANT, getRoom, myPeer, seen, setRoomP } from './room.js';
+import { openRoom } from './link.js';
+import { myPeer, seen } from './room.js';
+import { keepAwake } from './wake.js';
 import { demo } from '../ui/flow.js';
 import { drawMaps, mapNow } from '../ui/maps.js';
 import { trio } from '../ui/widgets.js';
@@ -14,20 +16,47 @@ const lobMsg = t => {
   $('lobMsg').textContent = t || '';
 };
 
-async function enter(code, host) {
-  const nm = cleanName($('nick').value);
+const TROUBLE = {
+  offline: 'Could not reach the service that connects phones. Check your internet connection.',
+  none: 'No game with this code. Check it with your friend.',
+  full: 'This game already has four players.',
+  blocked: 'The two phones could not connect. Turn off any VPN, or try with both on the same Wi-Fi.',
+};
+let attempt = 0; // goes up when the player gives up waiting
+
+const newCode = () => {
+  const c = 'BCDFLMNPRSTV',
+    v = 'AEIOU',
+    q = s => s[(Math.random() * s.length) | 0];
+  return q(c) + q(v) + q(c) + q(v);
+};
+async function open(code) {
+  if (code) return [code, await openRoom(code, false)];
+  for (let i = 0; ; i++) {
+    const c = newCode();
+    try {
+      return [c, await openRoom(c, true)];
+    } catch (e) {
+      if (e.code !== 'taken' || i > 4) throw e;
+    }
+  }
+}
+
+/** Joins the game with this code, or creates one when there is no code. */
+async function enter(joining) {
+  const nm = cleanName($('nick').value),
+    mine = ++attempt,
+    host = !joining;
   save.nick = nm;
   store();
   lobMsg('Connecting...');
   $('mkRoom').disabled = $('joinRoom').disabled = true;
   try {
-    const r = await Promise.race([getRoom(), new Promise(f => setTimeout(() => f(null), 15000))]);
-    if (!r) {
-      setRoomP(null);
-      lobMsg(CANT);
+    const [code, rm] = await open(joining);
+    if (mine !== attempt) {
+      rm.leave();
       return;
     }
-    const rm = await r.join('trimancer-' + code.toLowerCase());
     setNet({
       rm,
       code,
@@ -47,24 +76,18 @@ async function enter(code, host) {
       lastEv: 7999,
       lastSnap: 0,
       ping: 0,
-      born: performance.now(),
       pend: null,
       fireT: 0,
     });
-    rm.onPeers(onPeers, e =>
-      dropNet(e.code === 'revoked' ? 'Access to this page changed.' : 'The connection to the game ended.'),
-    );
-    rm.presence({ r: host ? 'h' : 'c', nm, el: 'F', mp: host ? save.map | 0 : null }).catch(() => {});
+    keepAwake(true);
     lobMsg('');
+    rm.presence(host ? { r: 'h', nm, el: 'F', mp: save.map | 0 } : { r: 'c', nm, el: 'F' });
+    rm.onPeers(onPeers, () => dropNet('The connection to the host ended.'));
     renderLobby();
   } catch (e) {
-    lobMsg(
-      (e && e.code === 'not_granted') || (e && e.code === 'not_permitted')
-        ? CANT
-        : 'Could not open the game. Try again in a moment.',
-    );
+    if (mine === attempt) lobMsg(TROUBLE[e.code] || 'Could not open the game. Try again in a moment.');
   } finally {
-    $('mkRoom').disabled = $('joinRoom').disabled = false;
+    if (mine === attempt) $('mkRoom').disabled = $('joinRoom').disabled = false;
   }
 }
 
@@ -73,9 +96,8 @@ export function leaveNet() {
   const n = net;
   setNet(null);
   setMeId(0);
-  try {
-    n.rm.leave().catch(() => {});
-  } catch {}
+  keepAwake(false);
+  n.rm.leave();
 }
 
 export function dropNet(msg) {
@@ -92,7 +114,6 @@ function onPeers() {
     const h = seen().find(p => (net.hp ? p.peer === net.hp : p.presence.r === 'h' && !p.sameTab));
     if (h) {
       net.hp = h.peer;
-      net.hostGone = 0;
       net.mp = Math.min(2, Math.max(0, h.presence.mp | 0));
       const g = h.presence.g;
       if (g && g.id && g.id !== net.gid && Array.isArray(g.ps)) {
@@ -159,7 +180,7 @@ export function renderLobby() {
     ps.length < 2 ? 'Waiting for a friend' : busy ? 'Start a new match for everyone' : 'Start the match';
   $('goNet').disabled = ps.length < 2;
   $('lobWait').textContent = net.host
-    ? 'Friends open this page, tap Friends and type the code. Keep your screen on: your phone runs the match.'
+    ? 'Friends open your link, or tap Friends and type the code. Stay on this page, your phone runs the match.'
     : h
       ? 'Waiting for the host to start.'
       : 'Looking for the game...';
@@ -168,7 +189,7 @@ export function renderLobby() {
 export function setEl(e) {
   if (!net) return;
   net.el = e;
-  net.rm.presence({ el: e }).catch(() => {});
+  net.rm.presence({ el: e });
   renderLobby();
 }
 
@@ -178,8 +199,31 @@ const doJoin = () => {
     lobMsg('The code has four letters.');
     return;
   }
-  enter(c, false);
+  enter(c);
 };
+
+async function invite() {
+  const url = `${location.origin}${location.pathname}#join=${net.code}`;
+  try {
+    if (navigator.share) await navigator.share({ title: 'Trimancer', url });
+    else {
+      await navigator.clipboard.writeText(url);
+      lobMsg('Link copied');
+    }
+  } catch (e) {
+    if (e.name !== 'AbortError') lobMsg(url); // no clipboard here, so show it
+  }
+}
+
+/** Opens the lobby with the code already typed when the page comes from an invite link. */
+export function openInvite() {
+  const m = /^#join=([a-z]{4})$/i.exec(location.hash);
+  if (!m || net) return;
+  show('lobby');
+  renderLobby();
+  $('code').value = m[1].toUpperCase();
+  lobMsg('Type your name and tap Join.');
+}
 
 export function initLobby() {
   $('nick').value = save.nick || '';
@@ -188,17 +232,18 @@ export function initLobby() {
     renderLobby();
     lobMsg('');
   };
-  $('mkRoom').onclick = () => {
-    const c = 'BCDFLMNPRSTV',
-      v = 'AEIOU',
-      q = s => s[(Math.random() * s.length) | 0];
-    enter(q(c) + q(v) + q(c) + q(v), true);
-  };
+  $('mkRoom').onclick = () => enter();
+  $('invite').onclick = invite;
+  // A link only helps when friends can open this page too
+  $('invite').hidden = !location.protocol.startsWith('http') || ['localhost', '127.0.0.1'].includes(location.hostname);
+  addEventListener('hashchange', openInvite);
   $('joinRoom').onclick = doJoin;
   $('code').addEventListener('keydown', e => {
     if (e.key === 'Enter') doJoin();
   });
   $('lobBack').onclick = () => {
+    attempt++;
+    $('mkRoom').disabled = $('joinRoom').disabled = false;
     lobMsg('');
     demo();
   };

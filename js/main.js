@@ -19,8 +19,8 @@ import {
   wait,
   watched,
 } from './core/state.js';
-import { initLobby, renderLobby } from './net/lobby.js';
-import { getRoom } from './net/room.js';
+import { initLobby, openInvite, renderLobby } from './net/lobby.js';
+import { initWake } from './net/wake.js';
 import { netStep, netWatch } from './net/sync.js';
 import { events } from './render/events.js';
 import { render } from './render/render.js';
@@ -127,7 +127,7 @@ function boot(d) {
     show('hud');
     hud(true);
   } else demo();
-  getRoom();
+  openInvite();
   window.trimancer = {
     get world() {
       return w;
@@ -153,5 +153,6 @@ initPicks();
 initResults();
 initGuide();
 initLobby();
+initWake();
 if (hot && hot.snapshot) hot.snapshot(() => (mode === 'demo' || net || w.over ? {} : { v: 10, mode, w }));
 hot && hot.ready ? hot.ready(boot) : boot(hot && hot.data);

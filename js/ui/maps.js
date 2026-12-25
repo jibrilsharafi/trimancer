@@ -34,7 +34,7 @@ export function initMaps() {
     save.map = +b.dataset.m;
     store();
     drawMaps();
-    if (net) net.rm.presence({ mp: save.map }).catch(() => {});
+    if (net) net.rm.presence({ mp: save.map });
     if (mode === 'demo') {
       setWorld(SIM.create({ seed: setSeed(seed + 1), map: save.map }));
       buildWorld();
