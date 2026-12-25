@@ -8,7 +8,7 @@ import { leaveNet } from '../net/lobby.js';
 import { buildWorld } from '../render/world.js';
 import { hud } from './hud.js';
 import { arena, myArena } from './custom.js';
-import { drop } from './input.js';
+import { drop, walkTip } from './input.js';
 import { drawMaps } from './maps.js';
 import { myPet } from './pets.js';
 import { beforeMatch } from './tutorial.js';
@@ -47,7 +47,7 @@ function startMatch(element) {
   buildWorld();
   show('hud');
   hud(true);
-  toast('Drag to walk. You cast where you walk.');
+  toast(walkTip());
 }
 
 export function practice(p) {
@@ -60,7 +60,11 @@ export function practice(p) {
   buildWorld();
   show('hud');
   hud(true);
-  toast('Hold the big button for the spell, tap the small one for the ultimate.');
+  toast(
+    save.oneHand
+      ? 'Walk toward a dummy to cast, tap the small button for the ultimate.'
+      : 'Hold the big button for the spell, tap the small one for the ultimate.',
+  );
 }
 
 /** Starts a solo match on the chosen map or arena, after the tutorial for a new player. */

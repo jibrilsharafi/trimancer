@@ -1,6 +1,8 @@
 {
   "name": "wizard-rage",
   "private": true,
+  "license": "MIT",
+  "author": "Jibril Sharafi",
   "type": "module",
   "scripts": {
     "start": "node tools/serve.mjs",

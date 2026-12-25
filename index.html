@@ -52,6 +52,7 @@
 <symbol id="leave" viewBox="0 0 24 24"><path d="M2 2h11v5h-3V5H5v14h5v-2h3v5H2zM16 6l6 6-6 6-2-2 2.500-2.500H8v-3h8.500L14 8z"/></symbol>
 <symbol id="enter" viewBox="0 0 24 24"><path d="M22 2H11v5h3V5h5v14h-5v-2h-3v5h11zM10 6l6 6-6 6-2-2 2.500-2.500H2v-3h8.500L8 8z"/></symbol>
 <symbol id="start" viewBox="0 0 24 24"><path d="M5 2l16 10L5 22z"/></symbol>
+<symbol id="source" viewBox="0 0 24 24"><path d="M7 5l2 2-5 5 5 5-2 2-7-7zM17 5l7 7-7 7-2-2 5-5-5-5zM12.500 4h2.700l-3.700 16H8.800z"/></symbol>
 <symbol id="skip" viewBox="0 0 24 24"><path d="M2 4l10 8-10 8zM12 4l7 6V4h3v16h-3v-6l-7 6z"/></symbol>
 <symbol id="plus" viewBox="0 0 24 24"><path d="M10 2h4v8h8v4h-8v8h-4v-8H2v-4h8z"/></symbol>
 <symbol id="pencil" viewBox="0 0 24 24"><path d="M16 2l6 6-2.500 2.500-6-6zM12 6l6 6L8 22H2v-6z"/></symbol>
@@ -70,6 +71,7 @@
 <div class="trio" id="first"></div>
 <p class="or"><span>or</span></p>
 <nav class="home-actions" aria-label="More"><button class="plain" data-icon="friends" id="toLobby"><b>Play online</b><span>Up to 3 friends</span></button><button class="plain" data-icon="pages" id="toBook">Guide</button></nav>
+<a class="credit" href="https://github.com/jibrilsharafi/wizard-rage" target="_blank" rel="noopener">Made by Jibril Sharafi</a>
 </div>
 </section>
 
@@ -79,7 +81,10 @@
 <div class="layouts" id="layouts" role="group" aria-label="Touch controls">
 <button data-swap=""><span class="phone"><i class="walk"></i><i class="fire"></i></span>Walk left, cast right</button>
 <button data-swap="1"><span class="phone"><i class="fire"></i><i class="walk"></i></span>Cast left, walk right</button>
+<button data-one="1"><span class="phone right"><i class="walk"></i><i class="fire"></i></span>Right hand only</button>
+<button data-swap="1" data-one="1"><span class="phone left"><i class="fire"></i><i class="walk"></i></span>Left hand only</button>
 </div>
+<p class="note">With one hand you drag anywhere to walk, and the spell casts by itself when an enemy is in front of you and in reach. From a bush only a tap on the big button casts, so you stay hidden.</p>
 <div class="keys"><h3>Keyboard</h3>
 <div class="setting"><span>Cast the spell</span><button class="plain" id="castKey"></button></div>
 <div class="setting"><span>Cast the ultimate</span><button class="plain" id="ultKey"></button></div>
@@ -90,6 +95,9 @@
 <button class="plain wide" data-icon="bin" id="reset">Reset game</button>
 <div id="resetAsk" hidden><p class="note" id="resetNote">This deletes your progress, match history, mage, arena and settings on this device. It cannot be undone.</p>
 <div class="reset-choice"><button class="plain" id="resetNo">Cancel</button><button class="plain" data-icon="bin" id="resetYes">Delete everything</button></div></div>
+<h3>About</h3>
+<p class="note">Made by Jibril Sharafi. Open source, under the MIT license.</p>
+<a class="plain wide" data-icon="source" href="https://github.com/jibrilsharafi/wizard-rage" target="_blank" rel="noopener">Source code on GitHub</a>
 </div></section>
 
 <section id="account" class="screen" hidden>
@@ -100,7 +108,7 @@
 <div class="setting"><span id="hatL">Hat</span><div class="segments" id="hat" role="group" aria-labelledby="hatL"></div></div>
 <div class="setting"><span id="beardL">Beard</span><div class="segments" id="beard" role="group" aria-labelledby="beardL"></div></div>
 <div class="setting"><span id="beardColorL">Beard color</span><div class="swatches" id="beardColor" role="group" aria-labelledby="beardColorL"></div></div>
-<div class="pets"></div>
+<div class="pets" id="pets"></div>
 </div>
 </section>
 
@@ -138,13 +146,13 @@
 <label for="code" id="codeL"></label><div class="row"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="LUPO"><button class="plain" data-icon="enter" id="joinRoom">Join</button></div></div>
 <div id="lobIn" hidden><p id="codeCap">Game code</p><b id="bigCode"></b><button class="plain wide" id="invite"></button>
 <h3 id="whoT"></h3><ul id="who"></ul>
-<h3 id="elT" role="status"></h3><div class="trio" id="elTrio" role="group" aria-labelledby="elT"></div><p class="note">You can change it until the match starts.</p><div class="pets"></div>
+<h3 id="elT" role="status"></h3><div class="trio" id="elTrio" role="group" aria-labelledby="elT"></div><p class="note">You can change it until the match starts.</p>
 <h3 id="arenaT"></h3><p id="lobbyArena" hidden></p><div class="carousel"></div><div class="skill" role="group" aria-label="Difficulty"></div><p class="hint"></p>
 <div id="lobGo"><p id="lobWait" role="status"></p><button class="big" id="goNet"></button></div></div>
 <p id="lobMsg" role="status"></p></div></section>
-<section id="dead" class="screen" hidden><div class="low"><h2>You died</h2><p id="deadBy"></p><div id="deadS"></div><ul id="deadL" aria-label="Damage you took in your last seconds"></ul><button class="big" id="deadGo"></button><button class="plain wide" id="deadShare"></button><button class="plain wide" data-icon="eye" id="deadEye">Watch</button></div></section>
+<section id="dead" class="screen" hidden><div class="low"><h2>You died</h2><p class="joke" id="deadJoke"></p><p id="deadBy"></p><div id="deadS"></div><ul id="deadL" aria-label="Damage you took in your last seconds"></ul><button class="big" id="deadGo"></button><button class="plain wide" id="deadShare"></button><button class="plain wide" data-icon="eye" id="deadEye">Watch</button></div></section>
 <section id="watch" class="screen" hidden><div class="low"><div class="row"><span id="watchT"></span><button class="plain" data-icon="arrow" id="watchX">Back</button></div></div></section>
-<section id="end" class="screen" hidden><div class="low"><h2 id="endT"></h2><div id="endD"></div><button class="big" id="endGo"></button><button class="plain wide" id="endShare"></button></div></section>
+<section id="end" class="screen" hidden><div class="low"><h2 id="endT"></h2><p class="joke" id="endJoke"></p><div id="endD"></div><button class="big" id="endGo"></button><button class="plain wide" id="endShare"></button></div></section>
 
 <section id="book" class="screen" hidden><div class="in">
 <header><h2>Guide</h2><button class="plain" data-icon="house" id="closeBook">Home</button></header><nav id="tabs" class="scroll" aria-label="Guide sections"></nav><div id="wiki"></div><div id="spells">

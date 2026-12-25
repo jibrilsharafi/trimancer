@@ -287,3 +287,24 @@
     display: none;
   }
 }
+a {
+  color: inherit;
+}
+a.plain {
+  min-height: 44px;
+  text-decoration: none;
+}
+/* Settings say it too, so here it only shows where there is room */
+.credit {
+  display: none;
+}
+@media (min-height: 760px) {
+  .credit {
+    display: block;
+    width: fit-content;
+    margin: 4px auto -8px;
+    padding: 6px 12px;
+    color: var(--dim);
+    font-size: 15px;
+  }
+}

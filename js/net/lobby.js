@@ -17,7 +17,7 @@ import { myArena } from '../ui/custom.js';
 import { demo } from '../ui/flow.js';
 import { drawMaps, mapNow, onLocked } from '../ui/maps.js';
 import { beforeMatch } from '../ui/tutorial.js';
-import { drawPets, myPet } from '../ui/pets.js';
+import { myPet } from '../ui/pets.js';
 import { shareButton, trio } from '../ui/widgets.js';
 
 const lobMsg = t => {
@@ -100,7 +100,6 @@ async function enter(joining) {
     rm.presence({ r: host ? 'h' : 'c', nm, el: 'F', cc: country(), pet: myPet() });
     pickArena();
     rm.onPeers(onPeers, () => dropNet('The connection to the host ended.'));
-    drawPets();
     renderLobby();
   } catch (e) {
     if (mine === attempt) lobMsg(TROUBLE[e.code] || 'Could not open the game. Try again in a moment.');

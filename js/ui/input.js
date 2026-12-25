@@ -14,8 +14,10 @@ import {
   setUltAsk,
   stick,
   ultAsk,
+  w,
 } from '../core/state.js';
 import { notch, sideways } from '../render/viewport.js';
+import { foeAhead } from './autocast.js';
 import { menu } from './hud.js';
 import { choose } from './picks.js';
 
@@ -32,12 +34,17 @@ export const ultKey = () => {
 /** "ShiftLeft" becomes "Left Shift", "KeyQ" becomes "Q". */
 export const keyName = code =>
   code.replace(/^(Key|Digit)/, '').replace(/^(Shift|Control|Alt)(Left|Right)$/, '$2 $1').replace(/([a-z])([A-Z0-9])/g, '$1 $2');
-export const padHome = () => [
-  save.swapTouch ? innerWidth - 86 - notch.right : 86 + notch.left,
-  innerHeight - (sideways() ? 92 : 112),
-];
+export const padHome = () => {
+  // With one hand the pad waits next to the buttons, under the same thumb
+  const side = save.oneHand ? 194 : 86,
+    left = !!save.swapTouch === !!save.oneHand;
+  return [left ? side + notch.left : innerWidth - side - notch.right, innerHeight - (sideways() ? 92 : 112)];
+};
+/** The first thing a player reads in a match. */
+export const walkTip = () => `Drag to walk. ${save.oneHand ? 'Your spell casts by itself.' : 'You cast where you walk.'}`;
 export const refreshControls = () => {
   document.body.classList.toggle('swap-touch', !!save.swapTouch);
+  document.body.classList.toggle('one-hand', !!save.oneHand);
   $('cast').title = `Cast spell (${keyName(castKey())})`;
   $('ult').title = `Cast ultimate (${keyName(ultKey())})`;
 };
@@ -82,7 +89,7 @@ export function input() {
     z *= q;
   }
   const p = me(),
-    fire = castOn || !!keys[castKey()] || castAsk;
+    fire = castOn || !!keys[castKey()] || castAsk || (!!save.oneHand && foeAhead(w, p));
   if (p.cd <= 0 || p.cd > 0.35) setCastAsk(false); // a tap just before ready still counts
   if (p.ucd > 0) setUltAsk(0);
   else if (ultAsk > 0) setUltAsk(ultAsk - 0.017);
@@ -91,13 +98,15 @@ export function input() {
   return o;
 }
 
+const grab = e => Object.assign(stick, { on: true, id: e.pointerId, ox: e.clientX, oy: e.clientY, x: 0, z: 0 });
+
 export function initInput() {
   refreshControls();
   gl.addEventListener('pointerdown', e => {
     if (mode === 'demo' || $('hud').hidden) return;
     const W = innerWidth,
       H = innerHeight;
-    if (save.swapTouch ? e.clientX < W * 0.4 : e.clientX > W * 0.6) {
+    if (!save.oneHand && (save.swapTouch ? e.clientX < W * 0.4 : e.clientX > W * 0.6)) {
       // On its side the phone is short, and the button takes a bigger part of the height
       if (e.clientY > H * (sideways() ? 0.4 : 0.6)) {
         setCastOn(setCastAsk(true));
@@ -106,7 +115,7 @@ export function initInput() {
       return;
     }
     menu('');
-    Object.assign(stick, { on: true, id: e.pointerId, ox: e.clientX, oy: e.clientY, x: 0, z: 0 });
+    grab(e);
   });
   addEventListener('pointermove', e => {
     if (stick.on && e.pointerId === stick.id) tilt(e);
@@ -126,7 +135,10 @@ export function initInput() {
   });
   $('cast').addEventListener('pointerdown', e => {
     e.preventDefault();
-    setCastOn(setCastAsk(true));
+    setCastAsk(true);
+    // With one hand the thumb may start from the button and walk on
+    if (save.oneHand) return grab(e);
+    setCastOn(true);
     castId = e.pointerId;
   });
   $('ult').addEventListener('pointerdown', e => {

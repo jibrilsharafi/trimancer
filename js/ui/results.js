@@ -5,6 +5,7 @@ import { beep } from '../core/audio.js';
 import { MAPS, SKILL, upIcon, upName } from '../core/content.js';
 import { $, face, ic, show } from '../core/dom.js';
 import { crowd, humansIn, ordinal } from '../core/place.js';
+import { deathLine, winLine } from '../core/quips.js';
 import { recordWin } from '../core/progress.js';
 import { shareText } from '../core/share.js';
 import { save, store } from '../core/save.js';
@@ -104,6 +105,7 @@ export function showDeath() {
   setEnded(true);
   hideTip();
   drop();
+  $('deadJoke').textContent = deathLine(k?.picks, death?.by === p.id);
   by.textContent = k
     ? `${k.name} got you, level ${k.lvl} with ${k.hp} health left `
     : death && death.by === p.id
@@ -152,6 +154,7 @@ export function finishMatch() {
     if (!net && !w.custom) news = unlocks(recordWin(w.map, w.skill));
   }
   $('endT').textContent = won ? 'You won!' : `You placed ${ordinal(p.place)}`;
+  $('endJoke').textContent = won ? winLine() : '';
   $('endD').innerHTML = news + report(p, death ? death.at : w.t, won ? addRun(p, w.t, '') : '');
   drawGo('endGo');
   drawShare('endShare', p, death ? death.at : w.t);

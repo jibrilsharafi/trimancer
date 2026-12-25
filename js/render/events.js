@@ -3,6 +3,7 @@ import { label } from '../core/label.js';
 import * as SIM from '../sim/index.js';
 import { beep } from '../core/audio.js';
 import { HEX } from '../core/content.js';
+import { killLine } from '../core/quips.js';
 import { floats, hits, me, mode, setDeath, setWatch, w } from '../core/state.js';
 import { burst, flash, mark, ringFx, shake, spike, spikeRing } from './effects.js';
 import { shootArrow } from './pet.js';
@@ -52,7 +53,7 @@ export function events() {
       } catch {}
     }
     if (e.t === 'die' && p && e.by === p.id && e.id !== p.id && !w.practice)
-      toast(`You took out ${label(w.mages[e.id])}`);
+      toast(killLine(label(w.mages[e.id]), p.picks));
     if (e.t === 'xp' && mineE) floats.push({ x: e.x, z: e.z - 1, d: `+${e.d} XP`, l: 1.5, c: '#ffe08a' });
     if (e.t === 'shrine' && mineE) toast('Shrine captured: +20 XP');
     if (e.t === 'ult' && mineE) toast(SIM.ULT[e.k] + '!');

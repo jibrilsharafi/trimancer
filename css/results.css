@@ -13,6 +13,16 @@
   text-align: center;
   color: #ff6b57;
 }
+.joke {
+  margin: 6px 0 0;
+  text-align: center;
+  color: var(--gold);
+  font-size: 20px;
+  font-weight: 700;
+}
+.joke:empty {
+  display: none;
+}
 #deadBy {
   text-align: center;
   font-size: 20px;

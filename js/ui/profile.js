@@ -16,7 +16,7 @@ import { openTutorial } from './tutorial.js';
 let listening = null; // the key button waiting for a key
 
 function drawSettings() {
-  for (const b of $('layouts').children) b.setAttribute('aria-pressed', !!b.dataset.swap === !!save.swapTouch);
+  for (const b of $('layouts').children) b.setAttribute('aria-pressed', !!b.dataset.swap === !!save.swapTouch && !!b.dataset.one === !!save.oneHand);
   for (const [id, key] of [
     ['castKey', castKey()],
     ['ultKey', ultKey()],
@@ -63,6 +63,7 @@ function initSettings() {
     const b = e.target.closest('button');
     if (!b) return;
     save.swapTouch = !!b.dataset.swap;
+    save.oneHand = !!b.dataset.one;
     store();
     refreshControls();
     drawSettings();
@@ -145,7 +146,7 @@ function initAccount() {
       pose();
     };
   }
-  $('account').querySelector('.pets').addEventListener('click', pose);
+  $('pets').addEventListener('click', pose);
   $('toAccount').onclick = () => {
     leaveNet();
     setMeId(0);

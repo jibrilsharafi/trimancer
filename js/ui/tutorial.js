@@ -83,7 +83,10 @@ const STEPS = [
   },
   {
     title: 'Cast',
-    text: () => `Walk toward the dummy and hold ${touch() ? 'the big button' : keyName(castKey())}.`,
+    text: () =>
+      save.oneHand
+        ? 'Walk toward the dummy. The spell casts by itself.'
+        : `Walk toward the dummy and hold ${touch() ? 'the big button' : keyName(castKey())}.`,
     point: 'cast',
     begin: p => (from = { dealt: p.dealt }),
     goal: () => closest(w.mages.filter(m => m.dummy)),

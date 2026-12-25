@@ -11,7 +11,7 @@ import { myPet } from '../ui/pets.js';
 import { myPeer, seen } from './room.js';
 import { buildWorld } from '../render/world.js';
 import { hud } from '../ui/hud.js';
-import { drop } from '../ui/input.js';
+import { drop, walkTip } from '../ui/input.js';
 import { setShown } from '../ui/picks.js';
 import { toast } from '../ui/widgets.js';
 
@@ -67,7 +67,7 @@ export function hostStart() {
   };
   begin(g, ps, 0);
   net.rm.presence({ g, s: null });
-  toast('Drag to walk. You cast where you walk.');
+  toast(walkTip());
 }
 
 export function joinMatch(g, i) {
@@ -92,5 +92,5 @@ export function joinMatch(g, i) {
     m.tx = m.x;
     m.tz = m.z;
   }
-  toast('Drag to walk. You cast where you walk.');
+  toast(walkTip());
 }

@@ -58,3 +58,7 @@ npm run tree   # redraw the spell tree above
 | `js/lab` | Balance lab, runs hundreds of bot matches and ranks spells and elements |
 
 Every push to `main` is tested and published. The rules for code, buttons and texts are in [AGENTS.md](AGENTS.md).
+
+## License
+
+Made by [Jibril Sharafi](https://github.com/jibrilsharafi). Free to use, change and share under the [MIT license](LICENSE).
