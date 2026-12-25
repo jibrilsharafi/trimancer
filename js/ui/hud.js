@@ -1,10 +1,12 @@
 // In-match buttons, level menu and upgrade values.
 import * as SIM from '../sim/index.js';
-import { PERK, ROM, STEP, STY, UPS, upIcon, upName } from '../core/content.js';
+import { MAPS, PERK, ROM, SKILL, STEP, STY, UPS, upIcon, upName } from '../core/content.js';
 import { $, ic } from '../core/dom.js';
+import { save } from '../core/save.js';
 import { me, net, w } from '../core/state.js';
 import { demo } from './flow.js';
 import { openBook } from './guide.js';
+import { mmss } from './widgets.js';
 
 export const spellName = p =>
   SIM.NAMES[p.picks.slice(0, 3)] || [STEP[0][p.picks[0]], STEP[1][p.picks[1]]].filter(Boolean).join(' + ');
@@ -30,7 +32,7 @@ export function hud(force) {
     if ($('ucd').textContent !== t) $('ucd').textContent = t;
   }
   const ping = net && !net.host && net.ping ? Math.round(net.ping / 10) * 10 : 0,
-    k = [left, p.kills, p.picks, p.lvl, p.n, p.xp, p.max, ping].join();
+    k = [left, p.kills, p.picks, p.lvl, p.n, p.xp, p.max, ping, $('menu').hidden ? 0 : Math.floor(w.t)].join();
   if (k === hk && !force) return;
   hk = k;
   $('back').hidden = !w.practice;
@@ -38,7 +40,11 @@ export function hud(force) {
   $('alive').textContent = w.practice
     ? ''
     : `${left} alive${p.kills ? ` · ${p.kills} ${p.kills === 1 ? 'kill' : 'kills'}` : ''}${ping ? ` · ${ping} ms` : ''}`;
-  $('lv').textContent = `Lv ${p.lvl}`;
+  $('lv').textContent = `Lv ${p.lvl} ▾`;
+  $('quit').textContent = w.practice ? 'Back to guide' : 'Leave the match';
+  $('facts').innerHTML = w.practice
+    ? '<b>Practice</b>'
+    : `<b>${MAPS[w.map]}, ${net ? 'with friends' : SKILL[save.skill]}</b><span>${left} of ${w.mages.length} alive, ${mmss(w.t)}</span><span>${p.kills} ${p.kills === 1 ? 'kill' : 'kills'}, ${Math.round(p.dealt)} damage</span>`;
   $('lv').style.setProperty('--x', (w.practice ? 100 : (p.xp / SIM.need(p.lvl)) * 100) + '%');
   $('ics').innerHTML = [...p.picks.slice(0, 3)].map(ic).join('');
   $('ups').innerHTML =
@@ -82,13 +88,21 @@ const val = (p, o, n) => {
   return x[0].toFixed(x[1]) + x[2];
 };
 export const change = (p, o, a, b) => `${stat(p, o, a)[0].toFixed(stat(p, o, a)[1])} → ${val(p, o, b)}`;
-export const menu = v => {
-  $('menu').hidden = !v;
-  $('pick').style.visibility = v ? 'hidden' : '';
-  $('lv').setAttribute('aria-expanded', v);
+/** Opens 'menu' (the match and your choices) or 'opts' (sound, leave); anything else closes both. */
+export const menu = id => {
+  for (const [panel, button] of [
+    ['menu', 'lv'],
+    ['opts', 'gear'],
+  ]) {
+    $(panel).hidden = panel !== id;
+    $(button).setAttribute('aria-expanded', panel === id);
+  }
+  $('pick').style.visibility = id ? 'hidden' : '';
+  if (id) hud(true);
 };
 
 export function initHud() {
-  $('lv').addEventListener('click', () => menu($('menu').hidden));
+  $('lv').onclick = () => menu($('menu').hidden ? 'menu' : '');
+  $('gear').onclick = () => menu($('opts').hidden ? 'opts' : '');
   $('quit').onclick = () => (w.practice ? openBook() : demo());
 }

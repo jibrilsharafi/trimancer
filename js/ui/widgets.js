@@ -34,10 +34,10 @@ export const hideTip = () => {
 export const mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
 const mute = () => {
-  for (const i of ['mute', 'mute2']) {
-    $(i).innerHTML = ic(save.mute ? 'nosnd' : 'snd');
-    $(i).setAttribute('aria-label', save.mute ? 'Turn sound on' : 'Turn sound off');
-  }
+  const icon = ic(save.mute ? 'nosnd' : 'snd');
+  $('mute').innerHTML = icon;
+  $('mute').setAttribute('aria-label', save.mute ? 'Turn sound on' : 'Turn sound off');
+  $('mute2').innerHTML = `${icon}<span>Sound ${save.mute ? 'off' : 'on'}</span>`;
 };
 
 export const start = e => `${STEP[0][e]}<br><b style="font-size:15px">${ROLES[e]}</b>`;

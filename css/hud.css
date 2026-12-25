@@ -37,11 +37,30 @@
   color: #14110c;
   text-shadow: none;
 }
-#menu {
+#hud #gear {
+  min-height: 44px;
+  width: 44px;
+  margin: -6px -6px -6px 0;
+  padding: 0;
+  border-radius: 14px;
+  background: #0c272d80;
+}
+#gear .i {
+  width: 20px;
+  height: 20px;
+  margin: auto;
+}
+#bar #lv {
+  margin-right: auto;
+}
+#bar {
+  gap: 12px;
+}
+.panel {
   max-height: calc(100% - 200px);
   overflow-y: auto;
   position: absolute;
-  top: calc(max(10px, env(safe-area-inset-top)) + 40px);
+  top: calc(max(10px, env(safe-area-inset-top)) + 46px);
   left: 16px;
   width: min(300px, calc(100% - 32px));
   background: #0c272dee;
@@ -49,6 +68,32 @@
   padding: 12px;
   pointer-events: auto;
   z-index: 3;
+}
+#opts {
+  left: auto;
+  right: 16px;
+  width: 200px;
+  display: grid;
+  gap: 8px;
+}
+#opts button {
+  min-height: 48px;
+}
+#mute2 {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+}
+#facts {
+  display: grid;
+  font-size: 15px;
+  padding-bottom: 8px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+#facts b {
+  font-size: 18px;
 }
 #menu ul {
   list-style: none;
@@ -69,12 +114,6 @@
 }
 #menu li.z {
   color: var(--dim);
-}
-#menu .row {
-  grid-template-columns: auto 1fr;
-}
-#menu .row button {
-  min-height: 44px;
 }
 .pips {
   display: flex;

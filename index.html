@@ -26,6 +26,7 @@
 <symbol id="range" viewBox="0 0 24 24"><path d="M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22zm0 3a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm0 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" fill-rule="evenodd"/></symbol>
 <symbol id="size" viewBox="0 0 24 24"><path d="M2 2h8L7 5l4 4-2 2-4-4-3 3zM22 22h-8l3-3-4-4 2-2 4 4 3-3z" fill-rule="evenodd"/></symbol>
 <symbol id="move" viewBox="0 0 24 24"><path d="M7 2h6v10l7 3c2 1 2 3 2 6H6zM1 6h4v2H1zM0 11h5v2H0zM1 16h4v2H1z" fill-rule="evenodd"/></symbol>
+<symbol id="bars" viewBox="0 0 24 24"><path d="M2 4h20v3.500H2zM2 10.250h20v3.500H2zM2 16.500h20V20H2z"/></symbol>
 <symbol id="hp" viewBox="0 0 24 24"><path d="M12 22C3 15 1 11 1 7.500a5.500 5.500 0 0 1 11-2 5.500 5.500 0 0 1 11 2C23 11 21 15 12 22z" fill-rule="evenodd"/></symbol>
 </svg>
 <canvas id="gl"></canvas><canvas id="fx"></canvas>
@@ -38,8 +39,9 @@
 </section>
 
 <section id="hud" class="screen" hidden>
-<div id="bar"><button id="lv" aria-expanded="false" aria-controls="menu">Lv 1</button><span id="alive"></span><button id="back" hidden>Back to guide</button></div>
-<div id="menu" hidden><ul id="ups"></ul><div class="row"><button class="plain mute" id="mute2"></button><button class="plain" id="quit">Leave</button></div></div>
+<div id="bar"><button id="lv" aria-expanded="false" aria-controls="menu">Lv 1</button><span id="alive"></span><button id="back" hidden>Back to guide</button><button id="gear" aria-label="Menu" aria-expanded="false" aria-controls="opts"><svg class="i" aria-hidden="true"><use href="#bars"/></svg></button></div>
+<div id="menu" class="panel" hidden><div id="facts"></div><ul id="ups"></ul></div>
+<div id="opts" class="panel" hidden><button class="plain" id="mute2"></button><button class="plain" id="quit">Leave the match</button></div>
 <div id="tip" role="status" hidden></div>
 <div id="toast" role="status"></div>
 <button id="ult" aria-label="Cast ultimate" hidden><svg class="i" aria-hidden="true"><use href="#dmg"/></svg><b id="ucd"></b></button>
@@ -57,9 +59,8 @@
 
 <section id="book" class="screen" hidden><div class="in">
 <header><h2>Guide</h2><button class="plain" id="closeBook">Close</button></header><nav id="tabs" class="scroll" aria-label="Guide sections"></nav><div id="wiki"></div><div id="spells">
-<div class="steps" id="steps"></div>
-<div id="sel"><h2 id="selN"></h2><p id="selD"></p><button id="try">Try the spell and the ultimate</button></div>
-<div id="count"></div><div id="all"></div></div>
+<div id="all"></div><div class="steps" id="steps"></div>
+<div id="sel"><h2 id="selN"></h2><button id="try">Try the spell and the ultimate</button><p id="selD"></p></div></div>
 </div></section>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>

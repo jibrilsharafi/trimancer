@@ -82,7 +82,7 @@ export function initInput() {
       }
       return;
     }
-    menu(false);
+    menu('');
     Object.assign(stick, { on: true, id: e.pointerId, ox: e.clientX, oy: e.clientY, x: 0, z: 0 });
   });
   addEventListener('pointermove', e => {

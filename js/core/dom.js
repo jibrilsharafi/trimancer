@@ -4,7 +4,7 @@ export const ic = e => `<svg class="i ${e}" aria-hidden="true"><use href="#${e}"
 
 export const show = (...ids) => {
   ['home', 'hud', 'pick', 'end', 'book', 'lobby', 'dead', 'watch'].forEach(i => ($(i).hidden = !ids.includes(i)));
-  $('menu').hidden = true;
+  $('menu').hidden = $('opts').hidden = true;
   $('pick').style.visibility = '';
-  $('lv').setAttribute('aria-expanded', false);
+  for (const i of ['lv', 'gear']) $(i).setAttribute('aria-expanded', false);
 };

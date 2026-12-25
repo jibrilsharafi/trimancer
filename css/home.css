@@ -29,11 +29,6 @@
   font-size: 25px;
   z-index: 1;
 }
-#menu .mute {
-  position: static;
-  width: 52px;
-  border-radius: 14px;
-}
 .low {
   width: 100%;
   max-width: 560px;
