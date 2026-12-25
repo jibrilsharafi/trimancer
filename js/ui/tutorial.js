@@ -208,6 +208,7 @@ function draw() {
   $('coachT').textContent = s.title;
   $('coachN').textContent = `${step + 1} of ${STEPS.length}`;
   $('coachGo').hidden = !s.last;
+  $('coachSkip').hidden = !!s.last;
   $('coachBar').hidden = !!s.last;
 }
 
@@ -280,7 +281,8 @@ export function beforeMatch(element, next) {
 }
 
 export function initTutorial() {
-  $('coachGo').onclick = () => {
+  // Skipping counts as done: Settings can play it again
+  $('coachGo').onclick = $('coachSkip').onclick = () => {
     const next = resume;
     save.tutorial = VERSION;
     store();
