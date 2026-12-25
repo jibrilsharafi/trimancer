@@ -3,6 +3,7 @@ import { blocked } from './combat.js';
 import { FAV, TURN } from './constants.js';
 import { H, rnd } from './math.js';
 import { cnt, main, ptype, spell } from './rules.js';
+import { TUNE } from './tuning.js';
 
 /* ---- bots ----
    They have exactly the player's body: same speed, same turning, same health, same spells.
@@ -55,7 +56,7 @@ export function think(w, m, dt) {
   const s = spell(m.picks, m.up),
     low = m.hp + m.sh < m.max * (0.22 + 0.16 * k),
     st = main(m),
-    v = 4.7 * (m.slow > 0 ? 0.65 : 1);
+    v = 4.7 * (1 + (m.up.move || 0) * TUNE.up.move) * (m.slow > 0 ? 0.65 : 1);
   // --- what it notices: a clumsy bot misses some spells entirely, an expert almost none
   const sees = n => ((n * 37 + m.id * 53) % 100) / 100 < 0.2 + 0.8 * k,
     far = (o, r) => Math.abs(o.x - m.x) > r || Math.abs(o.z - m.z) > r;
