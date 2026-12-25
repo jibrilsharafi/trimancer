@@ -4,6 +4,7 @@ import { ARENA, BOTS } from './constants.js';
 import { cleanCustom, cleanFocus, CUSTOM_BASE, placeTiles } from './custom.js';
 import { H, rnd } from './math.js';
 import { gem, heart } from './pickups.js';
+import { cleanPet } from './pets.js';
 import { pickOf } from './rules.js';
 
 function layout(w, spot, free) {
@@ -131,7 +132,7 @@ export function create({
   practice = false,
   humans = null,
   custom = null,
-  focuses = [],
+  pets = [],
 } = {}) {
   custom = practice ? null : cleanCustom(custom);
   if (custom) map = CUSTOM_BASE;
@@ -280,7 +281,7 @@ export function create({
       xp: 0,
       n: 0,
       up: {},
-      ...(me && cleanFocus(focuses[i]) !== 2 ? { focus: cleanFocus(focuses[i]) } : {}),
+      ...(me && cleanPet(pets[i]) ? { pet: pets[i], wait: 0 } : {}),
       offer: null,
       picks: me ? hs[i] : pickOf(w),
       cd: 1 + rnd(w),

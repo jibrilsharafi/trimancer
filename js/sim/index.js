@@ -5,6 +5,7 @@
 export { TUNE, DEFAULTS, applyTuning } from './tuning.js';
 export { WR, NAMES, ARENA, BY_SIZE, MAXUP, ULT } from './constants.js';
 export { create } from './worldgen.js';
+export { PET, cleanPet, nearestFoe } from './pets.js';
 export { step, walk } from './step.js';
 export { ringAt, inward, biome } from './arena.js';
 export { pure, spell, need, main, cnt, shCap, pw, ptype, recipe, hitDamage, ultCooldown } from './rules.js';

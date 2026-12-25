@@ -2,6 +2,7 @@
 import { hitWall } from './arena.js';
 import { breakRocks, hurt, safe, status } from './combat.js';
 import { H, rnd } from './math.js';
+import { petGuards } from './pets.js';
 import { pw, spell } from './rules.js';
 import { TUNE } from './tuning.js';
 
@@ -172,7 +173,8 @@ export function shots(w, dt) {
     p.z += p.vz * dt;
     p.left -= p.sp * dt;
     p.tr += p.sp * dt;
-    let dead = p.left <= 0;
+    let dead = p.left <= 0,
+      guarded = false; // stopped by a golem, so it does not even explode
     if (p.form === 'W') {
       p.r = p.r0 * (1 + 0.7 * (1 - p.left / p.range));
       if (p.tr > 3.4) {
@@ -198,6 +200,10 @@ export function shots(w, dt) {
     for (const m of w.mages) {
       if (!m.alive || m.id === p.own || p.hit.includes(m.id) || safe(m) || H(m.x - p.x, m.z - p.z) > p.r + 0.55)
         continue;
+      if (petGuards(w, m, p)) {
+        guarded = true;
+        break;
+      }
       p.hit.push(m.id);
       hurt(w, m, TUNE.dmg.hit[p.form] * p.dmg, p.own);
       status(w, m, p.form, p.own);
@@ -211,6 +217,7 @@ export function shots(w, dt) {
         break;
       } // a wave is spent after three mages
     }
+    if (guarded) continue;
     // Walls stop every spell. Rocks stop fire and water; earth drills through them.
     if (!dead && hitWall(w, p.x, p.z, p.form === 'W' ? 0.3 : p.r * 0.5)) {
       dead = true;
