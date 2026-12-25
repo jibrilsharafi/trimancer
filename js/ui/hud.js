@@ -25,10 +25,7 @@ export function hud(force) {
   if (!U.hidden) {
     const u = Math.max(0, p.ucd);
     U.className = u > 0 ? 'wait' : '';
-    U.style.setProperty(
-      '--p',
-      (1 - (u * (1 + (p.up.rate || 0) * SIM.TUNE.up.rate)) / SIM.TUNE.ultCooldown) * 100 + '%',
-    );
+    U.style.setProperty('--p', (1 - u / SIM.ultCooldown(w, p)) * 100 + '%');
     const t = u > 0 ? String(Math.ceil(u)) : '';
     if ($('ucd').textContent !== t) $('ucd').textContent = t;
   }

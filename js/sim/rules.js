@@ -25,6 +25,9 @@ export const main = m => {
   return b;
 };
 
+/** Seconds between two ultimates. Short in practice, where nobody wants to wait. */
+export const ultCooldown = (w, m) => (w.practice ? 4 : TUNE.ultCooldown / (1 + (m.up.rate || 0) * TUNE.up.rate));
+
 export function offer(w, m) {
   // upgrades lean toward the style you are building
   if (ptype(m) === 'el') return ['F', 'W', 'E'];

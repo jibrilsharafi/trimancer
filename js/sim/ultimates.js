@@ -1,7 +1,7 @@
 // Ultimates: one effect per four-element recipe.
 import { TUNE } from './tuning.js';
 import { rnd } from './math.js';
-import { recipe, spell } from './rules.js';
+import { recipe, spell, ultCooldown } from './rules.js';
 
 export function ultimate(w, m) {
   const k = recipe(m.picks),
@@ -15,7 +15,7 @@ export function ultimate(w, m) {
     a0 = Math.atan2(uz, ux),
     C = Math.cos,
     N = Math.sin;
-  m.ucd = TUNE.ultCooldown / (1 + (m.up.rate || 0) * TUNE.up.rate);
+  m.ucd = ultCooldown(w, m);
   w.ev.push({ t: 'ult', id: m.id, x: X, z: Z, k });
   const S = (k, el, x, zz, r, d, dmg, kn, o) =>
       w.zones.push({ t: 's', k, el, own: m.id, x, z: zz, r: r * z, d, d0: d || 0.01, dmg: dmg * D, kn, ...o }),
