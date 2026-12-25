@@ -173,7 +173,7 @@ $('rage').onclick = () => {
   drawMaps();
   $('tag').hidden = true;
   $('rageStatus').hidden = false;
-  $('rageStatus').textContent = 'Every map, difficulty and custom game is open';
+  $('rageStatus').textContent = 'Everything is open, and you can skip the tutorial';
   beep(220, 880, 0.7, 'sawtooth', 0.08);
 };
 if (hot && hot.snapshot) hot.snapshot(() => (mode === 'demo' || net || w.over ? {} : { v: 10, mode, w }));

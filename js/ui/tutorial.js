@@ -275,7 +275,7 @@ export function openTutorial(element, next) {
 
 /** Runs next now, or after the tutorial when it has never been played to the end. Ten taps on Rage skip it. */
 export function beforeMatch(element, next) {
-  if (save.tutorial >= VERSION) next();
+  if (save.tutorial >= VERSION || save.rageUnlocked) next();
   else openTutorial(element, next);
 }
 
