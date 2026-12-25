@@ -208,8 +208,6 @@ export function breakRocks(w, x, z, r, d, own) {
             kn: 8,
             all: 1,
           });
-        else
-          for (let i = 0; i < (o.r > 1.3 ? 3 : 2); i++) w.gems.push({ x: o.x + rnd(w) - 0.5, z: o.z + rnd(w) - 0.5 });
       }
     }
   w.rocks = keep(w.rocks, o => o.hp > 0);
