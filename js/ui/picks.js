@@ -45,7 +45,11 @@ function explain(i) {
   $('tip').innerHTML = el
     ? `<b>${u ? SIM.ULT[u] : STEP[n][o]}</b><br>${u ? ULTD[u] : STEP[n]['d' + o]}.<br>${STY[o]} ${ROM[SIM.cnt(p, o)]}: ${PERK[o][SIM.cnt(p, o)]}.${n === 2 ? `<br>Completes ${SIM.NAMES[p.picks + o]}.` : ''}`
     : `<b>${upName(p, o)[0]}, level ${l} of ${SIM.MAXUP}</b><br>${upName(p, o)[1]}.<br>${change(p, o, l, l + 1)}`;
-  $('tip').style.top = $('next').getBoundingClientRect().bottom + 8 + 'px';
+  // Under the cards when they are at the top, over them when they are beside the thumb
+  const box = $('pick').firstElementChild.getBoundingClientRect(),
+    low = box.top > innerHeight * 0.25;
+  $('tip').style.top = low ? 'auto' : box.bottom + 8 + 'px';
+  $('tip').style.bottom = low ? innerHeight - box.top + 8 + 'px' : 'auto';
   $('tip').hidden = false;
   setTipT(6);
 }

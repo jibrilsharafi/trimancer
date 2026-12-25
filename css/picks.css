@@ -45,6 +45,55 @@
   white-space: nowrap;
   text-align: center;
 }
+/* On phones the cards stand beside the right thumb, just over the buttons it already uses. */
+@media (pointer: coarse), (max-width: 700px) {
+  #pick .low {
+    position: absolute;
+    right: max(12px, env(safe-area-inset-right));
+    bottom: calc(max(18px, env(safe-area-inset-bottom)) + 270px);
+    width: 124px;
+    margin: 0;
+    padding: 0;
+  }
+  :root:has(#ult[hidden]) #pick .low {
+    bottom: calc(max(18px, env(safe-area-inset-bottom)) + 164px);
+  }
+  #pick .trio {
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+  #pick .trio button {
+    min-height: 48px;
+    padding: 4px 8px;
+    grid-template-columns: 22px 1fr;
+    gap: 0 7px;
+    opacity: 0.88;
+  }
+  #pick .trio .i {
+    grid-row: 1/3;
+    width: 24px;
+    height: 24px;
+  }
+  #pick .trio b {
+    align-self: end;
+    font-size: 15px;
+  }
+  #pick .trio span {
+    grid-column: 2;
+    align-self: start;
+    text-align: left;
+    white-space: normal;
+    line-height: 1.1;
+  }
+}
+/* A phone on its side has no room over the buttons, so they go next to them. */
+@media (pointer: coarse) and (max-height: 520px) {
+  #pick .low,
+  :root:has(#ult[hidden]) #pick .low {
+    right: 150px;
+    bottom: 18px;
+  }
+}
 #end {
   background: #0c272dec;
   justify-content: center;
