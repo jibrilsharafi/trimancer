@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "start": "node tools/serve.mjs",
+    "lan": "node tools/serve.mjs --lan",
     "test": "node --test tests/*.test.mjs",
     "build": "node tools/build.mjs"
   },

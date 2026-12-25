@@ -1,11 +1,14 @@
-// Local server for the game and the balance lab. Reachable from this computer only.
+// Local server for the game and the balance lab. Reachable from this computer only,
+// or from every device on the same Wi-Fi with --lan.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
+import { networkInterfaces } from 'node:os';
 import { extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url)).replace(/[\\/]$/, ''),
-  PORT = +process.env.PORT || 8471;
+  PORT = +process.env.PORT || 8471,
+  LAN = process.argv.includes('--lan');
 const TYPE = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript' };
 
 const server = createServer(async (req, res) => {
@@ -30,6 +33,9 @@ server.on('error', e => {
   console.error(e.code === 'EADDRINUSE' ? `Port ${PORT} is busy. Is the game already running?` : e);
   process.exit(1);
 });
-server.listen(PORT, '127.0.0.1', () =>
-  console.log(`Game         http://localhost:${PORT}/\nBalance lab  http://localhost:${PORT}/lab.html`),
-);
+server.listen(PORT, LAN ? '0.0.0.0' : '127.0.0.1', () => {
+  console.log(`Game         http://localhost:${PORT}/\nBalance lab  http://localhost:${PORT}/lab.html`);
+  if (LAN)
+    for (const a of Object.values(networkInterfaces()).flat())
+      if (a.family === 'IPv4' && !a.internal) console.log(`Same Wi-Fi   http://${a.address}:${PORT}/`);
+});
