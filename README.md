@@ -36,7 +36,7 @@ Start with fire, water or earth and add more as you level up. The order matters,
 
 ## Play with friends
 
-Tap **Friends**, create a game and send the invite link. Phones connect directly to each other over WebRTC, and the phone that created the game runs the match, so keep that page open. [PeerJS](https://peerjs.com) only introduces the phones to each other.
+Tap **Play online**, create a game and send the invite link. Phones connect directly to each other over WebRTC, and the phone that created the game runs the match, so keep that page open. [PeerJS](https://peerjs.com) only introduces the phones to each other.
 
 ## Develop
 

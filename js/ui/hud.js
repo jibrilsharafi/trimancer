@@ -44,7 +44,7 @@ export function hud(force) {
   $('quit').textContent = w.lesson ? 'Leave the tutorial' : w.practice ? 'Back to guide' : 'Leave the match';
   $('facts').innerHTML = w.practice || w.lesson
     ? `<b>${w.lesson ? 'Tutorial' : 'Practice'}</b>`
-    : `<b>${esc(w.custom ? w.custom.name : MAPS[w.map])}, ${net ? 'with friends' : SKILL[w.skill]}</b><span>${left} of ${w.mages.length} alive, ${mmss(w.t)}</span><span>${p.kills} ${p.kills === 1 ? 'kill' : 'kills'}, ${Math.round(p.dealt)} damage</span>`;
+    : `<b>${esc(w.custom ? w.custom.name : MAPS[w.map])}, ${net ? 'online' : SKILL[w.skill]}</b><span>${left} of ${w.mages.length} alive, ${mmss(w.t)}</span><span>${p.kills} ${p.kills === 1 ? 'kill' : 'kills'}, ${Math.round(p.dealt)} damage</span>`;
   $('lv').style.setProperty('--x', (w.practice && !w.lesson ? 100 : (p.xp / SIM.need(p.lvl)) * 100) + '%');
   $('ics').innerHTML = [...p.picks.slice(0, 3)].map(ic).join('');
   $('ups').innerHTML =

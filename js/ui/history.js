@@ -33,7 +33,7 @@ function history() {
     R.slice(0, 30)
       .map(
         q =>
-          `<div class="run"><b>${q.pl}/${q.of}</b><span>${[...q.pk].map(ic).join('')} ${SIM.NAMES[q.pk.slice(0, 3)] || 'Unfinished spell'}, level ${q.lv}</span><span>${q.k} ${q.k === 1 ? 'kill' : 'kills'}, ${q.dd} damage, ${mmss(q.t)}. ${esc(q.custom || MAPS[q.mp] || '')}, ${q.sk < 0 ? 'with friends' : SKILL[q.sk]}${q.by ? `. Lost to ${esc(q.by)}` : ''}</span></div>`,
+          `<div class="run"><b>${q.pl}/${q.of}</b><span>${[...q.pk].map(ic).join('')} ${SIM.NAMES[q.pk.slice(0, 3)] || 'Unfinished spell'}, level ${q.lv}</span><span>${q.k} ${q.k === 1 ? 'kill' : 'kills'}, ${q.dd} damage, ${mmss(q.t)}. ${esc(q.custom || MAPS[q.mp] || '')}, ${q.sk < 0 ? 'online' : SKILL[q.sk]}${q.by ? `. Lost to ${esc(q.by)}` : ''}</span></div>`,
       )
       .join('')
   );
