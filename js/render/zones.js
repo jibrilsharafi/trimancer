@@ -7,7 +7,7 @@ import { R3 } from './scene.js';
 export function drawZones(dt, now) {
   const { T, sc, M } = R3,
     use = { disc: 0, rim: 0, met: 0, swirl: 0 },
-    inview = z => Math.abs(z.x - R3.cx) < 30 && Math.abs(z.z - R3.cz) < 42;
+    inview = z => Math.abs(z.x - R3.cx) < R3.wide && Math.abs(z.z - R3.cz) < 42;
   const get = (k, mk) => {
     let o = R3.zp[k][use[k]];
     if (!o) {

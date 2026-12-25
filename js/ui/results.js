@@ -4,6 +4,7 @@ import * as SIM from '../sim/index.js';
 import { beep } from '../core/audio.js';
 import { MAPS, SKILL, upIcon, upName } from '../core/content.js';
 import { $, ic, show } from '../core/dom.js';
+import { crowd, humansIn, ordinal } from '../core/place.js';
 import { recordWin } from '../core/progress.js';
 import { share, shareText } from '../core/share.js';
 import { save, store } from '../core/save.js';
@@ -27,6 +28,7 @@ function addRun(p, T, by) {
       at: Date.now(),
       pl: p.place,
       of: w.mages.length,
+      hu: humansIn(w),
       k: p.kills,
       dd: Math.round(p.dealt),
       t: Math.round(T),
@@ -58,7 +60,7 @@ function report(p, T, note) {
   return (
     (note ? `<p class="best">${note}</p>` : '') +
     `<div class="st">${[
-      [`${p.place}/${w.mages.length}`, 'place'],
+      [ordinal(p.place), crowd(w.mages.length, humansIn(w))],
       [mmss(T), 'survived'],
       [p.kills, p.kills === 1 ? 'kill' : 'kills'],
       [Math.round(p.dealt), 'damage'],
@@ -86,13 +88,13 @@ function unlocks(got) {
     .join('');
 }
 
-const goText = () => (net ? 'Back to the lobby' : 'Home');
+const goText = () => (net ? 'Back to the lobby' : `${ic('house')}Home`);
 
 function drawShare(id, p, T) {
   $(id).hidden = !!w.practice;
   const text = shareText(w, p, T, !!net),
     b = $(id);
-  b.textContent = 'Share the result';
+  b.innerHTML = `${ic('share')}Share the result`;
   b.onclick = async () => {
     try {
       if (await share(text)) b.textContent = 'Copied, paste it anywhere';
@@ -143,7 +145,8 @@ export function showDeath() {
     li.append(n, b, d);
     ul.append(li);
   }
-  $('deadGo').textContent = goText();
+  $('deadGo').innerHTML = goText();
+  $('deadEye').hidden = !net; // nobody you know is left in a match with bots only
   drawShare('deadShare', p, T);
   show('dead');
 }
@@ -156,9 +159,9 @@ export function finishMatch() {
     save.wins++;
     if (!net && !w.custom) news = unlocks(recordWin(w.map, w.skill));
   }
-  $('endT').textContent = won ? 'You won!' : `You placed ${p.place} of ${w.mages.length}`;
+  $('endT').textContent = won ? 'You won!' : `You placed ${ordinal(p.place)}`;
   $('endD').innerHTML = news + report(p, death ? death.at : w.t, won ? addRun(p, w.t, '') : '');
-  $('endGo').textContent = goText();
+  $('endGo').innerHTML = goText();
   drawShare('endShare', p, death ? death.at : w.t);
   setEnded(true);
   hideTip();

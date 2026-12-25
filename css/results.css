@@ -1,5 +1,4 @@
 #dead {
-  justify-content: center;
   background: radial-gradient(#3a0d12cc, #12060aee 75%);
   animation: fall 0.5s ease-out;
 }
@@ -144,9 +143,65 @@
   font-weight: 700;
   margin: 0;
 }
+:is(#dead, #end) .big {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+:is(#dead, #end) .big .i {
+  font-size: 20px;
+}
 .share {
   background: var(--ink);
 }
 #end .big {
   margin: 0 0 8px;
+}
+/* A phone on its side: numbers next to each other, and the buttons in one row that never scrolls away */
+@media (max-height: 520px) and (orientation: landscape) {
+  #dead .low,
+  #end .low {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 10px;
+    max-width: 760px;
+  }
+  :is(#dead, #end) .low > * {
+    flex: 1 0 100%;
+  }
+  #dead h2,
+  #end h2 {
+    font-size: 40px;
+  }
+  #deadBy {
+    margin: 2px 0 8px;
+    font-size: 18px;
+  }
+  #dead #deadS {
+    flex: 1 1 56%;
+  }
+  #dead #deadS:has(+ #deadL:empty) {
+    flex-basis: 100%;
+  }
+  #dead #deadL {
+    flex: 1 1 36%;
+  }
+  #dead #deadL:empty {
+    display: none;
+  }
+  :is(#dead, #end) .low > button {
+    flex: 1 1 28%;
+    position: sticky;
+    bottom: 0;
+    min-height: 48px;
+    margin: 0;
+    padding: 6px 10px;
+  }
+  :is(#dead, #end) .st {
+    margin-bottom: 8px;
+  }
+  :is(#dead, #end) .st div {
+    padding: 5px 4px;
+  }
 }

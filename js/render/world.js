@@ -1,5 +1,5 @@
 // Builds the 3D objects of a match from its world state.
-import { ROBES } from '../core/content.js';
+import { BEARD, BEARD_COLORS, BEARDS, ROBES } from '../core/content.js';
 import { save } from '../core/save.js';
 import { me, meId, mode, w } from '../core/state.js';
 import { dress, style } from './gear.js';
@@ -216,7 +216,8 @@ export function buildWorld() {
     tp.rotation.x = -0.95;
     const st = add(b, G.staff, M.wood, 0.72, 1, 0.22);
     const look = mine ? ([0, 2, 1][save.hat] ?? 0) : m.id;
-    if (!m.dummy) style(look, { b, brim: br, hat: ht, tip: tp, beard: be, add, color });
+    const chosen = mine ? { shape: BEARDS[save.beard] ? save.beard : BEARD, tint: BEARD_COLORS[save.beardColor] ? save.beardColor : 0 } : null;
+    if (!m.dummy) style(look, { b, brim: br, hat: ht, tip: tp, beard: be, add, color, chosen });
     const orb = add(b, G.orb, M.o[m.picks[0]], 0.72, 2.08, 0.22),
       fz = add(g, G.box, M.block, 0, 1.4, 0);
     fz.scale.set(1.9, 2.9, 1.9);

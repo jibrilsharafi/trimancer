@@ -189,7 +189,7 @@ export function initScene() {
     pm.setColorAt(i, new T.Color(1, 1, 1));
   }
   sc.add(pm);
-  const gm = new T.InstancedMesh(new T.OctahedronGeometry(0.3, 0), P(0xffe08a, { emissive: 0x8a6414 }), 200);
+  const gm = new T.InstancedMesh(new T.OctahedronGeometry(0.3, 0), P(0xffe08a, { emissive: 0x8a6414 }), 400);
   gm.frustumCulled = false;
   sc.add(gm);
   const gc = document.createElement('canvas');
@@ -328,6 +328,7 @@ export function initScene() {
     cx: 0,
     cz: 0,
     zoom: 1,
+    wide: 30,
     shake: 0,
     pi: 0,
     ri: 0,

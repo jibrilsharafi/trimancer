@@ -10,6 +10,9 @@
   --W: #49c6ff;
   --E: #d9a441;
   --gold: #ffe08a;
+  /* Side margins that stay clear of the notch */
+  --left: max(16px, env(safe-area-inset-left));
+  --right: max(16px, env(safe-area-inset-right));
 }
 * {
   box-sizing: border-box;

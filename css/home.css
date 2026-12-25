@@ -198,6 +198,13 @@
   }
   .corner {
     flex-wrap: wrap;
+    gap: 6px;
+  }
+  .corner #toAccount {
+    padding: 0 12px 0 10px;
+  }
+  .corner #mute {
+    margin-left: 0;
   }
   #home header {
     grid-area: 2 / 1;
@@ -211,15 +218,51 @@
     margin: auto 0;
   }
   #home .carousel {
-    --card: 98px;
+    --card: clamp(64px, 27vh, 98px);
+  }
+  #home .map h3 {
+    font-size: 26px;
+  }
+  #home .hint {
+    margin: 3px 0;
+  }
+  #home .ask {
+    margin-bottom: 5px;
+  }
+  /* The picture next to the name, to save a line */
+  #home .trio button {
+    flex-direction: row;
+    justify-content: center;
+    min-height: 48px;
+    padding: 4px 4px 8px;
+  }
+  #home .trio .i {
+    width: 24px;
+    height: 24px;
   }
   #home .or {
     display: none;
   }
   #home .home-actions {
-    margin-top: 10px;
+    margin-top: 8px;
   }
   #home .dots {
-    padding: 0;
+    padding: 4px 0;
+  }
+}
+/* The shortest ones have no room for the second line on the button */
+@media (max-height: 520px) and (max-width: 700px) and (orientation: landscape) {
+  #toLobby span {
+    display: none;
+  }
+  #home .trio button {
+    gap: 4px;
+  }
+  #home .trio b {
+    font-size: 17px;
+  }
+  #home .trio .i {
+    width: 18px;
+    height: 18px;
   }
 }

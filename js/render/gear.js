@@ -1,4 +1,5 @@
 // What sets mages apart: a look of their own, and gold that grows with their level.
+import { BEARD_COLORS, BEARDS } from '../core/content.js';
 import { R3 } from './scene.js';
 
 /** Levels where a mage gets more gold: trim, crown, shoulders and cape, halo. */
@@ -34,8 +35,8 @@ function parts() {
   });
 }
 
-/** Hat, beard and belt, different from mage to mage. body: the parts made by world.js. */
-export function style(id, { b, brim, hat, tip, beard, add, color }) {
+/** Hat, beard and belt, different from mage to mage. body: the parts made by world.js, and the beard you chose for your own. */
+export function style(id, { b, brim, hat, tip, beard, add, color, chosen }) {
   const { T, P } = R3,
     k = parts(),
     tall = [1, 1.3, 0.72, 1.12][(id >> 1) % 4],
@@ -44,8 +45,11 @@ export function style(id, { b, brim, hat, tip, beard, add, color }) {
   hat.position.y += (tall - 1) * 0.55;
   tip.position.y += (tall - 1) * 1.1;
   brim.scale.set(wide, 1, wide);
-  beard.material = P([0xf4efe2, 0x4a3328, 0xc9772e, 0x9aa3a8, 0x23262e][(id * 3) % 5]);
-  beard.scale.set(1, [1, 1.45, 0.6][(id >> 2) % 3], 1);
+  const { shape, tint } = chosen ?? { shape: [2, 3, 1][(id >> 2) % 3], tint: (id * 3) % 5 },
+    long = BEARDS[shape][1];
+  beard.material = P(BEARD_COLORS[tint][1]);
+  beard.visible = long > 0;
+  if (long) beard.scale.set(1, long, 1);
   const hsl = new T.Color(color).getHSL({});
   add(b, k.belt, P(new T.Color().setHSL((hsl.h + 0.5) % 1, 0.55, 0.6).getHex()), 0, 0.72, 0);
 }

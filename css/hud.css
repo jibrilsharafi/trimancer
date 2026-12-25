@@ -8,8 +8,8 @@
 #bar {
   position: absolute;
   top: max(10px, env(safe-area-inset-top));
-  left: 16px;
-  right: 16px;
+  left: var(--left);
+  right: var(--right);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -61,7 +61,7 @@
   overflow-y: auto;
   position: absolute;
   top: calc(max(10px, env(safe-area-inset-top)) + 46px);
-  left: 16px;
+  left: var(--left);
   width: min(300px, calc(100% - 32px));
   background: #0c272dee;
   border-radius: 14px;
@@ -71,7 +71,7 @@
 }
 #opts {
   left: auto;
-  right: 16px;
+  right: var(--right);
   width: 200px;
   display: grid;
   gap: 8px;
@@ -248,4 +248,54 @@
 }
 .swap-touch #ult {
   margin: auto 0 14px 14px;
+}
+/* A phone on its side: smaller buttons in the corner, and panels that leave them free */
+@media (max-height: 520px) and (orientation: landscape) {
+  #cast {
+    width: 104px;
+    height: 104px;
+    margin-bottom: 6px;
+  }
+  #ics {
+    width: 76px;
+  }
+  #ics .i {
+    width: 32px;
+    height: 32px;
+  }
+  #ult {
+    width: 76px;
+    height: 76px;
+    margin: auto 14px 10px 0;
+  }
+  .swap-touch #ult {
+    margin: auto 0 10px 14px;
+  }
+  #ult .i {
+    width: 42px;
+    height: 42px;
+  }
+  .panel {
+    max-height: calc(100% - 70px);
+  }
+  #opts {
+    grid-template-columns: 1fr 1.25fr;
+    right: calc(var(--right) + 118px);
+    width: 330px;
+  }
+  .swap-touch #opts {
+    right: var(--right);
+  }
+  #opts button {
+    padding: 6px 4px;
+    white-space: nowrap;
+  }
+  /* Your mage is in the middle, so the text goes above it */
+  #tip {
+    top: 10px !important;
+    bottom: auto !important;
+  }
+  #toast {
+    top: 18%;
+  }
 }

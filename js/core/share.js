@@ -1,6 +1,7 @@
 // The message a player sends to friends after a match.
 import * as SIM from '../sim/index.js';
 import { MAPS, SKILL } from './content.js';
+import { crowd, humansIn, ordinal } from './place.js';
 
 const GAME = 'https://jibrilsharafi.github.io/wizard-rage/'; // friends need the public page, wherever this one is open
 const SIGN = { F: '🔥', W: '💧', E: '⛰️' };
@@ -15,7 +16,7 @@ export function shareText(w, p, T, online) {
   return [
     p.place === 1
       ? `🏆 I beat ${rivals} mages in Wizard Rage! (${where})`
-      : `🧙 I placed ${p.place} of ${w.mages.length} in Wizard Rage (${where})`,
+      : `🧙 I placed ${ordinal(p.place)} in Wizard Rage (${where}, ${crowd(w.mages.length, humansIn(w))})`,
     `⚔️ ${p.kills} ${p.kills === 1 ? 'kill' : 'kills'}, ${Math.round(p.dealt)} damage, ${time(T)} survived`,
     `${[...p.picks].map(e => SIGN[e]).join('')} ${[spell, `level ${p.lvl}`, ultimate && `ultimate ${ultimate}`].filter(Boolean).join(', ')}`,
     '',
