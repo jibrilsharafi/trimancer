@@ -24,9 +24,12 @@ const run = (w, seconds, inputs = {}) => {
   return seen;
 };
 
-test('only players have a pet, and only a real one', () => {
+test('every bot has a pet, and a player only a real one', () => {
   const w = create({ seed: 1, map: 3, humans: ['F', 'W'], pets: ['elf', 'dragon'] });
-  assert.deepEqual(w.mages.filter(m => m.pet).map(m => [m.id, m.pet]), [[0, 'elf']]);
+  assert.deepEqual(w.mages.slice(0, 2).map(m => m.pet), ['elf', undefined]);
+  assert.deepEqual(new Set(w.mages.slice(2).map(m => m.pet)), new Set(['owl', 'elf', 'wisp', 'golem']));
+  const dummies = create({ seed: 1, player: 'F', practice: true }).mages.slice(1);
+  assert.ok(dummies.every(m => !m.pet));
 });
 
 test('the elf shoots at enemies in reach and in sight', () => {

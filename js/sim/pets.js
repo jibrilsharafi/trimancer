@@ -1,4 +1,4 @@
-// Companions of the players. Each one does a single thing by itself.
+// Companions of the mages. Each one does a single thing by itself.
 import { clear } from './arena.js';
 import { blocked, hurt } from './combat.js';
 import { H } from './math.js';

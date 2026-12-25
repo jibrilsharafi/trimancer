@@ -4,7 +4,7 @@ import { ARENA, BOTS } from './constants.js';
 import { cleanCustom, CUSTOM_BASE, placeTiles } from './custom.js';
 import { H, rnd } from './math.js';
 import { gem, heart } from './pickups.js';
-import { cleanPet } from './pets.js';
+import { cleanPet, PET_KINDS } from './pets.js';
 import { pickOf } from './rules.js';
 
 function layout(w, spot, free) {
@@ -262,6 +262,7 @@ export function create({
       x = sx + (rnd(w) - 0.5) * (4 + q * 0.4);
       z = sz + (rnd(w) - 0.5) * (4 + q * 0.4);
     }
+    const pet = me ? cleanPet(pets[i]) : practice ? '' : PET_KINDS[(i + (seed >>> 0)) % PET_KINDS.length];
     w.mages.push({
       id: i,
       name: me ? 'You' : practice ? 'Dummy' : BOTS[(i + (seed % 7)) % BOTS.length],
@@ -281,7 +282,7 @@ export function create({
       xp: 0,
       n: 0,
       up: {},
-      ...(me && cleanPet(pets[i]) ? { pet: pets[i], wait: 0 } : {}),
+      ...(pet ? { pet, wait: 0 } : {}),
       offer: null,
       picks: me ? hs[i] : pickOf(w),
       cd: 1 + rnd(w),
