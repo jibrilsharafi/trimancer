@@ -317,9 +317,17 @@ a.plain {
   color: var(--gold);
   font-size: 16px;
 }
-/* A short phone has no room for both lines */
-@media (max-height: 700px) and (orientation: portrait) {
+/* A short screen has no room for everything while there is news */
+@media (min-height: 521px) and (max-height: 800px) {
   header:has(#news:not([hidden])) #tag {
     display: none;
+  }
+}
+@media (min-height: 521px) and (max-height: 610px) {
+  header:has(#news:not([hidden])) ~ .low :is(.or, .hint) {
+    display: none;
+  }
+  header:has(#news:not([hidden])) ~ .low .home-actions {
+    margin-top: 10px;
   }
 }
