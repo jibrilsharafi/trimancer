@@ -5,8 +5,8 @@ import { burst, flash, float1 } from './effects.js';
 import { dress } from './gear.js';
 import { overlay } from './overlay.js';
 import { flyArrows } from './pet.js';
-import { inSight, R3 } from './scene.js';
-import { frame, SIGHT, TILT } from './sight.js';
+import { R3 } from './scene.js';
+import { ground, TILT, viewDistance } from './view.js';
 import { calm } from './viewport.js';
 import { drawZones } from './zones.js';
 
@@ -37,21 +37,15 @@ export function render(dt, now) {
     R3.ax += ((on ? p.fx * 2.6 : 0) - R3.ax) * q;
     R3.az += ((on ? p.fz * 2.6 : 0) - R3.az) * q;
     R3.cx += (f.x + R3.ax - R3.cx) * k;
-    R3.cz += (f.z + R3.az - R3.cz) * k;
+    R3.cz += (f.z + R3.az + 1.8 - R3.cz) * k;
   }
   const W = innerWidth,
     H = innerHeight,
     as = W / H,
     th = Math.tan((cam.fov * Math.PI) / 360),
     zoom = (R3.zoom = R3.zoom + ((p ? 1 + (p.up.range || 0) * 0.05 : 0.88) - R3.zoom) * Math.min(1, dt * 3)),
-    sight = SIGHT * zoom,
-    view = frame(th, as),
-    D = view.distance * sight,
-    lz = R3.cz - view.shift * sight; // the camera looks here, so that the circle is in the middle of the screen
-  R3.sight = p && !w.booth ? sight : Infinity; // the match behind the menus has no limits
-  R3.dark.visible = R3.sight < Infinity;
-  R3.dark.position.set(R3.cx, 0.2, R3.cz);
-  R3.dark.scale.set(sight, 1, sight);
+    D = viewDistance(th, as) * zoom,
+    shown = ground(D, th, as);
   R3.shake = Math.max(0, R3.shake - dt);
   const s = calm ? 0 : R3.shake * 1.6,
     sx = (Math.random() - 0.5) * s,
@@ -59,16 +53,20 @@ export function render(dt, now) {
   if (w.booth) booth(cam, th, W, H);
   else {
     if (cam.view?.enabled) cam.clearViewOffset();
-    cam.position.set(R3.cx + sx, D * TILT.up, lz + D * TILT.back + sz);
-    cam.lookAt(R3.cx + sx, 0, lz + sz);
+    cam.position.set(R3.cx + sx, D * TILT.up, R3.cz + D * TILT.back + sz);
+    cam.lookAt(R3.cx + sx, 0, R3.cz + sz);
   }
+  // Nothing on screen is left out
+  R3.wide = shown.side + 3;
+  R3.deep = shown.ahead + 3;
   sc.fog.near = D + 20;
   sc.fog.far = D + 85;
   w.mages.forEach((m, i) => {
     const o = R3.mages[i],
       seen =
         m.alive &&
-        inSight(m) &&
+        Math.abs(m.x - R3.cx) < R3.wide &&
+        Math.abs(m.z - R3.cz) < R3.deep &&
         !(p && m !== p && m.hid && Math.hypot(m.x - p.x, m.z - p.z) > 4);
     o.g.visible = seen;
     if (!seen) {
@@ -137,7 +135,6 @@ export function render(dt, now) {
   });
   const n = { F: 0, W: 0, E: 0 };
   for (const s of w.shots) {
-    if (!inSight(s, s.r)) continue;
     const a = R3.shots[s.form];
     let o = a[n[s.form]];
     if (!o) {
@@ -181,17 +178,18 @@ export function render(dt, now) {
             ? [0x49c6ff, 0xc9f1ff, 0x2b8fe0]
             : [0x8a6238, 0xd9a441, 0x6d5a48],
       e = s.p[2];
-    for (let k = dt * 60 + Math.random(); k > 1; k--)
-      burst(
-        s.x - s.vx * 0.02 + (Math.random() - 0.5) * s.r * 1.8,
-        0.4 + Math.random() * 0.7,
-        s.z - s.vz * 0.02 + (Math.random() - 0.5) * s.r * 1.8,
-        1,
-        e && Math.random() < 0.4 ? HEX[e] : c[(Math.random() * 3) | 0],
-        1.4,
-        0.18 + Math.min(0.4, s.r * 0.2),
-        0.55,
-      );
+    if (Math.abs(s.x - R3.cx) < R3.wide)
+      for (let k = dt * 60 + Math.random(); k > 1; k--)
+        burst(
+          s.x - s.vx * 0.02 + (Math.random() - 0.5) * s.r * 1.8,
+          0.4 + Math.random() * 0.7,
+          s.z - s.vz * 0.02 + (Math.random() - 0.5) * s.r * 1.8,
+          1,
+          e && Math.random() < 0.4 ? HEX[e] : c[(Math.random() * 3) | 0],
+          1.4,
+          0.18 + Math.min(0.4, s.r * 0.2),
+          0.55,
+        );
   }
   for (const k in n) for (let i = n[k]; i < R3.shots[k].length; i++) R3.shots[k][i].visible = false;
   drawZones(dt, now);
@@ -215,10 +213,7 @@ export function render(dt, now) {
     o.c.rotation.y = now * 1.5;
     o.c.position.y = 2.4 + Math.sin(now * 2) * 0.2;
     o.c.scale.setScalar(on ? 2.4 : 1);
-    // Whether a shrine is ready is news, and news stop at the edge of the circle
-    const known = inSight(s, 3);
-    o.gl.visible = on && known;
-    if (!known) o.c.scale.setScalar(1);
+    o.gl.visible = on;
   });
   let live = 0;
   R3.parts.forEach((q, i) => {
@@ -245,7 +240,7 @@ export function render(dt, now) {
   let gn = 0;
   for (const q of w.gems) {
     if (gn >= 400) break;
-    if (!inSight(q)) continue;
+    if (Math.abs(q.x - R3.cx) > R3.wide || Math.abs(q.z - R3.cz) > R3.deep) continue;
     obj.position.set(q.x, 0.5 + Math.sin(now * 3 + q.x) * 0.1, q.z);
     obj.rotation.set(0, now * 2, 0);
     obj.scale.set(1, 1.35, 1);
@@ -256,7 +251,7 @@ export function render(dt, now) {
   R3.gm.instanceMatrix.needsUpdate = true;
   R3.hearts.forEach((o, i) => {
     const h = w.hearts[i];
-    o.visible = !!h && inSight(h);
+    o.visible = !!h && Math.abs(h.x - R3.cx) < R3.wide && Math.abs(h.z - R3.cz) < R3.deep;
     if (!o.visible) return;
     const k = 1 + Math.max(0, Math.sin(now * 5 + h.x)) * 0.16;
     o.position.set(h.x, 1.15 + Math.sin(now * 2.2 + h.z) * 0.12, h.z);

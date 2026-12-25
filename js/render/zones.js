@@ -1,12 +1,13 @@
 import { HEX } from '../core/content.js';
 import { w } from '../core/state.js';
 import { float1 } from './effects.js';
-import { inSight, R3 } from './scene.js';
+import { R3 } from './scene.js';
 
 // Pools, vortexes and warnings for strikes about to land
 export function drawZones(dt, now) {
   const { T, sc, M } = R3,
-    use = { disc: 0, rim: 0, met: 0, swirl: 0 };
+    use = { disc: 0, rim: 0, met: 0, swirl: 0 },
+    inview = z => Math.abs(z.x - R3.cx) < R3.wide + z.r && Math.abs(z.z - R3.cz) < R3.deep + z.r;
   const get = (k, mk) => {
     let o = R3.zp[k][use[k]];
     if (!o) {
@@ -36,7 +37,7 @@ export function drawZones(dt, now) {
     o.material.opacity = op;
   };
   for (const z of w.zones) {
-    if (!inSight(z, z.r)) continue;
+    if (!inview(z)) continue;
     if (z.t === 's') {
       const k = 1 - z.d / z.d0,
         hex = HEX[z.el] || 0xffffff;

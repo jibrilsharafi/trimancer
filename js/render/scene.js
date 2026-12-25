@@ -192,18 +192,6 @@ export function initScene() {
   const gm = new T.InstancedMesh(new T.OctahedronGeometry(0.3, 0), P(0xffe08a, { emissive: 0x8a6414 }), 400);
   gm.frustumCulled = false;
   sc.add(gm);
-  // Darker ground outside the circle that every player sees, with a soft edge
-  const dark = new T.Group();
-  for (const [from, opacity] of [[1, 0.16], [1.03, 0.16], [1.06, 0.2]]) {
-    const o = new T.Mesh(
-      new T.RingGeometry(from, 14, 72, 1).rotateX(-Math.PI / 2),
-      new T.MeshBasicMaterial({ color: 0x07191d, transparent: true, opacity, depthTest: false, depthWrite: false, fog: false }),
-    );
-    o.renderOrder = 50;
-    o.frustumCulled = false;
-    dark.add(o);
-  }
-  sc.add(dark);
   const gc = document.createElement('canvas');
   gc.width = gc.height = 64;
   const gg = gc.getContext('2d'),
@@ -340,8 +328,8 @@ export function initScene() {
     cx: 0,
     cz: 0,
     zoom: 1,
-    sight: Infinity,
-    dark,
+    wide: 30,
+    deep: 44,
     shake: 0,
     pi: 0,
     ri: 0,
@@ -350,6 +338,3 @@ export function initScene() {
     v: new T.Vector3(),
   };
 }
-
-/** Inside the circle every player sees. room: the radius of the thing. */
-export const inSight = (o, room = 0) => Math.hypot(o.x - R3.cx, o.z - R3.cz) < R3.sight + room;
