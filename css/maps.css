@@ -1,0 +1,206 @@
+/* The map carousel: the browser itself scrolls and snaps, so it follows the finger. */
+.carousel {
+  position: relative;
+  margin: 0 -16px;
+}
+.reel {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  touch-action: pan-x pan-y;
+  padding: 0 13%;
+  outline: none;
+}
+.reel::-webkit-scrollbar {
+  display: none;
+}
+.map {
+  flex: 0 0 100%;
+  height: clamp(116px, 21vh, 172px);
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background-color: #0c272d;
+  background-repeat: no-repeat;
+  background-position: 0 0, right -30px center;
+  background-size: 100% 100%, auto 118%;
+  box-shadow: inset 0 0 0 1px var(--line);
+  background-image: linear-gradient(90deg, #0c272d 24%, #0c272d00 58%), var(--photo);
+  opacity: 0.5;
+  transform: scale(0.94);
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+  text-shadow: 0 1px 3px #07191d;
+  cursor: pointer;
+}
+.map.on {
+  opacity: 1;
+  transform: none;
+  box-shadow: inset 0 0 0 2px var(--gold);
+  cursor: default;
+}
+.reel:focus-visible .map.on {
+  box-shadow: inset 0 0 0 4px var(--gold);
+}
+.map h3 {
+  margin: 0;
+  font-size: 23px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.map p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.25;
+}
+.map .state {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 18px;
+  margin-top: 5px;
+  font-weight: 700;
+}
+/* One mark for each difficulty, gold once beaten */
+.map .state i {
+  width: 18px;
+  height: 6px;
+  border-radius: 3px;
+  background: #fff3d940;
+}
+.map .state .won {
+  background: var(--gold);
+}
+.map.locked {
+  background-blend-mode: normal, luminosity;
+  background-color: #14323a;
+}
+.map.locked.on {
+  box-shadow: inset 0 0 0 2px var(--line);
+}
+.m0 {
+  --photo: url('../img/maps/0.webp');
+}
+.m1 {
+  --photo: url('../img/maps/1.webp');
+}
+.m2 {
+  --photo: url('../img/maps/2.webp');
+}
+.m3 {
+  --photo: url('../img/maps/3.webp');
+}
+.m4 {
+  --photo: url('../img/maps/4.webp');
+}
+.dots {
+  display: flex;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 0;
+}
+.dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fff3d955;
+  transition: background 0.2s;
+}
+.dots .on {
+  background: var(--gold);
+}
+/* Arrows are for the mouse, a finger swipes */
+.turn {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .turn {
+    display: block;
+    position: absolute;
+    top: calc(50% - 34px);
+    left: 4px;
+    width: 40px;
+    min-height: 44px;
+    padding: 0 0 4px;
+    border-radius: 14px;
+    background: #0c272dee;
+    box-shadow: inset 0 0 0 1px var(--line);
+    font-size: 28px;
+    line-height: 1;
+  }
+  .turn[data-turn='1'] {
+    left: auto;
+    right: 4px;
+  }
+  .turn:disabled {
+    opacity: 0.25;
+    cursor: default;
+  }
+}
+/* A guest only watches what the host picks */
+.fixed .reel {
+  overflow: hidden;
+  touch-action: pan-y;
+}
+.fixed .turn {
+  display: none;
+}
+
+.skill {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+.skill button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 2px;
+  border-radius: 12px;
+  background: #0c272dd9;
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-size: 16px;
+  font-weight: 700;
+}
+.skill [aria-pressed='true'] {
+  background: var(--ink);
+  color: #14110c;
+  box-shadow: none;
+}
+.skill button:disabled {
+  color: #fff3d990;
+  cursor: default;
+}
+.skill .i {
+  width: 13px;
+  height: 13px;
+}
+.skill .check {
+  --c: var(--gold);
+}
+.skill [aria-pressed='true'] .check {
+  --c: #8a6414;
+}
+.low > .hint,
+.hint {
+  min-height: 1.35em;
+  margin: 5px 0 6px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 500;
+  text-shadow: 0 1px 3px #07191d;
+}
+@media (min-width: 600px) {
+  .reel {
+    mask-image: linear-gradient(90deg, #0000, #000 11%, #000 89%, #0000);
+  }
+}
