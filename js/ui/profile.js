@@ -2,7 +2,7 @@
 import * as SIM from '../sim/index.js';
 import { HATS, ROBES } from '../core/content.js';
 import { $, show } from '../core/dom.js';
-import { save, store } from '../core/save.js';
+import { eraseSave, save, store } from '../core/save.js';
 import { meId, seed, setMeId, setMode, setWorld, w } from '../core/state.js';
 import { cleanName } from '../net/codec.js';
 import { leaveNet } from '../net/lobby.js';
@@ -33,9 +33,29 @@ function setKey(id, code) {
   refreshControls();
 }
 
+/** The reset button asks once more before it deletes anything. */
+function askReset(on) {
+  $('reset').hidden = on;
+  $('resetAsk').hidden = !on;
+}
+
 function initSettings() {
+  $('reset').onclick = () => {
+    askReset(true);
+    $('resetAsk').scrollIntoView({ block: 'nearest' });
+    $('resetNo').focus();
+  };
+  $('resetNo').onclick = () => {
+    askReset(false);
+    $('reset').focus();
+  };
+  $('resetYes').onclick = () => {
+    eraseSave();
+    location.reload();
+  };
   $('toSettings').onclick = () => {
     listening = null;
+    askReset(false);
     drawSettings();
     show('settings');
   };

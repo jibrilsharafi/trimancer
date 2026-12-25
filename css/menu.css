@@ -419,3 +419,15 @@
     opacity: 0;
   }
 }
+
+/* Reset, with its question */
+.reset-choice {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 10px;
+}
+#settings #resetYes {
+  background: #c8323c;
+  color: #fff;
+}
