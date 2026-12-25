@@ -118,14 +118,10 @@
 }
 .steps {
   display: grid;
-  gap: 10px;
-  margin: 14px 0;
-}
-.steps > div {
-  display: grid;
-  grid-template-columns: 92px repeat(3, minmax(0, 1fr));
+  grid-template-columns: 76px repeat(3, minmax(0, 1fr));
   gap: 6px;
-  align-items: stretch;
+  max-width: 560px;
+  margin: 12px auto;
 }
 .steps strong {
   align-self: center;
@@ -164,25 +160,20 @@
   font-size: 34px;
 }
 #sel p {
-  margin: 6px 0 12px;
+  margin: 12px 0 0;
   white-space: pre-line;
 }
 #try {
+  margin-top: 10px;
   width: 100%;
   border-radius: 12px;
   background: var(--gold);
   color: #14110c;
   font-weight: 800;
 }
-#count h2 {
-  font-size: 34px;
-}
-#count p {
-  margin: 4px 0 12px;
-}
 #all {
-  max-width: 480px;
-  margin: 0 auto 30px;
+  max-width: 560px;
+  margin: 8px auto 0;
 }
 #all svg {
   display: block;
@@ -222,13 +213,17 @@
 }
 #all text {
   fill: var(--ink);
-  font-size: 18px;
+  font-size: 13.5px;
   font-weight: 500;
+}
+#all .big {
+  font-size: 20px;
+  font-weight: 800;
 }
 #all .on text {
   font-weight: 800;
 }
-#all tspan {
+#all .seen {
   fill: var(--gold);
 }
 #all g:focus-visible circle {

@@ -1,6 +1,6 @@
 // Guide: spell builder, reference tabs and past runs.
 import * as SIM from '../sim/index.js';
-import { EL, MAPS, SKILL, STEP, ULTD, describe } from '../core/content.js';
+import { EL, MAPS, SKILL, ULTD, describe } from '../core/content.js';
 import { $, ic, show } from '../core/dom.js';
 import { save } from '../core/save.js';
 import { mode } from '../core/state.js';
@@ -11,19 +11,13 @@ import { mmss } from './widgets.js';
 let sel = 'FWEE'; // the spell, then the element that decides the ultimate
 
 function book() {
-  $('steps').innerHTML = STEP.map(
-    (s, i) =>
-      `<div><strong>${i + 1}. ${s.t}</strong>${[...'FWE'].map(e => `<button class="${e}" data-i="${i}" data-e="${e}" aria-pressed="${sel[i] === e}">${ic(e)}${s[e]}</button>`).join('')}</div>`,
-  ).join('');
-  const three = sel.slice(0, 3);
-  $('steps').innerHTML +=
-    `<div><strong>4. Ultimate</strong>${[...'FWE'].map(e => `<button class="${e}" data-i="3" data-e="${e}" aria-pressed="${sel[3] === e}">${ic(e)}${SIM.ULT[SIM.recipe(three + e)]}</button>`).join('')}</div>`;
-  const ult = SIM.recipe(sel);
+  const three = sel.slice(0, 3),
+    ult = SIM.recipe(sel);
+  $('all').innerHTML = tree(sel, save.seen);
+  $('steps').innerHTML =
+    `<strong>+ Ultimate</strong>${[...'FWE'].map(e => `<button class="${e}" data-e="${e}" aria-pressed="${sel[3] === e}">${ic(e)}${SIM.ULT[SIM.recipe(three + e)]}</button>`).join('')}`;
   $('selN').textContent = SIM.NAMES[three];
   $('selD').textContent = `${describe(three)}\n4. Ultimate, ${SIM.ULT[ult]}: ${ULTD[ult]}.`;
-  $('count').innerHTML =
-    `<h2>Spell tree</h2><p>Tap a spell to choose it. ★ marks the ${save.seen.length} of 27 you completed in matches.</p>`;
-  $('all').innerHTML = tree(three, save.seen);
 }
 
 const TABS = ['Spells', 'Styles', 'Upgrades', 'Ultimates', 'World', 'My runs'];
@@ -176,7 +170,7 @@ function wiki() {
   $('spells').hidden = tab !== 0;
   $('wiki').innerHTML = tab
     ? WIKI[tab]()
-    : `<p>Three choices in order make the spell, 27 in all. The fourth adds one of 15 ultimates.</p>`;
+    : `<p>Three elements in order make a spell, a fourth adds the ultimate. Tap to choose, then try it.${save.seen.length ? ` In gold, the ${save.seen.length} you completed.` : ''}</p>`;
   const b = $('tabs').children[tab];
   $('tabs').scrollLeft = b.offsetLeft - 60;
 }
@@ -201,20 +195,17 @@ export function initGuide() {
   };
   $('steps').onclick = e => {
     const b = e.target.closest('button');
-    if (b) {
-      const i = +b.dataset.i;
-      sel = sel.slice(0, i) + b.dataset.e + sel.slice(i + 1);
-      book();
-    }
+    if (!b) return;
+    sel = sel.slice(0, 3) + b.dataset.e;
+    book();
   };
-  // A node replaces the first elements and keeps the rest; a whole spell goes back up to its description
+  // A node replaces the first elements and keeps the rest
   const choose = e => {
     const k = e.target.closest('[data-k]')?.dataset.k;
     if (!k) return;
     sel = k + sel.slice(k.length);
     book();
-    if (k.length === 3) $('book').scrollTo({ top: 0, behavior: 'smooth' });
-    else $('all').querySelector(`[data-k="${k}"]`).focus({ preventScroll: true });
+    $('all').querySelector(`[data-k="${k}"]`).focus({ preventScroll: true });
   };
   $('all').onclick = choose;
   $('all').onkeydown = e => {

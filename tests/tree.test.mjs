@@ -12,9 +12,9 @@ test('the spell tree in the readme matches the game (npm run tree redraws it)', 
 
 test('the guide tree shows every spell, one chosen path and the completed ones', () => {
   const svg = tree('WFE', ['FFF']);
-  for (const name of Object.values(NAMES)) assert.ok(svg.includes(`>${name}<`), name);
+  for (const name of Object.values(NAMES)) assert.ok(svg.includes(`aria-label="${name}"`), name);
   assert.equal(svg.match(/aria-pressed="true"/g).length, 3);
-  assert.equal(svg.match(/★/g).length, 1);
+  assert.equal(svg.match(/class="seen"/g).length, 1);
 });
 
 test('ultimates come back quickly in practice only', () => {

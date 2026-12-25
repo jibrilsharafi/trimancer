@@ -1,22 +1,26 @@
-// The spell tree of the guide: 3 first elements, 9 pairs, 27 spells. Tap any node to choose it.
+// The spell tree: fire, water and earth side by side. Each opens into 3 pairs and 9 spells.
 import { NAMES } from '../sim/index.js';
 
-const X = [20, 88, 150],
-  R = [17, 15, 13],
-  ROW = 38,
-  GAP = 16; // between the three trunks
+const WIDE = 123, // one element's column
+  ROW = 33,
+  GAP = 9, // between the groups of three
+  TOP = 52,
+  R = [17, 12, 9.5];
 
-const keys = [...'FWE'].flatMap(a => [a, ...[...'FWE'].flatMap(b => [a + b, ...[...'FWE'].map(c => a + b + c)])]);
-const row = k => ['FWE'.indexOf(k[0]), 'FWE'.indexOf(k[1] ?? 'W'), 'FWE'.indexOf(k[2] ?? 'W')];
+const ix = c => 'FWE'.indexOf(c);
 const at = k => {
-  const [a, b, c] = row(k);
-  return [X[k.length - 1], (a * 9 + b * 3 + c + 0.5) * ROW + a * GAP];
+  const x = ix(k[0]) * WIDE,
+    group = TOP + ix(k[1]) * (3 * ROW + GAP);
+  if (k.length === 1) return [x + 20, 20];
+  return k.length === 2 ? [x + 20, group + 1.5 * ROW] : [x + 45, group + (ix(k[2]) + 0.5) * ROW];
 };
+const keys = Object.keys(NAMES).flatMap(k =>
+  k[2] === 'F' ? (k[1] === 'F' ? [k[0], k.slice(0, 2), k] : [k.slice(0, 2), k]) : [k],
+);
 
-/** selected: a three-element spell. seen: the spells already completed in matches. */
+/** selected: a spell or an ultimate's four picks. seen: the spells already completed in matches. */
 export function tree(selected, seen) {
-  const on = k => selected.startsWith(k),
-    height = 27 * ROW + 2 * GAP;
+  const on = k => selected.startsWith(k);
   // The chosen path goes last, so it is drawn over the others
   const lines = keys
     .filter(k => k.length > 1)
@@ -24,22 +28,30 @@ export function tree(selected, seen) {
     .map(k => {
       const [x, y] = at(k),
         [px, py] = at(k.slice(0, -1)),
-        mid = (x + px) / 2;
-      return `<path class="${k.at(-1)}${on(k) ? ' on' : ''}" d="M${px} ${py}C${mid} ${py} ${mid} ${y} ${x} ${y}"/>`;
+        d = k.length === 2 ? `M${px} ${py}V${y}` : `M${px} ${py}C${x - 8} ${py} ${px + 6} ${y} ${x} ${y}`;
+      return `<path class="${k.length === 2 ? k[0] : k[2]}${on(k) ? ' on' : ''}" d="${d}"/>`;
     });
   const nodes = keys.map(k => {
     const [x, y] = at(k),
       r = R[k.length - 1],
-      name = NAMES[k];
+      e = k.at(-1),
+      name = NAMES[k],
+      words = name ? name.split(' ') : [],
+      tx = x + r + 3;
     return (
-      `<g class="${k.at(-1)}${on(k) ? ' on' : ''}" data-k="${k}" role="button" tabindex="0" aria-pressed="${on(k)}" aria-label="${name || k}">` +
-      (name ? `<rect x="${x - r}" y="${y - ROW / 2}" width="${360 - x + r}" height="${ROW}"/>` : '') +
-      `<circle cx="${x}" cy="${y}" r="${r}"/><use href="#${k.at(-1)}" x="${x - r * 0.62}" y="${y - r * 0.62}" width="${r * 1.24}" height="${r * 1.24}"/>` +
+      `<g class="${e}${on(k) ? ' on' : ''}" data-k="${k}" role="button" tabindex="0" aria-pressed="${on(k)}" aria-label="${name || [...k].map(c => ({ F: 'Fire', W: 'Water', E: 'Earth' })[c]).join(', ')}">` +
       (name
-        ? `<text x="${x + r + 9}" y="${y + 6}">${name}${seen.includes(k) ? '<tspan dx="6">★</tspan>' : ''}</text>`
+        ? `<rect x="${x - r}" y="${y - ROW / 2}" width="${WIDE - 45 + r}" height="${ROW}"/>`
+        : `<rect x="${x - 20}" y="${y - 20}" width="${k.length === 1 ? WIDE : 40}" height="40"/>`) +
+      `<circle cx="${x}" cy="${y}" r="${r}"/><use href="#${e}" x="${x - r * 0.62}" y="${y - r * 0.62}" width="${r * 1.24}" height="${r * 1.24}"/>` +
+      (k.length === 1
+        ? `<text class="big" x="${x + r + 7}" y="${y + 7}">${{ F: 'Fire', W: 'Water', E: 'Earth' }[k]}</text>`
+        : '') +
+      (name
+        ? `<text class="${seen.includes(k) ? 'seen' : ''}" y="${y + (words.length > 1 ? -2 : 5)}">${words.map((q, i) => `<tspan x="${tx}" dy="${i * 13.5}">${q}</tspan>`).join('')}</text>`
         : '') +
       `</g>`
     );
   });
-  return `<svg viewBox="0 0 360 ${height}" role="group" aria-label="Spell tree">${lines.join('')}${nodes.join('')}</svg>`;
+  return `<svg viewBox="0 0 ${3 * WIDE} ${TOP + 9 * ROW + 2 * GAP}" role="group" aria-label="Spell tree">${lines.join('')}${nodes.join('')}</svg>`;
 }
