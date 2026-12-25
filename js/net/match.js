@@ -4,7 +4,7 @@ import { cleanCountry, country } from '../core/country.js';
 import { show } from '../core/dom.js';
 import { save } from '../core/save.js';
 import { floats, fresh, net, setMeId, setMode, setPickAsk, setWait, setWorld, w } from '../core/state.js';
-import { cleanName } from './codec.js';
+import { cleanMap, cleanName } from './codec.js';
 import { myPeer, seen } from './room.js';
 import { buildWorld } from '../render/world.js';
 import { hud } from '../ui/hud.js';
@@ -85,7 +85,7 @@ export function joinMatch(g, i) {
     ps.map(p => p[1]),
     ps.map(p => p[3]),
     i,
-    Math.min(2, Math.max(0, g.mp | 0)),
+    cleanMap(g.mp),
   );
   w.puppet = true;
   w.gems = [];

@@ -4,7 +4,7 @@ import { label } from '../core/label.js';
 import { $, ic, show } from '../core/dom.js';
 import { save, store } from '../core/save.js';
 import { mode, net, setMeId, setNet, w } from '../core/state.js';
-import { cleanName } from './codec.js';
+import { cleanMap, cleanName } from './codec.js';
 import { readSnap } from './guest.js';
 import { hostStart, joinMatch } from './match.js';
 import { openRoom } from './link.js';
@@ -118,7 +118,7 @@ function onPeers() {
     const h = seen().find(p => (net.hp ? p.peer === net.hp : p.presence.r === 'h' && !p.sameTab));
     if (h) {
       net.hp = h.peer;
-      net.mp = Math.min(2, Math.max(0, h.presence.mp | 0));
+      net.mp = cleanMap(h.presence.mp);
       const g = h.presence.g;
       if (g && g.id && g.id !== net.gid && Array.isArray(g.ps)) {
         const i = g.ps.findIndex(q => q && q[0] === myPeer());

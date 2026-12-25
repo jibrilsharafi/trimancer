@@ -67,3 +67,4 @@ export const cleanName = s =>
     .replace(/[^\p{L}\p{N} _.-]/gu, '')
     .trim()
     .slice(0, 12) || 'Mage';
+export const cleanMap = v => (SIM.ARENA[v | 0] ? v | 0 : 0);

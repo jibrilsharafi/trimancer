@@ -69,7 +69,7 @@ export function queueEvents() {
       at: now,
       s:
         e1(c) +
-        (b ? e1(BK.indexOf(e.k)) + e1(ELS.indexOf(e.el)) : e1((e.id ?? -1) + 1) + e1((e.by ?? -1) + 1)) +
+        (b ? e1(BK.indexOf(e.k)) + e1(ELS.indexOf(e.el)) : e2((e.id ?? -1) + 1) + e2((e.by ?? -1) + 1)) +
         ex(e.x) +
         ex(e.z) +
         e2(v),
@@ -92,10 +92,10 @@ export function snap() {
     close = (o, g = 0) => foc.some(f => Math.abs(f.x - o.x) < 23 + g && Math.abs(f.z - o.z) < 33 + g);
   let s = e2((net.sq = (net.sq + 1) % 8000)) + e2(w.t * 20) + e1(w.over ? 1 : 0);
   const al = w.mages.filter(m => m.alive);
-  s += e1(al.length);
+  s += e2(al.length);
   for (const m of al)
     s +=
-      e1(m.id) +
+      e2(m.id) +
       ex(m.x) +
       ex(m.z) +
       e1((m.vx + 25) * 1.8) +
@@ -130,7 +130,7 @@ export function snap() {
       e1(m.n) +
       KEYS.map(k => e1(m.up[k] || 0)).join('') +
       e1(m.kills) +
-      e1(m.place) +
+      e2(m.place) +
       e2(m.dealt / 10) +
       e1(m.offer ? m.offer.length : 0) +
       (m.offer || []).map(o => e1(PK.indexOf(o))).join('');
@@ -141,7 +141,7 @@ export function snap() {
   for (const p of sh)
     s +=
       e2(p.id % 8000) +
-      e1(p.own) +
+      e2(p.own) +
       e2(pc(p.p)) +
       ex(p.x) +
       ex(p.z) +
@@ -162,7 +162,7 @@ export function snap() {
   s += e1(he.length) + he.map(h => ex(h.x) + ex(h.z)).join('');
   const ge = w.gems.filter(g => close(g)).slice(0, 75);
   s += e1(ge.length) + ge.map(g => ex(g.x) + ex(g.z)).join('');
-  const room = Math.floor((3500 - s.length) / 11),
+  const room = Math.floor((5000 - s.length) / 12),
     zo = w.zones
       .filter(z => close(z, z.r))
       .sort((a, b) => (a.t === 'p') - (b.t === 'p'))
@@ -176,6 +176,6 @@ export function snap() {
       e1(z.r * 5) +
       e2((z.t === 's' ? z.d : z.l) * 100) +
       e2((z.t === 's' ? z.d0 : z.l0) * 100) +
-      e1(z.own);
+      e2(z.own);
   return s;
 }

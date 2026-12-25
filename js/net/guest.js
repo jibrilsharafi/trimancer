@@ -18,10 +18,10 @@ export function readSnap(s) {
   if (Math.abs(t - w.t) > 0.15) w.t = t;
   w.over = r.a() === 1;
   const alive = new Set(),
-    n = r.a();
+    n = r.b();
   let own = null;
   for (let i = 0; i < n; i++) {
-    const m = w.mages[r.a()],
+    const m = w.mages[r.b()],
       x = r.x(),
       z = r.x(),
       vx = r.a() / 1.8 - 25,
@@ -80,7 +80,7 @@ export function readSnap(s) {
       if (v) up[q] = v;
     }
     const ki = r.a(),
-      pl = r.a(),
+      pl = r.b(),
       de = r.b() * 10,
       of = [];
     for (let j = r.a(); j--;) of.push(PK[r.a()]);
@@ -129,8 +129,9 @@ export function readSnap(s) {
   if (joined) net.lastEv = (first + 7999) % 8000; // coming back mid-match: older events are gone
   for (let i = 0; i < ne; i++) {
     const c = EVS[r.a()],
-      a = r.a(),
-      b = r.a(),
+      id = c === 'boom' ? r.a : r.b, // a blast carries its kind and element instead of two mages
+      a = id(),
+      b = id(),
       x = r.x(),
       z = r.x(),
       v = r.b(),
@@ -160,7 +161,7 @@ export function readSnap(s) {
   w.shots = [];
   for (let c = r.a(); c--;) {
     const id = r.b(),
-      o = r.a(),
+      o = r.b(),
       p = pd(r.b()),
       x = r.x(),
       z = r.x(),
@@ -214,7 +215,7 @@ export function readSnap(s) {
       ra = r.a() / 5,
       a = r.b() / 100,
       b = r.b() / 100,
-      o = r.a(),
+      o = r.b(),
       t = 'spv'[(v / 28) | 0],
       k = BK[((v % 28) >> 2) - 1],
       el = ELS[v % 4];
