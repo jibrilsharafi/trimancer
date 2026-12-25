@@ -1,6 +1,7 @@
 // Map and difficulty selectors.
 import * as SIM from '../sim/index.js';
 import { MAPS, SKILL } from '../core/content.js';
+import { $ } from '../core/dom.js';
 import { save, store } from '../core/save.js';
 import { mode, net, seed, setSeed, setWorld } from '../core/state.js';
 import { buildWorld } from '../render/world.js';
@@ -8,6 +9,7 @@ import { buildWorld } from '../render/world.js';
 export const mapNow = () => (net && !net.host ? net.mp | 0 : save.map | 0);
 
 export function drawMaps() {
+  $('tag').textContent = `${SIM.ARENA[mapNow()].mages} mages, one storm. You cast where you walk.`;
   for (const d of document.querySelectorAll('.skill')) {
     d.hidden = !!(net && !net.host);
     d.innerHTML = SKILL.map((n, i) => `<button data-k="${i}" aria-pressed="${i === save.skill}">${n}</button>`).join(
@@ -15,9 +17,9 @@ export function drawMaps() {
     );
   }
   for (const d of document.querySelectorAll('.maps:not(.skill)'))
-    d.innerHTML = MAPS.map(
-      (n, i) =>
-        `<button data-m="${i}" aria-pressed="${i === mapNow()}" ${net && !net.host && i !== mapNow() ? 'disabled' : ''}>${n}</button>`,
+    d.innerHTML = SIM.BY_SIZE.map(
+      i =>
+        `<button data-m="${i}" aria-pressed="${i === mapNow()}" ${net && !net.host && i !== mapNow() ? 'disabled' : ''}>${MAPS[i]}<small>${SIM.ARENA[i].mages} mages</small></button>`,
     ).join('');
 }
 

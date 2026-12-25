@@ -79,8 +79,8 @@
 }
 .maps {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
   margin: 0 0 10px;
 }
 .maps button {
@@ -90,6 +90,17 @@
   font-weight: 700;
   background: #0c272dd9;
   box-shadow: inset 0 0 0 1px var(--line);
+}
+.maps:not(.skill) button {
+  padding: 6px 1px;
+  font-size: clamp(11px, 3.7vw, 14px);
+  line-height: 1.1;
+}
+.maps small {
+  display: block;
+  margin-top: 2px;
+  font-size: clamp(10px, 3.4vw, 13px);
+  font-weight: 500;
 }
 .maps [aria-pressed='true'] {
   background: var(--ink);

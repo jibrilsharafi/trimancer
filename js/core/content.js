@@ -45,7 +45,7 @@ export const STEP = [
 
 export const UPS = {
   dmg: ['Damage', 'Direct hit'],
-  rate: ['Cooldown', 'Time between spells'],
+  rate: ['Cooldown', 'Cast more often, and slow down less when you do'],
   range: ['Range', 'Spells fly farther and faster, and you see more of the map'],
   size: ['Area', 'Bigger effects that last longer'],
   move: ['Speed', 'Walking speed'],
@@ -130,5 +130,5 @@ export const describe = p =>
     return `${i + 1}. ${s[p[i]]}: ${s['s' + p[i]]} About ${Math.round(damage * SIM.TUNE.power)} damage, ${how}.`;
   }).join('\n');
 
-export const MAPS = ['Wildlands', 'Labyrinth', 'Lava Isles'];
+export const MAPS = SIM.ARENA.map(a => a.name);
 export const SKILL = ['Easy', 'Normal', 'Hard', 'Master'];

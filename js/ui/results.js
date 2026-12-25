@@ -15,7 +15,7 @@ import { hideTip, mmss, start, trio } from './widgets.js';
 function addRun(p, T, by) {
   if (w.practice || p.saved) return '';
   p.saved = true;
-  const old = save.runs,
+  const old = save.runs.filter(q => q.mp === w.map), // a place among 12 is not a place among 100
     first = !old.length,
     bp = Math.min(99, ...old.map(q => q.pl)),
     bk = Math.max(0, ...old.map(q => q.k)),
@@ -35,7 +35,7 @@ function addRun(p, T, by) {
       sk: net ? -1 : save.skill,
       by,
     },
-    ...old,
+    ...save.runs,
   ].slice(0, 60);
   store();
   return first
