@@ -79,7 +79,8 @@
 #opts button {
   min-height: 48px;
 }
-#mute2 {
+#mute2,
+#full2 {
   display: flex;
   gap: 10px;
   align-items: center;
@@ -282,6 +283,9 @@
     grid-template-columns: 1fr 1.25fr;
     right: calc(var(--right) + 118px);
     width: 330px;
+  }
+  #full2:not([hidden]) + #quit {
+    grid-column: 1 / -1;
   }
   .swap-touch #opts {
     right: var(--right);

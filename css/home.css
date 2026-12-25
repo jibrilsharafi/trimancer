@@ -36,6 +36,15 @@
 .corner #mute {
   margin-left: auto;
 }
+/* Five buttons in one row where there is little room */
+@media (max-width: 400px), (max-height: 520px) and (orientation: landscape) {
+  .corner {
+    gap: 6px;
+  }
+  .corner .more {
+    display: none;
+  }
+}
 #home header {
   flex: none;
   margin-bottom: auto;
