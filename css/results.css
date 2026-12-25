@@ -1,0 +1,146 @@
+#dead {
+  justify-content: center;
+  background: radial-gradient(#3a0d12cc, #12060aee 75%);
+  animation: fall 0.5s ease-out;
+}
+@keyframes fall {
+  from {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+}
+#dead h2 {
+  font-size: clamp(56px, 18vw, 96px);
+  text-align: center;
+  color: #ff6b57;
+}
+#deadBy {
+  text-align: center;
+  font-size: 20px;
+  font-weight: 700;
+  margin: 6px 0 14px;
+}
+#deadBy .i {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  vertical-align: -4px;
+  margin-left: 3px;
+}
+.st {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0 0 12px;
+}
+.st div {
+  background: #0000004d;
+  border-radius: 12px;
+  padding: 8px 4px;
+  text-align: center;
+  font-size: 14px;
+}
+.st b {
+  display: block;
+  font-size: 23px;
+  line-height: 1.1;
+  font-weight: 800;
+}
+#deadL {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+}
+#deadL li {
+  display: grid;
+  grid-template-columns: 8.5em 1fr 3em;
+  gap: 8px;
+  align-items: center;
+  font-size: 15px;
+  padding: 2px 0;
+}
+#deadL i {
+  display: block;
+  height: 9px;
+  border-radius: 5px;
+  background: #ff6b57;
+}
+#deadL span:last-child {
+  text-align: right;
+  font-weight: 700;
+}
+#deadL span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bd {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #0000004d;
+  border-radius: 12px;
+  padding: 8px 12px;
+  margin: 0 0 8px;
+  font-size: 15px;
+  line-height: 1.2;
+}
+.bd .ics {
+  display: flex;
+  gap: 2px;
+  font-size: 24px;
+}
+.bd b {
+  display: block;
+  font-size: 18px;
+}
+.uc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 12px;
+}
+.uc span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: #0000004d;
+  border-radius: 10px;
+  padding: 5px 9px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.best {
+  text-align: center;
+  color: var(--gold);
+  font-weight: 800;
+  margin: 0 0 10px;
+}
+#dead,
+#end {
+  overflow-y: auto;
+}
+#dead .low,
+#end .low {
+  margin: auto;
+}
+#dead .big {
+  margin: 0 0 8px;
+}
+#dead .row {
+  grid-template-columns: 1fr 1fr;
+  margin: 0;
+}
+#watch {
+  justify-content: flex-end;
+  pointer-events: none;
+}
+#watch .row {
+  pointer-events: auto;
+  align-items: center;
+  background: var(--panel);
+  border-radius: 14px;
+  padding: 8px 8px 8px 16px;
+  font-weight: 700;
+  margin: 0;
+}

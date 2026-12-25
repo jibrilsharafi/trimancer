@@ -1,0 +1,89 @@
+#lobby {
+  background: var(--panel);
+  overflow-y: auto;
+}
+#lobby h2 {
+  font-size: 40px;
+  text-align: center;
+  margin: 8px 0 18px;
+}
+#lobby label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+#lobby input {
+  width: 100%;
+  height: 50px;
+  border: 0;
+  border-radius: 12px;
+  padding: 0 14px;
+  font:
+    700 19px 'Alegreya Sans',
+    system-ui,
+    sans-serif;
+  color: var(--ink);
+  background: var(--sky);
+  box-shadow: inset 0 0 0 1px var(--line);
+  user-select: text;
+  -webkit-user-select: text;
+}
+#code {
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+}
+.big {
+  display: block;
+  width: 100%;
+  border-radius: 14px;
+  min-height: 54px;
+  background: var(--gold);
+  color: #14110c;
+  font-weight: 800;
+  font-size: 19px;
+  margin: 14px 0;
+}
+.big:disabled {
+  opacity: 0.45;
+}
+#lobby .row {
+  grid-template-columns: 1fr auto;
+  margin: 0 0 14px;
+}
+#bigCode {
+  display: block;
+  text-align: center;
+  font-size: 64px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.12em;
+  color: var(--gold);
+}
+#who {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0 16px;
+}
+#who li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-weight: 700;
+  font-size: 19px;
+  padding: 5px 0;
+}
+#who .i {
+  width: 24px;
+  height: 24px;
+}
+#elTrio button {
+  opacity: 0.5;
+}
+#elTrio [aria-pressed='true'] {
+  opacity: 1;
+  box-shadow: inset 0 0 0 4px var(--ink);
+}
+#lobMsg {
+  color: var(--gold);
+  min-height: 1.4em;
+}

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Trimancer mage arena</title>
+<meta name="claude:search" content="Trimancer, a mobile browser mage battle royale in low-poly 3D, played against bots or online with up to three friends through a four-letter game code. You walk a wizard with one thumb and cast in the direction you walk, collect crystals, pick stat upgrades such as spell speed or area, and add fire, water or earth every fourth upgrade to build one of 27 spells, then a fourth element for one of 15 ultimates, made of explosions, whirlpools, meteors, wildfire and freezes. Three maps to choose from: open Wildlands, a walled Labyrinth and Lava Isles split by burning rivers, with lava, ice, bushes, jump pads, shrines and exploding crystals; the last mage inside the shrinking storm wins. Similar to io arena games and wizard battle games.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Grenze+Gotisch:wght@700;800&display=swap">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/home.css">
+<link rel="stylesheet" href="css/hud.css">
+<link rel="stylesheet" href="css/picks.css">
+<link rel="stylesheet" href="css/lobby.css">
+<link rel="stylesheet" href="css/results.css">
+<link rel="stylesheet" href="css/guide.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="F" viewBox="0 0 24 24"><path d="M13 1c1 5 7 7 7 14a8 8 0 0 1-16 0c0-4 2-6 4-9 0 3 1 4 2 5 2-3 3-6 3-10zm-1 12c-2 2-3 3-3 5a3 3 0 0 0 6 0c0-2-2-3-3-5z" fill-rule="evenodd"/></symbol>
+<symbol id="W" viewBox="0 0 24 24"><path d="M12 1c4 6 8 9 8 14a8 8 0 0 1-16 0C4 10 8 7 12 1zM8 15a5 5 0 0 0 5 5v-2a3 3 0 0 1-3-3z" fill-rule="evenodd"/></symbol>
+<symbol id="E" viewBox="0 0 24 24"><path d="M1 21 8 8l4 5 4-9 7 17zM8 12l-3 6h5z" fill-rule="evenodd"/></symbol>
+<symbol id="snd" viewBox="0 0 24 24"><path d="M2 8h5l6-5v18l-6-5H2z"/><path d="M16 8a5.500 5.500 0 0 1 0 8M18.500 5a10 10 0 0 1 0 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="nosnd" viewBox="0 0 24 24"><path d="M2 8h5l6-5v18l-6-5H2z"/><path d="M16.500 9l6 6m0-6l-6 6" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/></symbol>
+<symbol id="dmg" viewBox="0 0 24 24"><path d="M12 1l3 6 7-1-4 6 4 6-7-1-3 6-3-6-7 1 4-6-4-6 7 1z" fill-rule="evenodd"/></symbol>
+<symbol id="rate" viewBox="0 0 24 24"><path d="M14 1 4 14h6l-2 9 11-14h-7z" fill-rule="evenodd"/></symbol>
+<symbol id="range" viewBox="0 0 24 24"><path d="M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22zm0 3a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm0 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" fill-rule="evenodd"/></symbol>
+<symbol id="size" viewBox="0 0 24 24"><path d="M2 2h8L7 5l4 4-2 2-4-4-3 3zM22 22h-8l3-3-4-4 2-2 4 4 3-3z" fill-rule="evenodd"/></symbol>
+<symbol id="move" viewBox="0 0 24 24"><path d="M7 2h6v10l7 3c2 1 2 3 2 6H6zM1 6h4v2H1zM0 11h5v2H0zM1 16h4v2H1z" fill-rule="evenodd"/></symbol>
+<symbol id="hp" viewBox="0 0 24 24"><path d="M12 22C3 15 1 11 1 7.500a5.500 5.500 0 0 1 11-2 5.500 5.500 0 0 1 11 2C23 11 21 15 12 22z" fill-rule="evenodd"/></symbol>
+</svg>
+<canvas id="gl"></canvas><canvas id="fx"></canvas>
+
+<section id="home" class="screen">
+<button class="mute" id="mute"></button><header><h1>Trimancer</h1><p>70 mages, one storm. You cast where you walk.</p></header>
+<div class="low"><div class="maps" role="group" aria-label="Map"></div><div class="maps skill" role="group" aria-label="Difficulty"></div><p>Choose your first element to start</p>
+<div class="trio" id="first"></div><div class="row" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:8px"><button class="plain" style="padding:8px 4px" id="toBook">Guide</button><button class="plain" style="padding:8px 4px" id="toRuns">My runs</button><button class="plain" style="padding:8px 4px" id="toLobby">Friends</button></div>
+</div>
+</section>
+
+<section id="hud" class="screen" hidden>
+<div id="bar"><button id="lv" aria-expanded="false" aria-controls="menu">Lv 1</button><span id="alive"></span><button id="back" hidden>Back to guide</button></div>
+<div id="menu" hidden><ul id="ups"></ul><div class="row"><button class="plain mute" id="mute2"></button><button class="plain" id="quit">Leave</button></div></div>
+<div id="tip" role="status" hidden></div>
+<div id="toast" role="status"></div>
+<button id="ult" aria-label="Cast ultimate" hidden><svg class="i" aria-hidden="true"><use href="#dmg"/></svg><b id="ucd"></b></button>
+<button id="cast" aria-label="Cast spell"><span id="ics"></span><b id="cd"></b></button>
+</section>
+
+<section id="pick" class="screen" hidden><div class="low"><h2 id="pickT" role="status"></h2><div class="trio" id="next"></div></div></section>
+<section id="lobby" class="screen" hidden><div class="low"><h2>Play with friends</h2>
+<div id="lobOut"><label for="nick">Your name</label><input id="nick" maxlength="12" autocomplete="off" placeholder="Mage"><button class="big" id="mkRoom">Create a game</button><label for="code">Or type a friend's code</label><div class="row"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="LUPO"><button class="plain" id="joinRoom">Join</button></div></div>
+<div id="lobIn" hidden><p style="margin:0">Game code</p><b id="bigCode"></b><ul id="who"></ul><div class="maps" role="group" aria-label="Map"></div><div class="maps skill" role="group" aria-label="Difficulty"></div><div class="trio" id="elTrio"></div><button class="big" id="goNet">Start the match</button><p id="lobWait"></p></div>
+<p id="lobMsg" role="status"></p><button class="plain" id="lobBack" style="width:100%">Back to home</button></div></section>
+<section id="dead" class="screen" hidden><div class="low"><h2>You died</h2><p id="deadBy"></p><div id="deadS"></div><ul id="deadL" aria-label="Damage you took in your last seconds"></ul><button class="big" id="deadGo"></button><div class="row"><button class="plain" id="deadSet">Change setup</button><button class="plain" id="deadEye">Watch</button></div></div></section>
+<section id="watch" class="screen" hidden><div class="low"><div class="row"><span id="watchT"></span><button class="plain" id="watchX">Back</button></div></div></section>
+<section id="end" class="screen" hidden><div class="low"><h2 id="endT"></h2><div id="endD"></div><div class="maps" role="group" aria-label="Map"></div><div class="maps skill" role="group" aria-label="Difficulty"></div><p>Play again, starting with</p><div class="trio" id="again"></div><button class="plain" id="endHome" style="width:100%;margin-top:10px">Home</button></div></section>
+
+<section id="book" class="screen" hidden><div class="in">
+<header><h2>Guide</h2><button class="plain" id="closeBook">Close</button></header><nav id="tabs" class="scroll" aria-label="Guide sections"></nav><div id="wiki"></div><div id="spells">
+<div class="steps" id="steps"></div>
+<div id="sel"><h2 id="selN"></h2><p id="selD"></p><button id="try">Practice with this spell</button></div>
+<div id="count"></div><div id="all"></div></div>
+</div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

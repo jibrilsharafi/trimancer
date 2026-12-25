@@ -1,0 +1,106 @@
+/* One fixed dusk palette in both themes: it is a night-time arena. */
+:root {
+  color-scheme: dark;
+  --sky: #0f353c;
+  --panel: #0c272d;
+  --line: #2b5a60;
+  --ink: #fff3d9;
+  --dim: #b9cfc8;
+  --F: #ff5a36;
+  --W: #49c6ff;
+  --E: #d9a441;
+  --gold: #ffe08a;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+html,
+body {
+  height: 100%;
+}
+#hud,
+#hud button {
+  touch-action: none;
+}
+body {
+  margin: 0;
+  background: var(--sky);
+  color: var(--ink);
+  font:
+    500 17px/1.35 'Alegreya Sans',
+    system-ui,
+    sans-serif;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  overscroll-behavior: none;
+}
+h1,
+h2 {
+  font-family: 'Grenze Gotisch', Georgia, serif;
+  font-weight: 800;
+  line-height: 1;
+  margin: 0;
+}
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  cursor: pointer;
+  min-height: 44px;
+  touch-action: manipulation;
+}
+button:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+#fx {
+  pointer-events: none;
+}
+[hidden] {
+  display: none !important;
+}
+.F {
+  --c: var(--F);
+}
+.W {
+  --c: var(--W);
+}
+.E {
+  --c: var(--E);
+}
+.up {
+  --c: var(--ink);
+}
+svg.i {
+  width: 1em;
+  height: 1em;
+  fill: var(--c, currentColor);
+  display: block;
+  flex: none;
+}
+.screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    max(18px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
