@@ -2,11 +2,6 @@
   background: var(--panel);
   overflow-y: auto;
 }
-#lobby h2 {
-  font-size: 40px;
-  text-align: center;
-  margin: 8px 0 18px;
-}
 #lobOut label {
   display: block;
   font-weight: 700;
@@ -33,7 +28,6 @@
   letter-spacing: 0.2em;
 }
 .big {
-  display: block;
   width: 100%;
   border-radius: 14px;
   min-height: 54px;
@@ -78,7 +72,6 @@
 }
 #lobHow {
   margin: 0 0 18px;
-  text-align: center;
 }
 #codeCap {
   margin: 0;
@@ -169,10 +162,6 @@
 @media (max-height: 520px) and (orientation: landscape) {
   #lobby .low {
     max-width: 720px;
-  }
-  #lobby h2 {
-    font-size: 34px;
-    margin: 0 0 8px;
   }
   #lobOut {
     display: grid;

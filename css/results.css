@@ -123,9 +123,6 @@
 #end .low {
   margin: auto;
 }
-#dead .big {
-  margin: 0 0 8px;
-}
 #dead .row {
   grid-template-columns: 1fr 1fr;
   margin: 0;
@@ -143,20 +140,10 @@
   font-weight: 700;
   margin: 0;
 }
-:is(#dead, #end) .big {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-}
-:is(#dead, #end) .big .i {
-  font-size: 20px;
-}
-.share {
-  background: var(--ink);
-}
-#end .big {
+:is(#dead, #end) .low > button {
+  min-height: 54px;
   margin: 0 0 8px;
+  font-size: 19px;
 }
 /* A phone on its side: numbers next to each other, and the buttons in one row that never scrolls away */
 @media (max-height: 520px) and (orientation: landscape) {

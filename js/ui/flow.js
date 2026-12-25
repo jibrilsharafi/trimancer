@@ -60,7 +60,7 @@ export function practice(p) {
   buildWorld();
   show('hud');
   hud(true);
-  toast('Hold the big button for the spell, tap the small one for the ultimate');
+  toast('Hold the big button for the spell, tap the small one for the ultimate.');
 }
 
 /** Starts a solo match on the chosen map or arena, after the tutorial for a new player. */

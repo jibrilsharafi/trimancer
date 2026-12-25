@@ -31,10 +31,6 @@
 #hud #back {
   min-height: 44px;
   padding: 0 16px;
-  border-radius: 14px;
-  font-weight: 800;
-  background: var(--ink);
-  color: #14110c;
   text-shadow: none;
 }
 #hud #gear {
@@ -78,13 +74,6 @@
 }
 #opts button {
   min-height: 48px;
-}
-#mute2,
-#full2 {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  justify-content: center;
 }
 #facts {
   display: grid;

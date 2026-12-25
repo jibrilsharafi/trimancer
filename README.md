@@ -57,4 +57,4 @@ npm run tree   # redraw the spell tree above
 | `js/net` | Online play |
 | `js/lab` | Balance lab, runs hundreds of bot matches and ranks spells and elements |
 
-Every push to `main` is tested and published.
+Every push to `main` is tested and published. The rules for code, buttons and texts are in [AGENTS.md](AGENTS.md).

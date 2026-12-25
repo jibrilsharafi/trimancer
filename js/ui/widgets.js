@@ -1,7 +1,8 @@
 // Small pieces shared by several screens: toast, tip, element trio, mute button.
 import { EL, ROLES, STEP } from '../core/content.js';
-import { $, ic } from '../core/dom.js';
+import { $, face, ic } from '../core/dom.js';
 import { save, store } from '../core/save.js';
+import { share } from '../core/share.js';
 
 export let toastT = 0;
 
@@ -24,6 +25,23 @@ export const trio = (id, k, fn, extra) => {
   };
 };
 
+/** Every share button looks and answers the same. data() gives what to share, failed() helps where the browser cannot. */
+export function shareButton(b, text, data, failed) {
+  const draw = () => face(b, 'share', text);
+  draw();
+  b.onclick = async () => {
+    try {
+      if (!(await share(data()))) return;
+      face(b, 'check', 'Copied');
+    } catch {
+      if (failed) return failed();
+      face(b, 'share', 'This browser cannot share');
+    }
+    clearTimeout(b.timer);
+    b.timer = setTimeout(draw, 2000);
+  };
+}
+
 export let tipT = 0;
 export const hideTip = () => {
   $('tip').hidden = true;
@@ -36,8 +54,8 @@ export const mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).pad
 const mute = () => {
   const icon = ic(save.mute ? 'nosnd' : 'snd');
   $('mute').innerHTML = icon;
-  $('mute').setAttribute('aria-label', save.mute ? 'Turn sound on' : 'Turn sound off');
-  $('mute2').innerHTML = `${icon}<span>Sound ${save.mute ? 'off' : 'on'}</span>`;
+  $('mute').setAttribute('aria-label', save.mute ? 'Unmute' : 'Mute');
+  face($('mute2'), save.mute ? 'nosnd' : 'snd', save.mute ? 'Unmute' : 'Mute');
 };
 
 export const start = e => `${STEP[0][e]}<br><b style="font-size:15px">${ROLES[e]}</b>`;

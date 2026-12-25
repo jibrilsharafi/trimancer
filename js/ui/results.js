@@ -3,17 +3,17 @@ import { label } from '../core/label.js';
 import * as SIM from '../sim/index.js';
 import { beep } from '../core/audio.js';
 import { MAPS, SKILL, upIcon, upName } from '../core/content.js';
-import { $, ic, show } from '../core/dom.js';
+import { $, face, ic, show } from '../core/dom.js';
 import { crowd, humansIn, ordinal } from '../core/place.js';
 import { recordWin } from '../core/progress.js';
-import { share, shareText } from '../core/share.js';
+import { shareText } from '../core/share.js';
 import { save, store } from '../core/save.js';
 import { death, hits, me, net, setEnded, w } from '../core/state.js';
 import { renderLobby, setLobKey } from '../net/lobby.js';
 import { demo } from './flow.js';
 import { spellName } from './hud.js';
 import { drop } from './input.js';
-import { hideTip, mmss } from './widgets.js';
+import { hideTip, mmss, shareButton } from './widgets.js';
 
 function addRun(p, T, by) {
   if (w.practice || p.saved) return '';
@@ -79,29 +79,21 @@ function report(p, T, note) {
 /** What a win has just opened, one line each. */
 function unlocks(got) {
   return [
-    got.map !== null && `${MAPS[got.map]} is open`,
-    got.skill !== null && `${SKILL[got.skill]} is open on ${MAPS[w.map]}`,
-    got.custom && 'You can build your own arena, it is after the last map',
+    got.map !== null && `${MAPS[got.map]} is open.`,
+    got.skill !== null && `${SKILL[got.skill]} is open on ${MAPS[w.map]}.`,
+    got.custom && 'You can build your own arena, it is after the last map.',
   ]
     .filter(Boolean)
     .map(line => `<p class="opened">${ic('check')}${line}</p>`)
     .join('');
 }
 
-const goText = () => (net ? 'Back to the lobby' : `${ic('house')}Home`);
+const drawGo = id => (net ? face($(id), 'arrow', 'Back to lobby') : face($(id), 'house', 'Home'));
 
 function drawShare(id, p, T) {
   $(id).hidden = !!w.practice;
-  const text = shareText(w, p, T, !!net),
-    b = $(id);
-  b.innerHTML = `${ic('share')}Share the result`;
-  b.onclick = async () => {
-    try {
-      if (await share(text)) b.textContent = 'Copied, paste it anywhere';
-    } catch {
-      b.textContent = 'This browser cannot share';
-    }
-  };
+  const text = shareText(w, p, T, !!net);
+  shareButton($(id), 'Share result', () => ({ text }));
 }
 
 export function showDeath() {
@@ -145,7 +137,7 @@ export function showDeath() {
     li.append(n, b, d);
     ul.append(li);
   }
-  $('deadGo').innerHTML = goText();
+  drawGo('deadGo');
   $('deadEye').hidden = !net; // nobody you know is left in a match with bots only
   drawShare('deadShare', p, T);
   show('dead');
@@ -161,7 +153,7 @@ export function finishMatch() {
   }
   $('endT').textContent = won ? 'You won!' : `You placed ${ordinal(p.place)}`;
   $('endD').innerHTML = news + report(p, death ? death.at : w.t, won ? addRun(p, w.t, '') : '');
-  $('endGo').innerHTML = goText();
+  drawGo('endGo');
   drawShare('endShare', p, death ? death.at : w.t);
   setEnded(true);
   hideTip();

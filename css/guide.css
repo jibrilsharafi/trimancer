@@ -164,12 +164,7 @@
   white-space: pre-line;
 }
 #try {
-  margin-top: 10px;
-  width: 100%;
-  border-radius: 12px;
-  background: var(--gold);
-  color: #14110c;
-  font-weight: 800;
+  margin: 10px 0 0;
 }
 #all {
   max-width: 560px;

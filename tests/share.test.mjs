@@ -35,12 +35,12 @@ test('sharing uses the menu of the phone, and copies where there is none', async
       throw Object.assign(Error(name), { name });
     };
   set({ clipboard, share: async ({ text }) => sent.push(['menu', text]) });
-  assert.equal(await share('a'), false);
+  assert.equal(await share({ text: 'a' }), false);
   set({ clipboard });
-  assert.equal(await share('b'), true);
+  assert.equal(await share({ text: 'b' }), true);
   set({ clipboard, share: fail('AbortError') });
-  assert.equal(await share('c'), false);
+  assert.equal(await share({ text: 'c' }), false);
   set({ clipboard, share: fail('NotAllowedError') });
-  assert.equal(await share('d'), true);
+  assert.equal(await share({ text: 'd' }), true);
   assert.deepEqual(sent, [['menu', 'a'], ['copy', 'b'], ['copy', 'd']]);
 });

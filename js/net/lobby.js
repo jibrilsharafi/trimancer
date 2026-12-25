@@ -2,7 +2,7 @@
 import { EL } from '../core/content.js';
 import { country } from '../core/country.js';
 import { label } from '../core/label.js';
-import { $, ic, show } from '../core/dom.js';
+import { $, face, ic, show } from '../core/dom.js';
 import { ownChosen, selectedMap } from '../core/progress.js';
 import { save } from '../core/save.js';
 import { mode, net, setMeId, setNet, w } from '../core/state.js';
@@ -18,17 +18,17 @@ import { demo } from '../ui/flow.js';
 import { drawMaps, mapNow, onLocked } from '../ui/maps.js';
 import { beforeMatch } from '../ui/tutorial.js';
 import { drawPets, myPet } from '../ui/pets.js';
-import { trio } from '../ui/widgets.js';
+import { shareButton, trio } from '../ui/widgets.js';
 
 const lobMsg = t => {
   $('lobMsg').textContent = t || '';
 };
 
 const TROUBLE = {
-  offline: 'Could not reach the service that connects phones. Check your internet connection.',
+  offline: 'Could not reach the service that connects players. Check your internet connection.',
   none: 'No game with this code. Check it with your friend.',
   full: 'This game already has four players.',
-  blocked: 'The two phones could not connect. Turn off any VPN, or try with both on the same Wi-Fi.',
+  blocked: 'The two devices could not connect. Turn off any VPN, or try with both on the same Wi-Fi.',
 };
 let invited = false; // came from a friend's link, so joining is the only thing to do
 let attempt = 0; // goes up when the player gives up waiting
@@ -158,6 +158,8 @@ export function renderLobby() {
   const on = !!net;
   $('lobOut').hidden = on;
   $('lobIn').hidden = !on;
+  if (on) face($('lobBack'), 'leave', 'Leave game');
+  else face($('lobBack'), 'house', 'Home');
   if (!on) {
     $('mkBox').hidden = invited;
     $('joinRoom').classList.toggle('main', invited);
@@ -209,11 +211,11 @@ export function renderLobby() {
   }
   $('whoT').textContent = `Players, ${ps.length} of 4`;
   $('elT').textContent = `Your first element is ${EL[net.el]}`;
-  $('arenaT').textContent = net.host ? 'Arena and difficulty' : 'Arena, chosen by the host';
+  $('arenaT').textContent = net.host ? 'Map and difficulty' : 'Map, chosen by the host';
   for (const b of $('elTrio').children) b.setAttribute('aria-pressed', b.dataset.e === net.el);
   $('goNet').hidden = !net.host;
-  $('goNet').textContent =
-    ps.length < 2 ? 'Waiting for a friend' : busy ? 'Start a new match for everyone' : 'Start the match';
+  if (ps.length < 2) face($('goNet'), 'friends', 'Waiting for a friend');
+  else face($('goNet'), 'start', busy ? 'Start new match' : 'Start match');
   $('goNet').disabled = ps.length < 2 || (net.host && (onLocked('lobby') || (ownChosen() && !net.custom)));
   $('lobWait').textContent = net.host
     ? ps.length < 2
@@ -243,19 +245,6 @@ const doJoin = () => {
   });
 };
 
-async function invite() {
-  const url = `${location.origin}${location.pathname}#join=${net.code}`;
-  try {
-    if (navigator.share) await navigator.share({ title: 'Wizard Rage', url });
-    else {
-      await navigator.clipboard.writeText(url);
-      lobMsg('Link copied');
-    }
-  } catch (e) {
-    if (e.name !== 'AbortError') lobMsg(url); // no clipboard here, so show it
-  }
-}
-
 /** Opens the lobby with the code already typed when the page comes from an invite link. */
 export function openInvite() {
   const m = /^#join=([a-z]{4})$/i.exec(location.hash);
@@ -280,7 +269,9 @@ export function initLobby() {
       show('lobby');
       enter();
     });
-  $('invite').onclick = invite;
+  const link = () => `${location.origin}${location.pathname}#join=${net.code}`;
+  // Without a clipboard the link is there to copy by hand
+  shareButton($('invite'), 'Share invite link', () => ({ title: 'Wizard Rage', url: link() }), () => lobMsg(link()));
   // A link only helps when friends can open this page too
   $('invite').hidden = !location.protocol.startsWith('http') || ['localhost', '127.0.0.1'].includes(location.hostname);
   addEventListener('hashchange', openInvite);

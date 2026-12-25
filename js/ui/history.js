@@ -12,7 +12,7 @@ const rivals = q => (q.hu || q.sk >= 0 ? crowd(q.of, q.hu || 1) : `${q.of} mages
 
 function history() {
   const R = save.runs;
-  if (!R.length) return '<p>No matches yet. Every match you finish shows up here, saved on this phone only.</p>';
+  if (!R.length) return '<p>No matches yet. Every match you finish shows up here, saved on this device only.</p>';
   return (
     `<div class="st">${[
       [R.length, 'matches'],

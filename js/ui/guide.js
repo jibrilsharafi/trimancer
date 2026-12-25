@@ -47,7 +47,7 @@ const WIKI = {
           ['Walking', '+3.5% speed per water you own'],
           [
             'Your own water',
-            `Standing in water your spells leave heals ${SIM.TUNE.style.flow} HP per second per water you own, and you walk 18% faster`,
+            `Standing in water your spells leave heals ${SIM.TUNE.style.flow} health per second per water you own, and you walk 18% faster`,
           ],
           ['2 water', '+20% damage to slowed or frozen enemies'],
           ['3 water', 'Under 35% health you turn to mist for 1.8 s: hidden and faster. Once every 14 s'],

@@ -1,0 +1,48 @@
+# Working on Wizard Rage
+
+Rules for people and coding agents. `README.md` has the commands and the folders.
+
+## Before you push
+
+- Run `npm test`. Every push to `main` goes online.
+- Look at every screen you changed on a phone upright (390x844), a phone on its side (750x331) and a computer (1280x720). Nothing may overlap or be cut.
+- The game must be fair on every screen: all show the same square metres of ground (`js/render/view.js`).
+- Code, comments, commits and texts in the game are in English.
+
+## Buttons
+
+The same action always has the same words, icon and style.
+
+| Action | Words | Icon |
+| --- | --- | --- |
+| Go to the home screen | Home | `house` |
+| Go to another screen | Back, or Back to guide, Back to lobby | `arrow` |
+| Quit something that is running | Leave match, Leave tutorial, Leave game | `leave` |
+| Share | Share result, Share invite link | `share` |
+| Start playing | Play, Start match, Try... | `start` |
+| Delete or clear | Reset game, Clear | `bin` |
+
+- `Done`, `Close` and `OK` are not used: say where the button goes.
+- Every action button has an icon before its words. Only choices (difficulty, hat, keys) and `Cancel` have none.
+- An icon has one meaning. The icons are the `<symbol>`s in `index.html`.
+- `.big` (gold) is the main action, at most one on a screen. All the others are `.plain`. `.wide` fills the row.
+- The way out of a page is at the top right.
+- In `index.html` write `data-icon="house"`. When the words change while playing, use `face(button, icon, text)` from `js/core/dom.js`.
+- Share buttons use `shareButton()` from `js/ui/widgets.js`, so they all answer "Copied" in the same way.
+
+## Texts
+
+- Short, simple words. A verb first on buttons, without "the": "Leave match".
+- Only the first word has a capital letter.
+- A full sentence ends with a period. Labels, buttons and card texts do not.
+- American spelling: color, center, meters.
+
+| Say | For | Not |
+| --- | --- | --- |
+| match | One fight, from start to last mage | run, round |
+| game | Wizard Rage, or what friends join with a code | room |
+| map | The five maps | arena |
+| arena | Only the map a player draws | |
+| XP | What fills the level bar | energy, experience |
+| health | What a mage loses when hit | HP, life |
+| device | What the player holds | phone, except for "phone on its side" |

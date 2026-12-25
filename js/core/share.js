@@ -24,16 +24,16 @@ export function shareText(w, p, T, online) {
   ].join('\n');
 }
 
-/** Opens the share menu of the phone, or copies the message where there is none. True when it was copied. */
-export async function share(text) {
+/** Opens the share menu of the device, or copies the text or link where there is none. True when it was copied. */
+export async function share(data) {
   if (navigator.share) {
     try {
-      await navigator.share({ text });
+      await navigator.share(data);
       return false;
     } catch (e) {
       if (e.name === 'AbortError') return false; // closed without choosing
     }
   }
-  await navigator.clipboard.writeText(text);
+  await navigator.clipboard.writeText(data.url || data.text);
   return true;
 }

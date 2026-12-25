@@ -1,7 +1,7 @@
 // Entry point: wires every module, then runs the frame loop.
 import * as SIM from './sim/index.js';
 import { beep, initAudio } from './core/audio.js';
-import { $, show } from './core/dom.js';
+import { $, show, initIcons } from './core/dom.js';
 import { label } from './core/label.js';
 import { ownChosen, selectedMap, tapRage } from './core/progress.js';
 import {
@@ -154,6 +154,7 @@ function boot(d) {
 
 const hot = window.claude && window.claude.hot;
 
+initIcons();
 initAudio();
 initInput();
 initMute();
@@ -176,7 +177,7 @@ $('rage').onclick = () => {
   drawMaps();
   $('tag').hidden = true;
   $('rageStatus').hidden = false;
-  $('rageStatus').textContent = 'Everything is open, and you can skip the tutorial';
+  $('rageStatus').textContent = 'Everything is open, and you can skip the tutorial.';
   beep(220, 880, 0.7, 'sawtooth', 0.08);
 };
 if (hot && hot.snapshot) hot.snapshot(() => (mode === 'demo' || net || w.over ? {} : { v: 10, mode, w }));

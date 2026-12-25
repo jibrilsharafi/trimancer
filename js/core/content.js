@@ -170,7 +170,7 @@ const { elf, wisp, golem } = SIM.PET;
 const arc = Math.round((Math.acos(golem.front) * 360) / Math.PI);
 /** Name and exact effect. The numbers come from the rules, so they follow every change of balance. */
 export const PETS = {
-  owl: ['Owl', 'Arrow with the distance in metres to the nearest enemy, at any range. Mages in a bush count only within 4 m. No cooldown.'],
+  owl: ['Owl', 'Arrow with the distance in meters to the nearest enemy, at any range. Mages in a bush count only within 4 m. No cooldown.'],
   elf: [
     'Elf',
     `${elf.dmg} damage every ${elf.every} s (${(elf.dmg / elf.every).toFixed(1)} per second) to the nearest enemy in sight within ${elf.reach} m. Never misses. Fury and pure elements raise it.`,

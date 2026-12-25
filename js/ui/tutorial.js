@@ -90,8 +90,8 @@ const STEPS = [
     done: p => (p.dealt - from.dealt) / (SIM.hitDamage(p.picks[0]) * 3),
   },
   {
-    title: 'Energy points',
-    text: () => 'Every crystal is 1 energy point. Fill the bar to level up.',
+    title: 'XP',
+    text: () => 'Every crystal is 1 XP. Fill the bar to level up.',
     point: 'lv',
     begin(p) {
       p.xp = 0;
@@ -158,7 +158,7 @@ const STEPS = [
   },
   {
     title: 'Shrine',
-    text: () => 'Stay on the shrine for 3 seconds to win 20 energy points.',
+    text: () => 'Stay on the shrine for 3 seconds to win 20 XP.',
     begin() {
       w.shrines[0].cool = 0;
       w.school = true;
@@ -190,7 +190,7 @@ const STEPS = [
   },
   {
     title: 'You won!',
-    text: () => 'You are ready for the arena.',
+    text: () => 'You are ready for a real match.',
     last: true,
   },
 ];

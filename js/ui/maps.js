@@ -129,7 +129,7 @@ function paintOwn(card, locked) {
   card.dataset.key = key;
   card.innerHTML = locked
     ? `<h3>Your own arena</h3><p>Draw it, then play it</p><p class="state">${ic('lock')}Win on Master on any map</p>`
-    : `<h3>${esc(name)}</h3><p>${mages} mages</p><button class="edit">Edit</button><div class="plan" aria-hidden="true">${[...grid].map((t, i) => `<i class="${tileLook(t, i)}"></i>`).join('')}</div>`;
+    : `<h3>${esc(name)}</h3><p>${mages} mages</p><button class="plain edit">${ic('pencil')}<span>Edit</span></button><div class="plan" aria-hidden="true">${[...grid].map((t, i) => `<i class="${tileLook(t, i)}"></i>`).join('')}</div>`;
 }
 
 function build(root) {
@@ -196,15 +196,15 @@ const onOwn = d => ORDER[reelOf(d.closest('.screen').id).at] === OWN;
 
 function hint(d, custom, locked) {
   if (isGuest()) return '';
-  if (custom) return myArena() ? '' : 'Walls close in some ground. Edit your arena and open a gap';
-  if (locked && onOwn(d)) return 'Win on Master on any map to build your own arena';
-  if (locked) return `Win on ${MAPS[ORDER[reelOf(d.closest('.screen').id).at - 1]]} to open this map`;
+  if (custom) return myArena() ? '' : 'Walls close in some ground. Edit your arena and open a gap.';
+  if (locked && onOwn(d)) return 'Win on Master on any map to build your own arena.';
+  if (locked) return `Win on ${MAPS[ORDER[reelOf(d.closest('.screen').id).at - 1]]} to open this map.`;
   const map = selectedMap(),
     limit = skillLimit(map);
-  if (net) return 'Only solo wins open new maps and difficulties';
-  if (limit < MASTER) return `Win on ${SKILL[limit]} here to open ${SKILL[limit + 1]}`;
-  if (!customUnlocked()) return 'Win on Master to build your own arena';
-  return beaten(map) === MASTER ? `${MAPS[map]} mastered` : 'Every difficulty is open here';
+  if (net) return 'Only solo wins open new maps and difficulties.';
+  if (limit < MASTER) return `Win on ${SKILL[limit]} here to open ${SKILL[limit + 1]}.`;
+  if (!customUnlocked()) return 'Win on Master to build your own arena.';
+  return beaten(map) === MASTER ? `You mastered ${MAPS[map]}.` : 'Every difficulty is open here.';
 }
 
 export function drawSkills() {

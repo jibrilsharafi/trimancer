@@ -161,10 +161,6 @@
   min-height: 36px;
   margin-top: 6px;
   padding: 4px 18px;
-  border-radius: 12px;
-  background: var(--ink);
-  color: #14110c;
-  font-weight: 800;
 }
 .own:not(.on) .edit {
   pointer-events: none;
@@ -273,5 +269,15 @@
 @media (min-width: 600px) {
   .reel {
     mask-image: linear-gradient(90deg, #0000, #000 11%, #000 89%, #0000);
+  }
+}
+/* A short card: its button goes next to the name */
+@media (max-height: 520px) and (orientation: landscape) {
+  .own .edit {
+    position: absolute;
+    right: 100px;
+    bottom: 8px;
+    margin: 0;
+    padding: 4px 14px;
   }
 }

@@ -1,7 +1,7 @@
 // In-match buttons, level menu and upgrade values.
 import * as SIM from '../sim/index.js';
 import { MAPS, PERK, pureText, ROM, SKILL, STEP, STY, ULTD, UPS, upIcon, upName } from '../core/content.js';
-import { $, esc, ic } from '../core/dom.js';
+import { $, esc, face, ic } from '../core/dom.js';
 import { me, net, w } from '../core/state.js';
 import { ultIcon } from '../core/ult-icons.js';
 import { demo } from './flow.js';
@@ -50,7 +50,7 @@ export function hud(force) {
     ? ''
     : `${left} alive${p.kills ? ` · ${p.kills} ${p.kills === 1 ? 'kill' : 'kills'}` : ''}${ping ? ` · ${ping} ms` : ''}`;
   $('lv').textContent = `Lv ${p.lvl} ▾`;
-  $('quit').textContent = w.lesson ? 'Leave the tutorial' : w.practice ? 'Back to guide' : 'Leave the match';
+  face($('quit'), w.practice && !w.lesson ? 'arrow' : 'leave', w.lesson ? 'Leave tutorial' : w.practice ? 'Back to guide' : 'Leave match');
   $('facts').innerHTML = w.practice || w.lesson
     ? `<b>${w.lesson ? 'Tutorial' : 'Practice'}</b>`
     : `<b>${esc(w.custom ? w.custom.name : MAPS[w.map])}, ${net ? 'online' : SKILL[w.skill]}</b><span>${left} of ${w.mages.length} alive, ${mmss(w.t)}</span><span>${p.kills} ${p.kills === 1 ? 'kill' : 'kills'}, ${Math.round(p.dealt)} damage</span>`;
