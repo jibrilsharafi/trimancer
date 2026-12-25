@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Trimancer balance lab</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Grenze+Gotisch:wght@700;800&display=swap">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/lab.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="F" viewBox="0 0 24 24"><path d="M13 1c1 5 7 7 7 14a8 8 0 0 1-16 0c0-4 2-6 4-9 0 3 1 4 2 5 2-3 3-6 3-10zm-1 12c-2 2-3 3-3 5a3 3 0 0 0 6 0c0-2-2-3-3-5z" fill-rule="evenodd"/></symbol>
+<symbol id="W" viewBox="0 0 24 24"><path d="M12 1c4 6 8 9 8 14a8 8 0 0 1-16 0C4 10 8 7 12 1zM8 15a5 5 0 0 0 5 5v-2a3 3 0 0 1-3-3z" fill-rule="evenodd"/></symbol>
+<symbol id="E" viewBox="0 0 24 24"><path d="M1 21 8 8l4 5 4-9 7 17zM8 12l-3 6h5z" fill-rule="evenodd"/></symbol>
+<symbol id="snd" viewBox="0 0 24 24"><path d="M2 8h5l6-5v18l-6-5H2z"/><path d="M16 8a5.500 5.500 0 0 1 0 8M18.500 5a10 10 0 0 1 0 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="nosnd" viewBox="0 0 24 24"><path d="M2 8h5l6-5v18l-6-5H2z"/><path d="M16.500 9l6 6m0-6l-6 6" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/></symbol>
+<symbol id="dmg" viewBox="0 0 24 24"><path d="M12 1l3 6 7-1-4 6 4 6-7-1-3 6-3-6-7 1 4-6-4-6 7 1z" fill-rule="evenodd"/></symbol>
+<symbol id="rate" viewBox="0 0 24 24"><path d="M14 1 4 14h6l-2 9 11-14h-7z" fill-rule="evenodd"/></symbol>
+<symbol id="range" viewBox="0 0 24 24"><path d="M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22zm0 3a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm0 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" fill-rule="evenodd"/></symbol>
+<symbol id="size" viewBox="0 0 24 24"><path d="M2 2h8L7 5l4 4-2 2-4-4-3 3zM22 22h-8l3-3-4-4 2-2 4 4 3-3z" fill-rule="evenodd"/></symbol>
+<symbol id="move" viewBox="0 0 24 24"><path d="M7 2h6v10l7 3c2 1 2 3 2 6H6zM1 6h4v2H1zM0 11h5v2H0zM1 16h4v2H1z" fill-rule="evenodd"/></symbol>
+<symbol id="hp" viewBox="0 0 24 24"><path d="M12 22C3 15 1 11 1 7.500a5.500 5.500 0 0 1 11-2 5.500 5.500 0 0 1 11 2C23 11 21 15 12 22z" fill-rule="evenodd"/></symbol>
+</svg>
+<header><h1>Balance lab</h1><nav><a class="btn" id="play" href="index.html" target="trimancer-game">Play</a><button class="btn" id="export" type="button">Export single HTML</button></nav></header>
+<main>
+<form id="settings">
+<label><span>Matches</span><input id="matches" type="number" min="2" max="5000" value="100"></label>
+<label><span>Map</span><select id="map"></select></label>
+<label><span>Difficulty</span><select id="skill"></select></label>
+<label><span>Mages start with</span><select id="start"><option value="3">Full spell</option><option value="4">Spell + ultimate</option><option value="1">One element</option><option value="game">As in the game</option></select></label>
+<label><span>First seed</span><input id="seed" type="number" value="1"></label>
+<button class="btn main" id="run">Run matches</button>
+<progress id="bar" hidden></progress>
+<p id="status" role="status"></p>
+<h2>Numbers <small id="count"></small></h2>
+<div id="tuning"></div>
+<div class="pair"><button class="btn" id="copy" type="button">Copy changes</button><button class="btn" id="reset" type="button">Reset</button></div>
+</form>
+<section>
+<nav id="tabs" aria-label="Results"></nav>
+<p id="empty">Run some matches to see who wins. Change a number on the left to compare it with the current game.</p>
+<div id="results" hidden><div id="tiles"></div><div id="chart"></div><div id="table"></div></div>
+</section>
+</main>
+<script src="https://cdn.plot.ly/plotly-cartesian-2.35.2.min.js"></script>
+<script type="module" src="js/lab/main.js"></script>
+</body>
+</html>
