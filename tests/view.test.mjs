@@ -9,6 +9,6 @@ test('every screen shows the same square metres of ground', () => {
   for (const [width, height] of screens) {
     const seen = ground(viewDistance(TH, width / height), TH, width / height);
     assert.ok(Math.abs(seen.area - GROUND) < 0.01, `${width}x${height}: ${seen.area}`);
-    assert.ok(Math.min(seen.ahead, seen.behind, seen.side) > 10, `${width}x${height} is too narrow on one side`);
+    assert.ok(Math.min(seen.ahead, seen.behind, seen.side) > 8.5, `${width}x${height} is too narrow on one side`);
   }
 });

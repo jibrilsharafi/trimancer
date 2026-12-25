@@ -1,6 +1,6 @@
 // How far the camera is. Every screen shows the same square metres of ground, only in its own shape:
 // a phone upright sees farther ahead, one on its side sees farther to the sides.
-export const GROUND = 1600; // square metres on screen, before the Range upgrades
+export const GROUND = 1200; // square metres on screen, before the Range upgrades
 export const TILT = { up: 0.86, back: 0.51 }; // where the camera is, for each metre of distance
 
 /** The ground on screen from this distance, in metres from the point the camera looks at. th: tangent of half its angle. */
