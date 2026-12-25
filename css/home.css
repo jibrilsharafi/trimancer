@@ -121,6 +121,47 @@
   padding: 8px 2px;
   font-size: 16px;
 }
+#home .home-actions {
+  grid-template-columns: 1fr auto;
+  margin-top: 0;
+}
+#toLobby {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  align-content: center;
+  justify-content: center;
+  gap: 0 8px;
+  line-height: 1.2;
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+#toLobby b {
+  color: var(--gold);
+  font-size: 19px;
+  font-weight: 800;
+}
+#toLobby span {
+  font-weight: 500;
+}
+#home #toBook {
+  padding: 8px 20px;
+}
+/* Between two ways to play */
+.or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 6px 0;
+  color: var(--dim);
+  line-height: 1.2;
+}
+.or::before,
+.or::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
 @media (max-height: 640px) {
   #home .trio span {
     display: none;
@@ -153,9 +194,15 @@
     margin: auto 0;
   }
   #home .map {
-    height: 104px;
+    height: 98px;
+  }
+  #home .or {
+    display: none;
+  }
+  #home .home-actions {
+    margin-top: 10px;
   }
   #home .dots {
-    padding: 5px 0;
+    padding: 0;
   }
 }
