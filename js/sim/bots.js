@@ -9,7 +9,12 @@ import { cnt, main, ptype, spell } from './rules.js';
    Only the brain changes with k (0 clumsy, 1 expert): reaction time, aim, dodging, choices. */
 export function botPick(w, m) {
   const k = m.ai.k,
-    o = m.offer;
+    o = m.offer,
+    build = m.ai.build; // set by the balance lab only: the elements and favorite upgrade to go for
+  if (build) {
+    const i = o.indexOf(ptype(m) === 'el' ? build.picks[m.picks.length] : build.up);
+    if (i >= 0) return i;
+  }
   if (rnd(w) > k) return (rnd(w) * o.length) | 0;
   const a = main(m),
     p = m.picks;
