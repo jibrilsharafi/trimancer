@@ -1,4 +1,6 @@
 // Builds the 3D objects of a match from its world state.
+import { ROBES } from '../core/content.js';
+import { save } from '../core/save.js';
 import { me, meId, mode, w } from '../core/state.js';
 import { dress, style } from './gear.js';
 import { R3 } from './scene.js';
@@ -193,11 +195,13 @@ export function buildWorld() {
   });
   for (const s of R3.sh) s.c.matrixAutoUpdate = true;
   for (const m of w.mages) {
-    const k = m.id === meId && mode !== 'demo' ? 0 : 1 + (m.id % 9),
+    const mine = m.id === meId && mode !== 'demo',
+      k = mine ? 0 : 1 + (m.id % 9),
+      color = m.dummy ? 0xb98d5a : (mine ? ROBES[save.robe]?.[1] : null) ?? COL[k],
       g = new T.Group(),
       b = new T.Group(),
-      c = P(m.dummy ? 0xb98d5a : COL[k]),
-      h = P(m.dummy ? 0x8a6238 : new T.Color(COL[k]).multiplyScalar(0.72).getHex());
+      c = P(color),
+      h = P(m.dummy ? 0x8a6238 : new T.Color(color).multiplyScalar(0.72).getHex());
     const sh = add(g, G.disc, M.sh, 0.12, 0.05, 0.1);
     g.add(b);
     add(b, G.robe, c, 0, 0.68, 0);
@@ -210,7 +214,8 @@ export function buildWorld() {
     const tp = add(b, G.tip, h, 0, 2.82, -0.34);
     tp.rotation.x = -0.95;
     const st = add(b, G.staff, M.wood, 0.72, 1, 0.22);
-    if (!m.dummy) style(m.id, { b, brim: br, hat: ht, tip: tp, beard: be, add, color: COL[k] });
+    const look = mine ? ([0, 2, 1][save.hat] ?? 0) : m.id;
+    if (!m.dummy) style(look, { b, brim: br, hat: ht, tip: tp, beard: be, add, color });
     const orb = add(b, G.orb, M.o[m.picks[0]], 0.72, 2.08, 0.22),
       fz = add(g, G.box, M.block, 0, 1.4, 0);
     fz.scale.set(1.9, 2.9, 1.9);
@@ -218,6 +223,19 @@ export function buildWorld() {
     const mini = [0, 1, 2, 3].map(() => add(g, G.mini, M.o.F, 0, 1, 0));
     world.add(g);
     const o = { g, b, orb, mini, fz, sh, ph: m.id * 2, rank: 0, staff: st, hat: ht, tip: tp, brim: br };
+    if (mine && ['wisp', 'ember'].includes(save.pet)) {
+      const tone = save.pet === 'wisp' ? 0x90eeff : 0xff9659;
+      o.pet = new T.Group();
+      const body = add(o.pet, G.gem, P(tone, { emissive: tone, emissiveIntensity: 0.38 }), 0, 0, 0);
+      body.scale.set(0.85, 1.15, 0.85);
+      for (const x of [-0.16, 0.16]) {
+        add(o.pet, G.mini, P(0x10232e), x, 0.045, 0.25).scale.setScalar(0.34);
+      }
+      const glow = new T.Sprite(R3.glow(tone));
+      glow.scale.setScalar(1.7);
+      o.pet.add(glow);
+      g.add(o.pet);
+    }
     if (!m.dummy) dress(o, m.lvl);
     R3.mages.push(o);
   }

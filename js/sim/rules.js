@@ -32,9 +32,11 @@ export function offer(w, m) {
   // upgrades lean toward the style you are building
   if (ptype(m) === 'el') return ['F', 'W', 'E'];
   const f = FAV[main(m)],
+    favored = m.focus < 2 ? ['dmg', 'rate', 'size'] : m.focus > 2 ? ['hp', 'move', 'style'] : [],
+    weight = Math.abs((m.focus ?? 2) - 2),
     a = Object.keys(TUNE.up)
       .filter(k => (m.up[k] || 0) < MAXUP)
-      .flatMap(k => (k === 'style' || f.includes(k) ? [k, k] : [k])),
+      .flatMap(k => Array(1 + Number(k === 'style' || f.includes(k)) + (favored.includes(k) ? weight : 0)).fill(k)),
     o = [];
   while (o.length < 3 && a.length) {
     const k = a.splice((rnd(w) * a.length) | 0, 1)[0];

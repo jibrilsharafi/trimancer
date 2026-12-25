@@ -1,5 +1,6 @@
 // Touch, mouse and keyboard: drag to walk, Cast fires where you are walking.
 import { $ } from '../core/dom.js';
+import { save } from '../core/save.js';
 import {
   castAsk,
   castOn,
@@ -19,7 +20,18 @@ import { choose } from './picks.js';
 
 const gl = $('gl');
 const RAD = 42;
-export const padHome = () => [86, innerHeight - 112];
+export const BINDINGS = { Space: 'Space', KeyQ: 'Q', KeyE: 'E', KeyR: 'R', KeyF: 'F', ShiftLeft: 'Left Shift', Enter: 'Enter' };
+export const castKey = () => Object.hasOwn(BINDINGS, save.castKey) ? save.castKey : 'Space';
+export const ultKey = () => {
+  if (Object.hasOwn(BINDINGS, save.ultKey) && save.ultKey !== castKey()) return save.ultKey;
+  return castKey() === 'KeyQ' ? 'Space' : 'KeyQ';
+};
+export const padHome = () => [save.swapTouch ? innerWidth - 86 : 86, innerHeight - 112];
+export const refreshControls = () => {
+  document.body.classList.toggle('swap-touch', !!save.swapTouch);
+  $('cast').title = `Cast spell (${BINDINGS[castKey()]})`;
+  $('ult').title = `Cast ultimate (${BINDINGS[ultKey()]})`;
+};
 let castId = null;
 const freeStick = () => {
   stick.on = false;
@@ -29,6 +41,8 @@ const freeStick = () => {
 export const drop = () => {
   freeStick();
   setCastOn(false);
+  setCastAsk(false);
+  setUltAsk(0);
   castId = null;
 };
 
@@ -59,7 +73,7 @@ export function input() {
     z *= q;
   }
   const p = me(),
-    fire = castOn || !!keys.Space || castAsk;
+    fire = castOn || !!keys[castKey()] || castAsk;
   if (p.cd <= 0 || p.cd > 0.35) setCastAsk(false); // a tap just before ready still counts
   if (p.ucd > 0) setUltAsk(0);
   else if (ultAsk > 0) setUltAsk(ultAsk - 0.017);
@@ -69,13 +83,12 @@ export function input() {
 }
 
 export function initInput() {
-  // The pad is born under your thumb, anywhere on the left. A few pixels are enough to walk.
-  // The lower right corner around the button also casts, so a near miss still counts.
+  refreshControls();
   gl.addEventListener('pointerdown', e => {
-    if (mode === 'demo') return;
+    if (mode === 'demo' || $('hud').hidden) return;
     const W = innerWidth,
       H = innerHeight;
-    if (e.clientX > W * 0.6) {
+    if (save.swapTouch ? e.clientX < W * 0.4 : e.clientX > W * 0.6) {
       if (e.clientY > H * 0.6) {
         setCastOn(setCastAsk(true));
         castId = e.pointerId;
@@ -111,14 +124,17 @@ export function initInput() {
     setUltAsk(1.2);
   });
   addEventListener('keydown', e => {
-    if (e.repeat || e.target.tagName === 'INPUT') return;
+    if (e.repeat || e.target.closest?.('input, select, textarea, button')) return;
     keys[e.code] = 1;
-    if (mode !== 'demo' && $('book').hidden) {
-      if (e.code === 'Space') {
+    if (mode !== 'demo' && !$('hud').hidden) {
+      if (e.code === castKey()) {
         e.preventDefault();
         setCastAsk(true);
       }
-      if (e.code === 'KeyQ') setUltAsk(1.2);
+      if (e.code === ultKey()) {
+        e.preventDefault();
+        setUltAsk(1.2);
+      }
       if (/^Digit[123]$/.test(e.code)) choose(+e.code[5] - 1);
     }
   });

@@ -3,7 +3,7 @@ import * as SIM from './sim/index.js';
 import { initAudio } from './core/audio.js';
 import { $, show } from './core/dom.js';
 import { label } from './core/label.js';
-import { save } from './core/save.js';
+import { selectedMap, tapRage } from './core/progress.js';
 import {
   ended,
   me,
@@ -29,12 +29,16 @@ import { initScene } from './render/scene.js';
 import { pace, resize } from './render/viewport.js';
 import { buildWorld } from './render/world.js';
 import { demo, initHome, play, practice } from './ui/flow.js';
+import { initCustom } from './ui/custom.js';
 import { initGuide } from './ui/guide.js';
+import { initHistory } from './ui/history.js';
 import { hud, initHud } from './ui/hud.js';
 import { initInput, input } from './ui/input.js';
-import { initMaps } from './ui/maps.js';
+import { drawMaps, initMaps } from './ui/maps.js';
 import { askPick, initPicks, setShown } from './ui/picks.js';
 import { finishMatch, initResults, showDeath } from './ui/results.js';
+import { initProfile } from './ui/profile.js';
+import { initTutorial } from './ui/tutorial.js';
 import { hideTip, initMute, setTipT, setToastT, tipT, toastT } from './ui/widgets.js';
 
 let prev = 0;
@@ -83,7 +87,7 @@ function frame(ms) {
     setWait(wait + dt);
     if (wait > 3) {
       setWait(0);
-      setWorld(SIM.create({ seed: setSeed(seed + 1), map: save.map | 0 }));
+      setWorld(SIM.create({ seed: setSeed(seed + 1), map: selectedMap() }));
       buildWorld();
     }
   }
@@ -153,7 +157,17 @@ initHud();
 initPicks();
 initResults();
 initGuide();
+initHistory();
 initLobby();
+initTutorial();
+initProfile();
+initCustom();
 initWake();
+$('rage').onclick = () => {
+  if (!tapRage()) return;
+  drawMaps();
+  $('rageStatus').hidden = false;
+  $('rageStatus').textContent = 'All maps, difficulties and custom games unlocked.';
+};
 if (hot && hot.snapshot) hot.snapshot(() => (mode === 'demo' || net || w.over ? {} : { v: 10, mode, w }));
 hot && hot.ready ? hot.ready(boot) : boot(hot && hot.data);

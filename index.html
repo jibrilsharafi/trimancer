@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="css/lobby.css">
 <link rel="stylesheet" href="css/results.css">
 <link rel="stylesheet" href="css/guide.css">
+<link rel="stylesheet" href="css/prepare.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -33,11 +34,61 @@
 <canvas id="gl"></canvas><canvas id="fx"></canvas>
 
 <section id="home" class="screen">
-<button class="mute" id="mute"></button><header><h1>Wizard Rage</h1><p id="tag">100 mages, one storm. You cast where you walk.</p></header>
-<div class="low"><div class="maps" role="group" aria-label="Map"></div><div class="maps skill" role="group" aria-label="Difficulty"></div><p>Choose your first element to start</p>
-<div class="trio" id="first"></div><div class="row" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:8px"><button class="plain" style="padding:8px 4px" id="toBook">Guide</button><button class="plain" style="padding:8px 4px" id="toRuns">My runs</button><button class="plain" style="padding:8px 4px" id="toLobby">Friends</button></div>
+<button class="mute" id="mute"></button><header><h1>Wizard <button id="rage" type="button">Rage</button></h1><p id="tag">100 mages, one storm. You cast where you walk.</p><p id="rageStatus" role="status" hidden></p></header>
+<div class="low"><div class="maps" role="group" aria-label="Map"></div><div class="maps skill" role="group" aria-label="Difficulty"></div><p>Choose your first element</p>
+<div class="trio" id="first"></div><nav class="home-actions" aria-label="Home">
+<button class="plain" id="toBook">Guide</button><button class="plain" id="toRuns">My runs</button><button class="plain" id="toLobby">Friends</button><button class="plain" id="toSettings">Settings</button><button class="plain" id="toAccount">My account</button><button class="plain" id="toCustom">Custom game</button>
+</nav>
 </div>
 </section>
+
+<section id="settings" class="screen page" hidden><div class="in">
+<header><h2>Settings</h2><button class="plain" data-home>Back</button></header>
+<label class="setting"><span><b>Swap touch controls</b><small>Move on the right, cast on the left.</small></span><input id="swapTouch" type="checkbox"></label>
+<label class="setting" for="castKey">Cast spell<select id="castKey"></select></label>
+<label class="setting" for="ultKey">Cast ultimate<select id="ultKey"></select></label>
+<button class="plain" id="replayTutorial">Replay tutorial</button>
+</div></section>
+<section id="account" class="screen page" hidden><div class="in">
+<header><h2>My account</h2><button class="plain" data-home>Back</button></header>
+<p>Your mage and progress are saved in this browser.</p>
+<label class="setting" for="profileName">Mage name<input id="profileName" maxlength="12" placeholder="Mage" autocomplete="off"></label>
+<label class="setting" for="robe">Robe color<select id="robe"></select></label>
+<label class="setting" for="hat">Hat shape<select id="hat"><option value="0">Classic</option><option value="1">Tall</option><option value="2">Wide</option></select></label>
+<label class="setting" for="pet">Companion<select id="pet"><option value="">None</option><option value="wisp">Wisp</option><option value="ember">Ember</option></select></label>
+<div id="profileStats" class="st"></div>
+</div></section>
+<section id="runs" class="screen page" hidden><div class="in">
+<header><h2>My runs</h2><button class="plain" data-home>Back</button></header>
+<div id="runsBody" class="wiki"></div>
+</div></section>
+<section id="tutorial" class="screen page" hidden><div class="in">
+<header><h2>Tutorial</h2><span id="lessonCount"></span></header>
+<div id="lesson" class="lesson" aria-live="polite"></div>
+<div class="row"><button class="plain" id="lessonBack">Previous</button><button class="plain" id="lessonNext">Next</button></div>
+</div></section>
+<section id="setup" class="screen page" hidden><div class="in">
+<header><h2>Before the match</h2><button class="plain" id="setupBack">Back</button></header>
+<p id="setupArena"></p>
+<label class="focus-label" for="focus">Upgrade focus <output id="focusName" for="focus"></output></label>
+<input class="focus-slider" id="focus" type="range" min="0" max="4" value="2">
+<div class="focus-scale"><span>Offense</span><span>Survival</span></div>
+<p class="focus-info">Changes which upgrades appear more often.</p>
+<button class="big" id="startMatch">Enter the arena</button>
+</div></section>
+<section id="custom" class="screen page" hidden><div class="in">
+<header><h2>Custom game</h2><button class="plain" data-home>Back</button></header>
+<p id="customLocked">Win a solo match on Master to unlock custom games.</p>
+<div id="customTools" hidden>
+<label class="setting" for="arenaName">Arena name<input id="arenaName" maxlength="24"></label>
+<label class="setting" for="arenaMages">Mages<select id="arenaMages"><option>12</option><option>16</option><option>24</option><option>32</option></select></label>
+<label class="setting" for="brush">Paint tile<select id="brush"></select></label>
+<div id="mapGrid" aria-label="Arena tiles" role="group"></div>
+<p class="focus-info">The shrine stays in the center. Click or tap a tile to paint it.</p>
+<div class="row custom-actions"><button class="plain" id="clearMap">Clear tiles</button><button class="plain" id="customFriends">With friends</button></div>
+<p>Choose your element for a solo match</p><div id="customFirst" class="trio"></div>
+</div>
+</div></section>
 
 <section id="hud" class="screen" hidden>
 <div id="bar"><button id="lv" aria-expanded="false" aria-controls="menu">Lv 1</button><span id="alive"></span><button id="back" hidden>Back to guide</button><button id="gear" aria-label="Menu" aria-expanded="false" aria-controls="opts"><svg class="i" aria-hidden="true"><use href="#bars"/></svg></button></div>
@@ -52,7 +103,7 @@
 <section id="pick" class="screen" hidden><div class="low"><h2 id="pickT" role="status"></h2><div class="trio" id="next"></div></div></section>
 <section id="lobby" class="screen" hidden><div class="low"><h2>Play with friends</h2>
 <div id="lobOut"><label for="nick">Your name</label><input id="nick" maxlength="12" autocomplete="off" placeholder="Mage"><button class="big" id="mkRoom">Create a game</button><label for="code">Or type a friend's code</label><div class="row"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="LUPO"><button class="plain" id="joinRoom">Join</button></div></div>
-<div id="lobIn" hidden><p style="margin:0">Game code</p><b id="bigCode"></b><button class="plain" id="invite" style="width:100%">Send the invite link</button><ul id="who"></ul><div class="maps" role="group" aria-label="Map"></div><div class="maps skill" role="group" aria-label="Difficulty"></div><div class="trio" id="elTrio"></div><button class="big" id="goNet">Start the match</button><p id="lobWait"></p></div>
+<div id="lobIn" hidden><p style="margin:0">Game code</p><b id="bigCode"></b><button class="plain" id="invite" style="width:100%">Send the invite link</button><ul id="who"></ul><label class="setting" id="hostCustom" hidden>Use my arena<input id="useCustom" type="checkbox"></label><p id="lobbyArena" hidden></p><div class="maps" role="group" aria-label="Map"></div><div class="maps skill" role="group" aria-label="Difficulty"></div><div class="trio" id="elTrio"></div><label class="focus-label" for="lobbyFocus">Upgrade focus <output id="lobbyFocusName" for="lobbyFocus"></output></label><input class="focus-slider" id="lobbyFocus" type="range" min="0" max="4" value="2"><button class="big" id="goNet">Start the match</button><p id="lobWait"></p></div>
 <p id="lobMsg" role="status"></p><button class="plain" id="lobBack" style="width:100%">Back to home</button></div></section>
 <section id="dead" class="screen" hidden><div class="low"><h2>You died</h2><p id="deadBy"></p><div id="deadS"></div><ul id="deadL" aria-label="Damage you took in your last seconds"></ul><button class="big" id="deadGo"></button><button class="plain" id="deadEye" style="width:100%;margin-top:10px">Watch</button></div></section>
 <section id="watch" class="screen" hidden><div class="low"><div class="row"><span id="watchT"></span><button class="plain" id="watchX">Back</button></div></div></section>

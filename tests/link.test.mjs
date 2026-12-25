@@ -71,19 +71,22 @@ test('host and guests share values, and the host passes them on', async t => {
   t.after(() => [a, b, host].forEach(r => r.leave()));
   const idA = a.peers().find(p => p.sameTab).peer;
   host.presence({ r: 'h', mp: 2 });
-  a.presence({ nm: 'Ada', r: 'h', i: [1] });
+  a.presence({ nm: 'Ada', r: 'h', focus: 4, i: [1] });
   await settle();
   assert.equal(value(b, 'host').mp, 2);
   assert.equal(value(b, idA).nm, 'Ada');
   assert.equal(value(host, idA).r, 'c', 'a guest cannot claim to be the host');
+  assert.equal(value(host, idA).focus, 4);
   assert.deepEqual(value(host, idA).i, [1]);
   assert.equal(value(b, idA).i, undefined, 'inputs go to the host only');
   host.presence({ s: 'snapshot 1' });
   await settle();
   assert.equal(value(a, 'host').s, 'snapshot 1');
-  host.presence({ g: { id: 7 }, s: null });
+  const game = { id: 7, skill: 3, custom: { name: 'Courtyard at dusk', grid: '.'.repeat(49), mages: 16 } };
+  host.presence({ g: game, s: null });
   await settle();
   assert.equal(value(a, 'host').s, null, 'a new match clears the old snapshot');
+  assert.deepEqual(value(a, 'host').g, game);
 });
 
 test('a fourth guest is refused, and a place opens when one leaves', async t => {

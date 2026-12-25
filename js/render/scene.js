@@ -280,10 +280,9 @@ export function initScene() {
   );
   wall.position.y = 1.7;
   sc.add(wall);
-  const mine = new T.Mesh(
-    new T.RingGeometry(0.82, 0.98, 24).rotateX(-Math.PI / 2),
-    B(0xffe08a, { transparent: true, opacity: 0.95, depthWrite: false }),
-  );
+  const arrow = new T.BufferGeometry();
+  arrow.setAttribute('position', new T.Float32BufferAttribute([-0.42, 0, 1.65, 0, 0, 2.45, 0.42, 0, 1.65], 3));
+  const mine = new T.Mesh(arrow, B(0xffe08a, { depthWrite: false, side: T.DoubleSide }));
   mine.position.y = 0.07;
   sc.add(mine);
   const world = new T.Group();

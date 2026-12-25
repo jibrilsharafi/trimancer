@@ -2,6 +2,7 @@
 import { country } from '../core/country.js';
 import { label } from '../core/label.js';
 import { $, ic, show } from '../core/dom.js';
+import { customUnlocked, selectedMap } from '../core/progress.js';
 import { save, store } from '../core/save.js';
 import { mode, net, setMeId, setNet, w } from '../core/state.js';
 import { cleanMap, cleanName } from './codec.js';
@@ -10,8 +11,10 @@ import { hostStart, joinMatch } from './match.js';
 import { openRoom } from './link.js';
 import { myPeer, seen } from './room.js';
 import { keepAwake } from './wake.js';
-import { demo } from '../ui/flow.js';
+import { cleanCustom, cleanFocus, CUSTOM_BASE, EMPTY_GRID } from '../sim/custom.js';
+import { demo, drawFocus } from '../ui/flow.js';
 import { drawMaps, mapNow } from '../ui/maps.js';
+import { beforeMatch } from '../ui/tutorial.js';
 import { trio } from '../ui/widgets.js';
 
 const lobMsg = t => {
@@ -25,6 +28,15 @@ const TROUBLE = {
   blocked: 'The two phones could not connect. Turn off any VPN, or try with both on the same Wi-Fi.',
 };
 let attempt = 0; // goes up when the player gives up waiting
+let wantsCustom = false;
+const hostArena = () => wantsCustom && customUnlocked()
+  ? cleanCustom(save.customArena) || cleanCustom({ grid: EMPTY_GRID })
+  : null;
+
+function publishArena() {
+  const arena = net.custom;
+  net.rm.presence({ mp: arena ? CUSTOM_BASE : selectedMap(), customName: arena?.name || '' });
+}
 
 const newCode = () => {
   const c = 'BCDFLMNPRSTV',
@@ -63,6 +75,7 @@ async function enter(joining) {
       rm,
       code,
       host,
+      custom: host ? hostArena() : null,
       el: 'F',
       nm,
       hp: null,
@@ -83,10 +96,10 @@ async function enter(joining) {
     });
     keepAwake(true);
     lobMsg('');
-    rm.presence(
-      host ? { r: 'h', nm, el: 'F', cc: country(), mp: save.map | 0 } : { r: 'c', nm, el: 'F', cc: country() },
-    );
+    rm.presence({ r: host ? 'h' : 'c', nm, el: 'F', cc: country(), focus: cleanFocus(save.focus) });
+    if (host) publishArena();
     rm.onPeers(onPeers, () => dropNet('The connection to the host ended.'));
+    drawFocus('lobbyFocus', save.focus);
     renderLobby();
   } catch (e) {
     if (mine === attempt) lobMsg(TROUBLE[e.code] || 'Could not open the game. Try again in a moment.');
@@ -119,6 +132,7 @@ function onPeers() {
     if (h) {
       net.hp = h.peer;
       net.mp = cleanMap(h.presence.mp);
+      net.customName = typeof h.presence.customName === 'string' ? h.presence.customName.slice(0, 24) : '';
       const g = h.presence.g;
       if (g && g.id && g.id !== net.gid && Array.isArray(g.ps)) {
         const i = g.ps.findIndex(q => q && q[0] === myPeer());
@@ -156,10 +170,18 @@ export function renderLobby() {
     h,
     busy,
     mapNow(),
+    net.custom?.name,
+    net.customName,
   ]);
   if (k === lobKey) return;
   lobKey = k;
   drawMaps();
+  const customName = net.host ? net.custom?.name : net.customName;
+  $('hostCustom').hidden = !(net.host && customUnlocked());
+  $('useCustom').checked = !!net.custom;
+  $('lobbyArena').hidden = !customName;
+  $('lobbyArena').textContent = customName ? `Custom arena · ${customName}` : '';
+  $('lobIn').querySelector('.map-browser').hidden = !!customName;
   $('bigCode').textContent = net.code;
   const ul = $('who');
   ul.textContent = '';
@@ -203,7 +225,10 @@ const doJoin = () => {
     lobMsg('The code has four letters.');
     return;
   }
-  enter(c);
+  beforeMatch(() => {
+    show('lobby');
+    enter(c);
+  });
 };
 
 async function invite() {
@@ -229,14 +254,33 @@ export function openInvite() {
   lobMsg('Type your name and tap Join.');
 }
 
+export function openLobby(custom = false) {
+  wantsCustom = custom;
+  show('lobby');
+  renderLobby();
+  lobMsg('');
+}
+
 export function initLobby() {
   $('nick').value = save.nick || '';
-  $('toLobby').onclick = () => {
+  $('toLobby').onclick = () => openLobby();
+  $('mkRoom').onclick = () => beforeMatch(() => {
     show('lobby');
+    enter();
+  });
+  $('useCustom').onchange = () => {
+    wantsCustom = $('useCustom').checked;
+    if (!net?.host) return;
+    net.custom = hostArena();
+    publishArena();
     renderLobby();
-    lobMsg('');
   };
-  $('mkRoom').onclick = () => enter();
+  $('lobbyFocus').oninput = () => {
+    save.focus = cleanFocus(Number($('lobbyFocus').value));
+    store();
+    drawFocus('lobbyFocus', save.focus);
+    if (net) net.rm.presence({ focus: save.focus });
+  };
   $('invite').onclick = invite;
   // A link only helps when friends can open this page too
   $('invite').hidden = !location.protocol.startsWith('http') || ['localhost', '127.0.0.1'].includes(location.hostname);

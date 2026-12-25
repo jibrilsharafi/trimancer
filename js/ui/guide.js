@@ -1,12 +1,11 @@
-// Guide: spell builder, reference tabs and past runs.
+// Guide: spell builder and reference tabs.
 import * as SIM from '../sim/index.js';
-import { EL, MAPS, SKILL, ULTD, describe } from '../core/content.js';
+import { EL, ULTD, describe } from '../core/content.js';
 import { $, ic, show } from '../core/dom.js';
 import { save } from '../core/save.js';
 import { mode } from '../core/state.js';
 import { demo, practice } from './flow.js';
 import { tree } from './tree.js';
-import { mmss } from './widgets.js';
 
 let sel = 'FWEE'; // the spell, then the element that decides the ultimate
 
@@ -20,11 +19,10 @@ function book() {
   $('selD').textContent = `${describe(three)}\n4. Ultimate, ${SIM.ULT[ult]}: ${ULTD[ult]}.`;
 }
 
-const TABS = ['Spells', 'Styles', 'Upgrades', 'Ultimates', 'World', 'My runs'];
+const TABS = ['Spells', 'Styles', 'Upgrades', 'Ultimates', 'World'];
 let tab = 0;
 const D = x => Math.round(x * SIM.TUNE.power);
 const dl = a => `<dl>${a.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
-const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
 const WIKI = {
   1: () =>
@@ -130,39 +128,6 @@ const WIKI = {
       ['Jump pads', 'Throw you far; nothing can hit you in the air'],
     ]) +
     `<h3>Rivals</h3><p>Bots have your exact body: same health, speed, turning and spells. Difficulty only changes how well they think: how fast they react, how far ahead they aim, what they dodge and when they run.</p>`,
-  5: () => {
-    const R = save.runs;
-    if (!R.length) return '<p>No matches yet. Every match you finish shows up here, saved on this phone only.</p>';
-    const av = f => R.reduce((a, q) => a + f(q), 0) / R.length;
-    return (
-      `<div class="st">${[
-        [R.length, 'matches'],
-        [save.wins, 'wins'],
-        [Math.min(...R.map(q => q.pl)), 'best place'],
-        [Math.max(...R.map(q => q.k)), 'most kills'],
-      ]
-        .map(([a, b]) => `<div><b>${a}</b>${b}</div>`)
-        .join('')}</div><h3>By first element</h3>` +
-      dl(
-        [...'FWE'].map(e => {
-          const l = R.filter(q => q.pk[0] === e);
-          return [
-            `<span style="display:flex;gap:6px;align-items:center">${ic(e)}${EL[e]}</span>`,
-            l.length
-              ? `${l.length} played, average place ${Math.round(l.reduce((a, q) => a + q.pl, 0) / l.length)}, ${(l.reduce((a, q) => a + q.k, 0) / l.length).toFixed(1)} kills`
-              : 'Not played yet',
-          ];
-        }),
-      ) +
-      `<h3>Last matches</h3>` +
-      R.slice(0, 30)
-        .map(
-          q =>
-            `<div class="run"><b>${q.pl}/${q.of}</b><span>${[...q.pk].map(ic).join('')} ${SIM.NAMES[q.pk.slice(0, 3)] || 'Unfinished spell'}, level ${q.lv}</span><span>${q.k} ${q.k === 1 ? 'kill' : 'kills'}, ${q.dd} damage, ${mmss(q.t)}. ${MAPS[q.mp] || ''}, ${q.sk < 0 ? 'with friends' : SKILL[q.sk]}${q.by ? `. Lost to ${esc(q.by)}` : ''}</span></div>`,
-        )
-        .join('')
-    );
-  },
 };
 
 function wiki() {
@@ -219,7 +184,6 @@ export function initGuide() {
   };
   $('back').onclick = () => openBook();
   $('toBook').onclick = () => openBook(0);
-  $('toRuns').onclick = () => openBook(5);
   $('try').onclick = () => practice(sel);
   $('closeBook').onclick = () => show('home');
 }

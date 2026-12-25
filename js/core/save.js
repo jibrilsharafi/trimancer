@@ -10,5 +10,5 @@ export const store = () => {
     localStorage.setItem(KEY, JSON.stringify(save));
   } catch {}
 };
-if (save.skill === undefined) save.skill = 1;
+if (save.skill === undefined) save.skill = 0;
 if (!Array.isArray(save.runs)) save.runs = [];

@@ -132,3 +132,7 @@ export const describe = p =>
 
 export const MAPS = SIM.ARENA.map(a => a.name);
 export const SKILL = ['Easy', 'Normal', 'Hard', 'Master'];
+
+export const ROBES = [
+  ['Original', null], ['Plum', 0x9b62d5], ['Forest', 0x58ab75], ['Ember', 0xc76847], ['Glacier', 0x569dcc],
+];

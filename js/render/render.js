@@ -56,6 +56,10 @@ export function render(dt, now) {
     o.b.rotation.y += d * Math.min(1, dt * 16);
     o.b.position.y = y + Math.abs(Math.sin(o.ph)) * (mv > 0.5 ? 0.18 : 0.04);
     o.b.rotation.z = mv > 0.5 ? Math.sin(o.ph) * 0.07 : 0;
+    if (o.pet) {
+      o.pet.position.set(-m.fx * 1.7 + m.fz * 1.3, y + 1.45 + Math.sin(now * 4) * 0.25, -m.fz * 1.7 - m.fx * 1.3);
+      o.pet.rotation.y = o.b.rotation.y;
+    }
     if (!m.dummy && dress(o, m.lvl) && !y) {
       flash(m.x, 1.6, m.z, 7, 0xffd35a, 0.5);
       burst(m.x, 1.4, m.z, 22, 0xffd35a, 7, 0.26, 0.9, 1);
@@ -257,7 +261,10 @@ export function render(dt, now) {
   R3.wall.scale.set(w.ring, 1, w.ring);
   R3.storm.visible = R3.wall.visible = !w.practice;
   R3.mine.visible = !!(p && p.alive);
-  if (p) R3.mine.position.set(p.x, 0.07, p.z);
+  if (p) {
+    R3.mine.position.set(p.x, 0.07, p.z);
+    R3.mine.rotation.y = Math.atan2(p.fx, p.fz);
+  }
   ren.render(sc, cam);
   overlay(dt, W, H);
 }

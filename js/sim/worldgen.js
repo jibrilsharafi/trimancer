@@ -1,6 +1,7 @@
 // Builds a new match: walls, rivers, rocks, pads and mages.
 import { biome, hitWall, inside } from './arena.js';
 import { ARENA, BOTS } from './constants.js';
+import { cleanCustom, cleanFocus, CUSTOM_BASE, placeTiles } from './custom.js';
 import { H, rnd } from './math.js';
 import { gem, heart } from './pickups.js';
 import { pickOf } from './rules.js';
@@ -124,12 +125,17 @@ function rivers(w) {
 export function create({
   seed = 1,
   map = 0,
-  mages = ARENA[map].mages,
+  mages,
   skill = 1,
   player = '',
   practice = false,
   humans = null,
+  custom = null,
+  focuses = [],
 } = {}) {
+  custom = practice ? null : cleanCustom(custom);
+  if (custom) map = CUSTOM_BASE;
+  mages = custom ? custom.mages : mages ?? ARENA[map].mages;
   const hs = humans || (player ? [player] : []);
   const w = {
     seed,
@@ -151,6 +157,7 @@ export function create({
     ev: [],
     over: false,
   };
+  if (custom) w.custom = custom;
   const A = ARENA[map],
     near = Math.min(1, A.hx / 77), // small maps keep less room free around the center
     spot = (min, g = 6) => {
@@ -188,15 +195,16 @@ export function create({
     put('ice', 'W', 3, 9, 12);
     put('ice', 'W', 6, 4, 6.5);
   }
-  put('bush', '', A.bush, 2.1, 3);
-  for (let k = 0, c = 0; k < 200 && c < A.pads; k++) {
+  if (custom) placeTiles(w, custom.grid);
+  else put('bush', '', A.bush, 2.1, 3);
+  for (let k = 0, c = 0; !custom && k < 200 && c < A.pads; k++) {
     const p = spot((map ? 12 : 22) * near, 14 * near);
     if (!free(p.x, p.z, 3)) continue;
     const a = Math.atan2(-p.z, -p.x) + (rnd(w) - 0.5) * 2.4;
     w.pads.push({ ...p, dx: Math.cos(a), dz: Math.sin(a) });
     c++;
   }
-  if (!practice) layout(w, spot, free);
+  if (!practice && !custom) layout(w, spot, free);
   for (let k = 0; k < 2500 && w.rocks.length < A.rocks; k++) {
     const p = spot(8 * near, 3),
       b = biome(p.x, p.z, map),
@@ -271,6 +279,7 @@ export function create({
       xp: 0,
       n: 0,
       up: {},
+      ...(me && cleanFocus(focuses[i]) !== 2 ? { focus: cleanFocus(focuses[i]) } : {}),
       offer: null,
       picks: me ? hs[i] : pickOf(w),
       cd: 1 + rnd(w),
@@ -313,7 +322,7 @@ export function create({
     });
     w.rocks = w.rocks.filter(o => H(o.x - x, o.z - z) > o.r + 3);
   }
-  if (!practice)
+  if (!practice && n > 8)
     for (let q = 0; q < Math.max(1, hs.length); q++) {
       const j = 8 + ((rnd(w) * (n - 8)) | 0),
         a = w.mages[q],

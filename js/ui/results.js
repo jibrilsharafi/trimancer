@@ -4,6 +4,7 @@ import * as SIM from '../sim/index.js';
 import { beep } from '../core/audio.js';
 import { upIcon, upName } from '../core/content.js';
 import { $, ic, show } from '../core/dom.js';
+import { progressWin, selectedSkill } from '../core/progress.js';
 import { save, store } from '../core/save.js';
 import { death, hits, me, net, setEnded, w } from '../core/state.js';
 import { renderLobby, setLobKey } from '../net/lobby.js';
@@ -15,7 +16,7 @@ import { hideTip, mmss } from './widgets.js';
 function addRun(p, T, by) {
   if (w.practice || p.saved) return '';
   p.saved = true;
-  const old = save.runs.filter(q => q.mp === w.map), // a place among 12 is not a place among 100
+  const old = save.runs.filter(q => q.mp === w.map && (q.custom || '') === (w.custom?.name || '') && q.of === w.mages.length),
     first = !old.length,
     bp = Math.min(99, ...old.map(q => q.pl)),
     bk = Math.max(0, ...old.map(q => q.k)),
@@ -32,7 +33,8 @@ function addRun(p, T, by) {
       pk: p.picks,
       up: { ...p.up },
       mp: w.map,
-      sk: net ? -1 : save.skill,
+      sk: net ? -1 : selectedSkill(),
+      ...(w.custom ? { custom: w.custom.name } : {}),
       by,
     },
     ...save.runs,
@@ -121,9 +123,9 @@ export function showDeath() {
 export function finishMatch() {
   const p = me(),
     won = p.place === 1;
-  if (won) {
+  if (won && !w.practice && !p.saved) {
     save.wins++;
-    store();
+    if (!net && !w.custom) progressWin(w.map, selectedSkill());
   }
   $('endT').textContent = won ? 'You won!' : `You placed ${p.place} of ${w.mages.length}`;
   $('endD').innerHTML = report(p, death ? death.at : w.t, won ? addRun(p, w.t, '') : '');

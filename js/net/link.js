@@ -11,10 +11,10 @@
 // networks that refuse direct connections (PeerJS's own default ones no longer exist).
 const ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }];
 
-const PREFIX = 'wizard-rage-v2-',
+const PREFIX = 'wizard-rage-v3-',
   HOST = 'host',
   FAST = ['s', 'i'],
-  FROM_GUEST = ['nm', 'el', 'cc', 'i'],
+  FROM_GUEST = ['nm', 'el', 'cc', 'focus', 'i'],
   MAX_GUESTS = 3,
   PING = 2000,
   SILENCE = 12000, // drop whoever has been quiet for this long
