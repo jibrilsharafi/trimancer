@@ -130,7 +130,7 @@ const WIKI = {
       ['Ice', '35% faster, but you slide'],
       ['Bushes', 'Hide you until someone is within 4 m or you cast'],
       ['Orange crystals', 'Explode when hit, for anyone nearby, you too'],
-      ['Rocks and trees', 'Stop fire and water. Earth drills through'],
+      ['Rocks and trees', 'Stop fire and water. Earth drills through. Breaking them gives no XP'],
       ['Walls', 'Stop every flying spell, but blasts reach behind them'],
       ['Jump pads', 'Throw you far; nothing can hit you in the air'],
     ]) +
