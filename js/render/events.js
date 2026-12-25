@@ -6,13 +6,13 @@ import { HEX } from '../core/content.js';
 import { floats, hits, me, mode, setDeath, setWatch, w } from '../core/state.js';
 import { burst, flash, mark, ringFx, shake, spike, spikeRing } from './effects.js';
 import { shootArrow } from './pet.js';
-import { R3 } from './scene.js';
+import { inSight, R3 } from './scene.js';
 import { toast } from '../ui/widgets.js';
 
 export function events() {
   const p = me();
   for (const e of w.ev) {
-    const far = Math.hypot(e.x - R3.cx, e.z - R3.cz) > 32,
+    const far = !inSight(e) || Math.hypot(e.x - R3.cx, e.z - R3.cz) > 32,
       mineE = p && e.id === p.id;
     if (e.t === 'break') {
       const g = R3.rk.get(e.id);
@@ -21,7 +21,7 @@ export function events() {
         R3.rk.delete(e.id);
       }
     }
-    if (e.t === 'dmg' && p && (e.by === p.id || e.id === p.id)) {
+    if (e.t === 'dmg' && p && ((e.by === p.id && !far) || e.id === p.id)) {
       floats.push({
         x: e.x + (Math.random() - 0.5),
         z: e.z,
