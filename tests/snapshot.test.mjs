@@ -56,3 +56,32 @@ for (const map of SIM.ARENA.keys())
     assert.deepEqual(seen, { shot: true, zone: true, event: true });
     assert.ok(biggest < 8000, `${biggest} characters`);
   });
+
+test('a guest sees what the pets do', () => {
+  const start = { seed: 3, map: 3, humans: ['F', 'W'], pets: ['golem', 'wisp'] },
+    host = SIM.create(start),
+    guest = SIM.create(start);
+  setNet({ ids: ['host', 'g1'], ack: {}, gone: {}, evq: [], eq: 0, sq: 0, rocks: [...host.rocks] });
+  setWorld(host);
+  const { x, z } = host.mages[1];
+  host.ev = [
+    { t: 'arrow', id: 1, by: 2, x, z },
+    { t: 'mend', id: 1, x, z, d: SIM.PET.wisp.heal },
+    { t: 'guard', id: 0, by: 1, x, z },
+  ];
+  queueEvents();
+  const s = snap();
+  setWorld(guest);
+  setNet({ rocks: [...guest.rocks], hist: [], lastSq: -1, lastEv: 7999, pend: null });
+  setMeId(1);
+  readSnap(s);
+  assert.deepEqual(
+    guest.ev.map(e => [e.t, e.id, e.d]),
+    [
+      ['arrow', 1, undefined],
+      ['mend', 1, SIM.PET.wisp.heal],
+      ['guard', 0, undefined],
+    ],
+  );
+  assert.equal(guest.mages[0].wait, SIM.PET.golem.every, 'the shield is down on the guest too');
+});
