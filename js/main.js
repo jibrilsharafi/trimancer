@@ -94,7 +94,19 @@ function frame(ms) {
   if (toastT > 0 && setToastT(toastT - dt) <= 0) $('toast').style.opacity = 0;
 }
 
+// The balance lab opens the game with changed numbers in the address
+function readTuning() {
+  const hash = location.hash;
+  if (!hash.startsWith('#tune=')) return;
+  try {
+    SIM.applyTuning(JSON.parse(decodeURIComponent(hash.slice(6))));
+  } catch (e) {
+    console.warn('tuning ignored', e);
+  }
+}
+
 function boot(d) {
+  readTuning();
   if (!window.THREE) {
     $('home').querySelector('p').textContent =
       'The 3D library did not load. Check your connection and reload the page.';
