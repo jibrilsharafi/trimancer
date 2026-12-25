@@ -1,6 +1,6 @@
 // Entry point: wires every module, then runs the frame loop.
 import * as SIM from './sim/index.js';
-import { initAudio } from './core/audio.js';
+import { beep, initAudio } from './core/audio.js';
 import { $, show } from './core/dom.js';
 import { label } from './core/label.js';
 import { selectedMap, tapRage } from './core/progress.js';
@@ -38,7 +38,7 @@ import { drawMaps, initMaps } from './ui/maps.js';
 import { askPick, initPicks, setShown } from './ui/picks.js';
 import { finishMatch, initResults, showDeath } from './ui/results.js';
 import { initProfile } from './ui/profile.js';
-import { initTutorial } from './ui/tutorial.js';
+import { coach, initTutorial } from './ui/tutorial.js';
 import { hideTip, initMute, setTipT, setToastT, tipT, toastT } from './ui/widgets.js';
 
 let prev = 0;
@@ -56,7 +56,9 @@ function frame(ms) {
     setShown('');
   }
   if ($('book').hidden) {
-    if (net && mode === 'match') {
+    if (w.booth) {
+      // Only a mage standing for the account screen
+    } else if (net && mode === 'match') {
       const o = input();
       netStep(o, dt);
     } else {
@@ -67,6 +69,7 @@ function frame(ms) {
         if (i[0]) i[0].pick = null;
       }
     }
+    if (w.lesson) coach(dt);
     events();
     render(dt, ms / 1000);
   }
@@ -113,14 +116,14 @@ function readTuning() {
 function boot(d) {
   readTuning();
   if (!window.THREE) {
-    $('home').querySelector('p').textContent =
+    $('tag').textContent =
       'The 3D library did not load. Check your connection and reload the page.';
     return;
   }
   try {
     initScene();
   } catch {
-    $('home').querySelector('p').textContent = 'This browser cannot show 3D graphics, so the game cannot start here.';
+    $('tag').textContent = 'This browser cannot show 3D graphics, so the game cannot start here.';
     return;
   }
   resize();
@@ -164,10 +167,12 @@ initProfile();
 initCustom();
 initWake();
 $('rage').onclick = () => {
-  if (!tapRage()) return;
+  if (!tapRage(performance.now())) return;
   drawMaps();
+  $('tag').hidden = true;
   $('rageStatus').hidden = false;
-  $('rageStatus').textContent = 'All maps, difficulties and custom games unlocked.';
+  $('rageStatus').textContent = 'Every map, difficulty and custom game is open';
+  beep(220, 880, 0.7, 'sawtooth', 0.08);
 };
 if (hot && hot.snapshot) hot.snapshot(() => (mode === 'demo' || net || w.over ? {} : { v: 10, mode, w }));
 hot && hot.ready ? hot.ready(boot) : boot(hot && hot.data);
