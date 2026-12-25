@@ -17,7 +17,7 @@ A battle royale you play with one thumb, straight in the browser. Nothing to ins
 Start with fire, water or earth and add more as you level up. The order matters, so three picks make **27 different spells**, and a fourth unlocks your ultimate. Elements also react with each other on the ground and on your enemies, into steam, magma and shattering ice.
 
 <div align="center">
-<img src="docs/spell-tree.svg" alt="Spell tree: fire, water and earth branch into 27 spells, and a fourth element adds one of 15 ultimates" width="760">
+<img src="docs/spell-tree.svg" alt="Spell tree: fire, water and earth branch into 27 spells, and a fourth element adds one of 15 ultimates" width="880">
 </div>
 
 ## Pick your arena
