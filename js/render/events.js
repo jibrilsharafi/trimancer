@@ -5,6 +5,7 @@ import { beep } from '../core/audio.js';
 import { HEX } from '../core/content.js';
 import { floats, hits, me, mode, setDeath, setWatch, w } from '../core/state.js';
 import { burst, flash, mark, ringFx, shake, spike, spikeRing } from './effects.js';
+import { shootArrow } from './pet.js';
 import { R3 } from './scene.js';
 import { toast } from '../ui/widgets.js';
 
@@ -183,6 +184,22 @@ export function events() {
         floats.push({ x: e.x, z: e.z, d: '+' + e.d, l: 1.1, c: '#8dffb0' });
         beep(520, 1040, 0.22, 'sine', 0.09);
       }
+    }
+    if (e.t === 'arrow') {
+      const pet = R3.mages[e.id]?.pet;
+      if (pet?.visible) shootArrow(pet, e.x, e.z);
+      if (mineE) beep(900, 500, 0.06, 'triangle', 0.03);
+    }
+    if (e.t === 'mend') {
+      burst(e.x, 1.3, e.z, 6, 0x8dffb0, 3, 0.18, 0.6, 1.2);
+      if (mineE) floats.push({ x: e.x, z: e.z, d: `+${e.d}`, l: 0.9, c: '#8dffb0' });
+    }
+    if (e.t === 'guard') {
+      ringFx(e.x, e.z, 2.2, 0x9be8ff);
+      flash(e.x, 1.2, e.z, 6, 0x9be8ff, 0.3);
+      burst(e.x, 1.2, e.z, 14, 0xdff6ff, 8, 0.24, 0.5);
+      if (p) floats.push({ x: e.x, z: e.z, d: 'Blocked!', l: 1, c: '#9be8ff' });
+      if (mineE) beep(700, 1400, 0.18, 'triangle', 0.08);
     }
     if (e.t === 'gem' && mineE) beep(880, 1320, 0.07, 'sine', 0.035);
     if (e.t === 'lvl' || e.t === 'pick' || e.t === 'shrine') {

@@ -224,7 +224,7 @@ export function buildWorld() {
     const mini = [0, 1, 2, 3].map(() => add(g, G.mini, M.o.F, 0, 1, 0));
     world.add(g);
     const o = { g, b, orb, mini, fz, sh, ph: m.id * 2, rank: 0, staff: st, hat: ht, tip: tp, brim: br };
-    if (mine) o.pet = makePet(save.pet, world, m);
+    o.pet = makePet(m.pet, world, m);
     if (!m.dummy) dress(o, m.lvl);
     R3.mages.push(o);
   }

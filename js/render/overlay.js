@@ -16,6 +16,33 @@ export function overlay(dt, W, H) {
       return [((v.x + 1) * W) / 2, ((1 - v.y) * H) / 2];
     },
     p = me();
+  const point = (o, color) => {
+    const [x, y] = pt(p.x, 0.5, p.z),
+      [ox, oy] = pt(p.x + (o.x - p.x) * 0.02, 0.5, p.z + (o.z - p.z) * 0.02), // close by, so it is never behind the camera
+      a = Math.atan2(oy - y, ox - x),
+      text = `${Math.round(Math.hypot(o.x - p.x, o.z - p.z))} m`;
+    fx.save();
+    fx.translate(x + Math.cos(a) * 62, y + Math.sin(a) * 62);
+    fx.rotate(a);
+    fx.beginPath();
+    fx.moveTo(15, 0);
+    fx.lineTo(-9, -11);
+    fx.lineTo(-4, 0);
+    fx.lineTo(-9, 11);
+    fx.closePath();
+    fx.lineWidth = 4;
+    fx.strokeStyle = '#07191d';
+    fx.stroke();
+    fx.fillStyle = color;
+    fx.fill();
+    fx.restore();
+    fx.font = '800 14px "Alegreya Sans",sans-serif';
+    fx.lineWidth = 3;
+    fx.strokeStyle = '#07191d';
+    fx.fillStyle = '#fff3d9';
+    fx.strokeText(text, x + Math.cos(a) * 90, y + Math.sin(a) * 88 + 5);
+    fx.fillText(text, x + Math.cos(a) * 90, y + Math.sin(a) * 88 + 5);
+  };
   fx.textAlign = 'center';
   fx.lineJoin = 'round';
   if (!p || w.booth) return;
@@ -68,6 +95,9 @@ export function overlay(dt, W, H) {
       fx.fillText(s, x, y - 10);
     }
   });
+  // An arrow circles your mage: the tutorial shows where to go, the owl where the nearest enemy is
+  const target = w.goal || (p.pet === 'owl' && SIM.nearestFoe(w, p));
+  if (target && p.alive) point(target, w.goal ? '#ffe08a' : '#ff5c8a');
   for (let i = floats.length; i--;) {
     const q = floats[i];
     q.l -= dt;

@@ -4,6 +4,7 @@ import { ended, me, mode, w, wait, watched } from '../core/state.js';
 import { burst, flash, float1 } from './effects.js';
 import { dress } from './gear.js';
 import { overlay } from './overlay.js';
+import { flyArrows } from './pet.js';
 import { R3 } from './scene.js';
 import { calm } from './viewport.js';
 import { drawZones } from './zones.js';
@@ -63,7 +64,10 @@ export function render(dt, now) {
         Math.abs(m.z - R3.cz) < 44 &&
         !(p && m !== p && m.hid && Math.hypot(m.x - p.x, m.z - p.z) > 4);
     o.g.visible = seen;
-    if (!seen) return;
+    if (!seen) {
+      o.pet?.hide();
+      return;
+    }
     const y = m.air > 0 ? Math.sin((1 - m.air / 0.85) * Math.PI) * 6 : 0;
     o.g.position.set(m.x, 0, m.z);
     const mv = Math.hypot(m.vx, m.vz);
@@ -184,6 +188,7 @@ export function render(dt, now) {
   }
   for (const k in n) for (let i = n[k]; i < R3.shots[k].length; i++) R3.shots[k][i].visible = false;
   drawZones(dt, now);
+  flyArrows(dt);
   for (const s of R3.spikes)
     if (s.visible) {
       s.l -= dt;
