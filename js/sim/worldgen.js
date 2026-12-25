@@ -142,6 +142,7 @@ export function create({
     map,
     walls: [],
     t: 0,
+    skill,
     practice,
     nid: 1,
     ring: ARENA[map].r0,
@@ -205,7 +206,7 @@ export function create({
     c++;
   }
   if (!practice && !custom) layout(w, spot, free);
-  for (let k = 0; k < 2500 && w.rocks.length < A.rocks; k++) {
+  for (let k = 0; !custom && k < 2500 && w.rocks.length < A.rocks; k++) {
     const p = spot(8 * near, 3),
       b = biome(p.x, p.z, map),
       q = rnd(w),
