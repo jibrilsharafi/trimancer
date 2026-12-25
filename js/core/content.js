@@ -131,8 +131,20 @@ export const describe = p =>
   }).join('\n');
 
 export const MAPS = SIM.ARENA.map(a => a.name);
+/** What to expect on each map, by map number. */
+export const MAP_NOTE = ['Fire, snow and canyon', 'Maze of walls', 'Lava rivers', 'Rings of hedge', 'Slippery ice'];
 export const SKILL = ['Easy', 'Normal', 'Hard', 'Master'];
 
+/** Looks for your own mage. Saves keep the position in these lists, so only add at the end. */
 export const ROBES = [
-  ['Original', null], ['Plum', 0x9b62d5], ['Forest', 0x58ab75], ['Ember', 0xc76847], ['Glacier', 0x569dcc],
+  ['Ivory', 0xf5efdf],
+  ['Plum', 0x9b62d5],
+  ['Forest', 0x58ab75],
+  ['Ember', 0xc76847],
+  ['Glacier', 0x569dcc],
+  ['Rose', 0xe0709c],
+  ['Midnight', 0x3b4580],
+  ['Coal', 0x4a4e57],
 ];
+export const HATS = ['Classic', 'Tall', 'Wide'];
+export const PETS = { '': 'None', owl: 'Owl', fox: 'Fox', wisp: 'Wisp', ember: 'Ember' };

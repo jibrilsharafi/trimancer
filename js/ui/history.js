@@ -1,16 +1,14 @@
 import * as SIM from '../sim/index.js';
 import { EL, MAPS, SKILL } from '../core/content.js';
-import { $, ic, show } from '../core/dom.js';
+import { $, esc, ic, show } from '../core/dom.js';
 import { save } from '../core/save.js';
 import { mmss } from './widgets.js';
 
 const dl = a => `<dl>${a.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
-const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
 function history() {
   const R = save.runs;
   if (!R.length) return '<p>No matches yet. Every match you finish shows up here, saved on this phone only.</p>';
-  const av = f => R.reduce((a, q) => a + f(q), 0) / R.length;
   return (
     `<div class="st">${[
       [R.length, 'matches'],

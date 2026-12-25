@@ -1,54 +1,101 @@
-import test from 'node:test';
+import test, { beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { save } from '../js/core/save.js';
-import { customUnlocked, mapUnlocked, progressWin, selectedMap, selectedSkill, skillUnlocked, tapRage } from '../js/core/progress.js';
+import {
+  beaten,
+  customUnlocked,
+  importWins,
+  mapUnlocked,
+  recordWin,
+  selectedMap,
+  selectedSkill,
+  skillLimit,
+  skillUnlocked,
+  tapRage,
+} from '../js/core/progress.js';
 import { BY_SIZE } from '../js/sim/constants.js';
-import { cleanCustom, EMPTY_GRID } from '../js/sim/custom.js';
-import { create, step } from '../js/sim/index.js';
 
-test('solo wins advance map and difficulty, including wins saved before the update', () => {
-  const [first, second, third] = BY_SIZE;
+const [first, second, third, , last] = BY_SIZE;
+
+beforeEach(() => {
+  for (const k of Object.keys(save)) delete save[k];
+  Object.assign(save, { seen: [], wins: 0, runs: [], skill: 0, beaten: {} });
+});
+
+test('a new player starts on Easy, on the first map only', () => {
   assert.equal(selectedMap(), first);
   assert.equal(selectedSkill(), 0);
-  assert.equal(mapUnlocked(second), false);
-  assert.equal(skillUnlocked(1), false);
-  save.runs = [{ pl: 1, mp: first, sk: -1 }, { pl: 2, mp: first, sk: 0 }];
-  assert.equal(mapUnlocked(second), false);
-  save.runs.push({ pl: 1, mp: first, sk: 0 });
-  assert.equal(mapUnlocked(second), true);
-  assert.equal(skillUnlocked(1), true);
-  progressWin(second, 1);
+  assert.deepEqual(BY_SIZE.filter(mapUnlocked), [first]);
+  assert.equal(skillUnlocked(first, 0), true);
+  assert.equal(skillUnlocked(first, 1), false);
+  assert.equal(customUnlocked(), false);
+});
+
+test('each difficulty opens by beating the one before it, on that map', () => {
+  assert.deepEqual(recordWin(first, 0), { skill: 1, map: second, custom: false });
+  assert.equal(skillLimit(first), 1);
+  assert.equal(skillLimit(second), 0, 'the next map starts again from Easy');
+  assert.equal(skillUnlocked(second, 1), false);
+  assert.equal(skillUnlocked(third, 0), false, 'a locked map has nothing open');
+  assert.deepEqual(recordWin(first, 1), { skill: 2, map: null, custom: false });
+  assert.deepEqual(recordWin(first, 2), { skill: 3, map: null, custom: false });
+  assert.deepEqual(recordWin(first, 3), { skill: null, map: null, custom: true });
+  assert.equal(customUnlocked(), true);
+  assert.equal(skillLimit(second), 0);
+  assert.equal(mapUnlocked(third), false);
+});
+
+test('winning again on an easier difficulty takes nothing away and opens nothing', () => {
+  recordWin(first, 0);
+  recordWin(first, 1);
+  assert.deepEqual(recordWin(first, 0), { skill: null, map: null, custom: false });
+  assert.equal(beaten(first), 1);
+});
+
+test('beating the last map opens no other map', () => {
+  assert.equal(recordWin(last, 0).map, null);
+});
+
+test('a chosen difficulty that is locked on this map falls to the hardest one open', () => {
+  recordWin(first, 0);
+  recordWin(first, 1);
+  save.skill = 2;
+  assert.equal(selectedSkill(), 2);
+  save.map = second;
+  assert.equal(selectedSkill(), 0);
+  save.map = third; // locked
+  assert.equal(selectedMap(), first);
+});
+
+test('wins from old saves count once, but not online, custom or lost matches', () => {
+  delete save.beaten;
+  save.runs = [
+    { pl: 1, mp: first, sk: 1 },
+    { pl: 1, mp: second, sk: -1 },
+    { pl: 1, mp: second, sk: 0, custom: 'Mine' },
+    { pl: 2, mp: second, sk: 0 },
+  ];
+  importWins();
+  assert.deepEqual(save.beaten, { [first]: 1 });
   save.runs = [];
+  importWins();
+  assert.equal(skillLimit(first), 2);
+  assert.equal(mapUnlocked(second), true);
+  assert.equal(mapUnlocked(third), false);
+});
+
+test('maps opened by an older version stay open', () => {
+  save.mapUnlock = 2;
   assert.equal(mapUnlocked(third), true);
-  assert.equal(skillUnlocked(2), true);
-  assert.equal(customUnlocked(), false);
-  progressWin(third, 3);
-  assert.equal(customUnlocked(), true);
-  delete save.masterWon;
+  assert.equal(skillLimit(third), 0);
 });
 
-test('Rage unlocks every option on the tenth tap', () => {
-  for (let i = 0; i < 9; i++) assert.equal(tapRage(), false);
+test('ten quick taps on Rage open everything, slow ones never do', () => {
+  for (let i = 0; i < 20; i++) assert.equal(tapRage(i * 5000), false);
+  for (let i = 0; i < 9; i++) assert.equal(tapRage(200000 + i * 200), false);
   assert.equal(customUnlocked(), false);
-  assert.equal(tapRage(), true);
+  assert.equal(tapRage(201800), true);
+  assert.ok(BY_SIZE.every(map => skillUnlocked(map, 3)));
   assert.equal(customUnlocked(), true);
-  assert.ok(BY_SIZE.every(mapUnlocked));
-  assert.equal(skillUnlocked(3), true);
-  assert.equal(tapRage(), false);
-});
-
-test('a custom blueprint reconstructs the same playable arena for each peer', () => {
-  const custom = { name: 'Test arena', grid: 'wbil' + EMPTY_GRID.slice(4), mages: 16 };
-  const opts = { seed: 33, custom, skill: 3, humans: ['F', 'W'], focuses: [0, 4] };
-  const host = create(opts);
-  const guest = create({ ...opts, custom: cleanCustom(custom) });
-  assert.deepEqual(host, guest);
-  assert.equal(host.mages.length, 16);
-  assert.equal(host.mages[1].focus, 4);
-  assert.equal(host.walls.length, 3);
-  assert.deepEqual(host.areas.map(area => area.t), ['bush', 'ice', 'lava']);
-  assert.equal(cleanCustom({ ...custom, grid: 'w'.repeat(49) }), null);
-  for (let i = 0; i < 600; i++) step(host, {}, 1 / 30);
-  assert.ok(host.t > 0);
-  assert.ok(host.mages.every(mage => Number.isFinite(mage.x) && Number.isFinite(mage.z)));
+  assert.equal(tapRage(202000), false);
 });

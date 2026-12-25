@@ -1,35 +1,66 @@
-import { BY_SIZE, ARENA } from '../sim/constants.js';
+// What is open to play. Every map has its own ladder of difficulties, and a win on a map opens the next one.
+import { ARENA, BY_SIZE } from '../sim/constants.js';
 import { save, store } from './save.js';
 
-const mapRank = map => BY_SIZE.indexOf(map);
-const eligible = run => run.pl === 1 && !run.custom && run.sk >= 0;
-const limit = (value, max) => Number.isInteger(value) ? Math.max(0, Math.min(max, value)) : 0;
+export const MASTER = 3;
+const RAGE_TAPS = 10,
+  RAGE_PAUSE = 1500; // milliseconds between two taps before the count starts again
 
-export const mapLimit = () => Math.min(BY_SIZE.length - 1, Math.max(
-  limit(save.mapUnlock, BY_SIZE.length - 1),
-  ...save.runs.filter(eligible).map(run => mapRank(run.mp) + 1),
-));
-export const skillLimit = () => Math.min(3, Math.max(
-  limit(save.skillUnlock, 3), ...save.runs.filter(eligible).map(run => limit(run.sk, 3) + 1),
-));
-export const mapUnlocked = map => !!ARENA[map] && (save.rageUnlocked || mapRank(map) <= mapLimit());
-export const skillUnlocked = skill => Number.isInteger(skill) && skill >= 0 && skill <= 3 &&
-  (save.rageUnlocked || skill <= skillLimit());
-export const customUnlocked = () => !!(save.rageUnlocked || save.masterWon ||
-  save.runs.some(run => eligible(run) && run.sk === 3));
-export const selectedMap = () => mapUnlocked(save.map) && Number.isInteger(save.map) ? save.map : BY_SIZE[0];
-export const selectedSkill = () => skillUnlocked(save.skill) ? save.skill : 0;
+const rank = map => BY_SIZE.indexOf(map);
+const isSkill = n => Number.isInteger(n) && n >= 0 && n <= MASTER;
 
-export function progressWin(map, skill) {
-  save.mapUnlock = Math.max(mapLimit(), Math.min(BY_SIZE.length - 1, mapRank(map) + 1));
-  save.skillUnlock = Math.max(skillLimit(), Math.min(3, skill + 1));
-  if (skill === 3) save.masterWon = true;
+/** The hardest difficulty beaten on a map, -1 before the first win. */
+export const beaten = map => (isSkill(save.beaten?.[map]) ? save.beaten[map] : -1);
+
+const note = (map, skill) => {
+  if (ARENA[map] && isSkill(skill) && skill > beaten(map)) save.beaten = { ...save.beaten, [map]: skill };
+};
+
+/** Wins from before the ladders existed still count. They live in the match history, which only keeps the last 60. */
+export function importWins() {
+  if (save.beaten) return;
+  save.beaten = {};
+  for (const run of save.runs) if (run.pl === 1 && !run.custom) note(run.mp, run.sk);
 }
 
-export function tapRage() {
+// Beating a big map opens the smaller ones too
+const reach = () => Math.max(Number(save.mapUnlock) || 0, ...BY_SIZE.map((map, i) => (beaten(map) < 0 ? 0 : i + 1)));
+export const mapUnlocked = map => !!ARENA[map] && (!!save.rageUnlocked || rank(map) <= reach());
+
+/** The hardest difficulty open on a map: one above the hardest you have beaten there. */
+export const skillLimit = map => (save.rageUnlocked ? MASTER : Math.min(MASTER, beaten(map) + 1));
+export const skillUnlocked = (map, skill) => isSkill(skill) && mapUnlocked(map) && skill <= skillLimit(map);
+export const customUnlocked = () =>
+  !!(save.rageUnlocked || save.masterWon || BY_SIZE.some(map => beaten(map) === MASTER));
+
+export const selectedMap = () => (Number.isInteger(save.map) && mapUnlocked(save.map) ? save.map : BY_SIZE[0]);
+export const selectedSkill = () => Math.min(isSkill(save.skill) ? save.skill : 0, skillLimit(selectedMap()));
+export const customSkill = () => (isSkill(save.customSkill) ? save.customSkill : 1);
+
+/** Counts a solo win and returns what it opened: { skill, map, custom }. */
+export function recordWin(map, skill) {
+  const next = BY_SIZE[rank(map) + 1],
+    before = { skill: skillLimit(map), next: next === undefined || mapUnlocked(next), custom: customUnlocked() };
+  note(map, skill);
+  return {
+    skill: skillLimit(map) > before.skill ? skillLimit(map) : null,
+    map: before.next ? null : next,
+    custom: customUnlocked() && !before.custom,
+  };
+}
+
+let taps = 0,
+  tapped = -Infinity;
+
+/** The secret on the home screen: ten quick taps on "Rage" open everything. */
+export function tapRage(now) {
   if (save.rageUnlocked) return false;
-  save.rageTaps = limit(save.rageTaps, 9) + 1;
-  if (save.rageTaps === 10) save.rageUnlocked = true;
+  taps = now - tapped > RAGE_PAUSE ? 1 : taps + 1;
+  tapped = now;
+  if (taps < RAGE_TAPS) return false;
+  save.rageUnlocked = true;
   store();
-  return !!save.rageUnlocked;
+  return true;
 }
+
+importWins();

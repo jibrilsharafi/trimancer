@@ -2,9 +2,9 @@
 import { label } from '../core/label.js';
 import * as SIM from '../sim/index.js';
 import { beep } from '../core/audio.js';
-import { upIcon, upName } from '../core/content.js';
+import { MAPS, SKILL, upIcon, upName } from '../core/content.js';
 import { $, ic, show } from '../core/dom.js';
-import { progressWin, selectedSkill } from '../core/progress.js';
+import { recordWin } from '../core/progress.js';
 import { save, store } from '../core/save.js';
 import { death, hits, me, net, setEnded, w } from '../core/state.js';
 import { renderLobby, setLobKey } from '../net/lobby.js';
@@ -33,7 +33,7 @@ function addRun(p, T, by) {
       pk: p.picks,
       up: { ...p.up },
       mp: w.map,
-      sk: net ? -1 : selectedSkill(),
+      sk: net ? -1 : w.skill,
       ...(w.custom ? { custom: w.custom.name } : {}),
       by,
     },
@@ -71,6 +71,18 @@ function report(p, T, note) {
           .join('')}</div>`
       : '')
   );
+}
+
+/** What a win has just opened, one line each. */
+function unlocks(got) {
+  return [
+    got.map !== null && `${MAPS[got.map]} is open`,
+    got.skill !== null && `${SKILL[got.skill]} is open on ${MAPS[w.map]}`,
+    got.custom && 'Custom games are open, build your own arena',
+  ]
+    .filter(Boolean)
+    .map(line => `<p class="opened">${ic('check')}${line}</p>`)
+    .join('');
 }
 
 const goText = () => (net ? 'Back to the lobby' : 'Home');
@@ -123,12 +135,13 @@ export function showDeath() {
 export function finishMatch() {
   const p = me(),
     won = p.place === 1;
+  let news = '';
   if (won && !w.practice && !p.saved) {
     save.wins++;
-    if (!net && !w.custom) progressWin(w.map, selectedSkill());
+    if (!net && !w.custom) news = unlocks(recordWin(w.map, w.skill));
   }
   $('endT').textContent = won ? 'You won!' : `You placed ${p.place} of ${w.mages.length}`;
-  $('endD').innerHTML = report(p, death ? death.at : w.t, won ? addRun(p, w.t, '') : '');
+  $('endD').innerHTML = news + report(p, death ? death.at : w.t, won ? addRun(p, w.t, '') : '');
   $('endGo').textContent = goText();
   setEnded(true);
   hideTip();
