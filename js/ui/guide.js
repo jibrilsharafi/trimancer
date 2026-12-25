@@ -1,5 +1,6 @@
 // Guide: spell builder and reference tabs.
 import * as SIM from '../sim/index.js';
+import { ultIcon } from '../core/ult-icons.js';
 import { EL, PETS, pureText, ULTD, describe } from '../core/content.js';
 import { $, ic, show } from '../core/dom.js';
 import { save } from '../core/save.js';
@@ -14,7 +15,7 @@ function book() {
     ult = SIM.recipe(sel);
   $('all').innerHTML = tree(sel, save.seen);
   $('steps').innerHTML =
-    `<strong>+ Ultimate</strong>${[...'FWE'].map(e => `<button class="${e}" data-e="${e}" aria-pressed="${sel[3] === e}">${ic(e)}${SIM.ULT[SIM.recipe(three + e)]}</button>`).join('')}`;
+    `<strong>+ Ultimate</strong>${[...'FWE'].map(e => `<button class="${e}" data-e="${e}" aria-pressed="${sel[3] === e}">${ultIcon(SIM.recipe(three + e))}${SIM.ULT[SIM.recipe(three + e)]}</button>`).join('')}`;
   $('selN').textContent = SIM.NAMES[three];
   $('selD').textContent = `${describe(three)}\n4. Ultimate, ${SIM.ULT[ult]}: ${ULTD[ult]}.`;
 }
@@ -96,10 +97,10 @@ const WIKI = {
   },
   3: () =>
     `<p>The fourth element gives a second button with a ${SIM.TUNE.ultCooldown} s cooldown. Only the mix counts, not the order. Tap one to try it.</p>` +
-    `<div class="ults">${Object.keys(SIM.ULT)
+    `<p>The dot in each picture is you. In the middle, the ultimate goes all around you. At the bottom, it goes where you look.</p><div class="ults">${Object.keys(SIM.ULT)
       .map(
         k =>
-          `<button data-u="${k}"><span>${[...k].map(ic).join('')}</span><b>${SIM.ULT[k]}</b><small>${ULTD[k]}</small></button>`,
+          `<button data-u="${k}"><span>${ultIcon(k)}<i></i>${[...k].map(ic).join('')}</span><b>${SIM.ULT[k]}</b><small>${ULTD[k]}</small></button>`,
       )
       .join('')}</div>`,
   4: () =>

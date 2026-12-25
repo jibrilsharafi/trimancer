@@ -138,6 +138,19 @@
     font-size: 13px;
   }
 }
+/* The picture of an ultimate has to be readable, so it takes both lines of the card */
+#pick .trio button:has(.pic) {
+  grid-template-columns: 32px 1fr;
+}
+#pick .trio .pic {
+  grid-row: 1/3;
+  width: 32px;
+  height: 32px;
+}
+#pick .trio .pic ~ span {
+  grid-column: 2;
+  text-align: left;
+}
 #end {
   background: #0c272dec;
 }
