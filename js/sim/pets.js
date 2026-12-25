@@ -4,7 +4,7 @@ import { blocked, hurt } from './combat.js';
 import { H } from './math.js';
 
 export const PET_KINDS = ['owl', 'elf', 'wisp', 'golem'];
-/* Tuned on bot matches: each one lifts its mage by 5 to 7 places in a hundred. */
+/* Tuned on bot matches, so that elf, wisp and golem are worth about the same. */
 export const PET = {
   elf: { every: 1.6, reach: 12, dmg: 12 },
   wisp: { every: 2, calm: 1, heal: 12 }, // calm: seconds without damage before it heals
