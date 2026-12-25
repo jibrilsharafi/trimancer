@@ -2,6 +2,7 @@
 import * as SIM from './sim/index.js';
 import { initAudio } from './core/audio.js';
 import { $, show } from './core/dom.js';
+import { label } from './core/label.js';
 import { save } from './core/save.js';
 import {
   ended,
@@ -74,7 +75,7 @@ function frame(ms) {
     if (!$('watch').hidden) {
       const k = watched(),
         n = w.mages.filter(m => m.alive).length,
-        t = !k || w.over ? `${k ? k.name : 'Nobody'} won the match` : `${k.name}, level ${k.lvl}. ${n} alive`;
+        t = !k || w.over ? `${k ? label(k) : 'Nobody'} won the match` : `${label(k)}, level ${k.lvl}. ${n} alive`;
       if ($('watchT').textContent !== t) $('watchT').textContent = t;
     }
     $('deadEye').disabled = w.over;

@@ -1,4 +1,6 @@
 // Lobby screen: create, join and leave a game.
+import { country } from '../core/country.js';
+import { label } from '../core/label.js';
 import { $, ic, show } from '../core/dom.js';
 import { save, store } from '../core/save.js';
 import { mode, net, setMeId, setNet, w } from '../core/state.js';
@@ -81,7 +83,9 @@ async function enter(joining) {
     });
     keepAwake(true);
     lobMsg('');
-    rm.presence(host ? { r: 'h', nm, el: 'F', mp: save.map | 0 } : { r: 'c', nm, el: 'F' });
+    rm.presence(
+      host ? { r: 'h', nm, el: 'F', cc: country(), mp: save.map | 0 } : { r: 'c', nm, el: 'F', cc: country() },
+    );
     rm.onPeers(onPeers, () => dropNet('The connection to the host ended.'));
     renderLobby();
   } catch (e) {
@@ -147,7 +151,7 @@ export function renderLobby() {
     h = net.host || !!net.hp,
     busy = mode === 'match' && !w.over;
   const k = JSON.stringify([
-    ps.map(p => [p.peer, p.presence.nm, p.presence.el, p.presence.r]),
+    ps.map(p => [p.peer, p.presence.nm, p.presence.el, p.presence.r, p.presence.cc]),
     net.el,
     h,
     busy,
@@ -167,7 +171,7 @@ export function renderLobby() {
     li.append(
       b,
       document.createTextNode(
-        cleanName(p.sameTab ? net.nm : p.presence.nm) +
+        label({ human: true, country: p.presence.cc, name: cleanName(p.sameTab ? net.nm : p.presence.nm) }) +
           (p.sameTab ? ' (you)' : '') +
           (p.presence.r === 'h' ? ', host' : ''),
       ),

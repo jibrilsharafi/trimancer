@@ -1,4 +1,5 @@
 // Turns simulation events into effects, sounds and messages.
+import { label } from '../core/label.js';
 import * as SIM from '../sim/index.js';
 import { beep } from '../core/audio.js';
 import { HEX } from '../core/content.js';
@@ -39,7 +40,7 @@ export function events() {
       setDeath({
         at: w.t,
         by: e.by,
-        k: k && k !== p ? { name: k.name, lvl: k.lvl, picks: k.picks, hp: Math.max(1, Math.ceil(k.hp)) } : null,
+        k: k && k !== p ? { name: label(k), lvl: k.lvl, picks: k.picks, hp: Math.max(1, Math.ceil(k.hp)) } : null,
       });
       setWatch(k && k !== p ? k.id : -1);
       R3.shake = 0.7;
@@ -50,7 +51,7 @@ export function events() {
       } catch {}
     }
     if (e.t === 'die' && p && e.by === p.id && e.id !== p.id && !w.practice)
-      toast(`You took out ${w.mages[e.id].name}`);
+      toast(`You took out ${label(w.mages[e.id])}`);
     if (e.t === 'xp' && mineE) floats.push({ x: e.x, z: e.z - 1, d: `+${e.d} XP`, l: 1.5, c: '#ffe08a' });
     if (e.t === 'shrine' && mineE) toast('Shrine captured: +20 XP');
     if (e.t === 'ult' && mineE) toast(SIM.ULT[e.k] + '!');

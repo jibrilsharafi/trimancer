@@ -1,4 +1,5 @@
 // Death and end screens, and the match history.
+import { label } from '../core/label.js';
 import * as SIM from '../sim/index.js';
 import { beep } from '../core/audio.js';
 import { EL, upIcon, upName } from '../core/content.js';
@@ -104,7 +105,7 @@ export function showDeath() {
       i = document.createElement('i'),
       d = document.createElement('span'),
       m = w.mages[id];
-    n.textContent = +id === p.id ? 'Yourself' : m ? m.name : 'Storm, lava';
+    n.textContent = +id === p.id ? 'Yourself' : m ? label(m) : 'Storm, lava';
     i.style.width = (v / mx) * 100 + '%';
     b.append(i);
     d.textContent = Math.round(v);

@@ -1,7 +1,8 @@
 // 2D layer: health bars, floating numbers, arrows and the walking pad.
 import * as SIM from '../sim/index.js';
 import { $ } from '../core/dom.js';
-import { floats, me, net, stick, w } from '../core/state.js';
+import { label } from '../core/label.js';
+import { floats, me, stick, w } from '../core/state.js';
 import { R3 } from './scene.js';
 import { fx } from './viewport.js';
 import { padHome } from '../ui/input.js';
@@ -61,7 +62,7 @@ export function overlay(dt, W, H) {
     if (!mine) {
       fx.font = '700 13px "Alegreya Sans",sans-serif';
       fx.fillStyle = m.human ? '#8fe3ff' : '#fff3d9';
-      const s = m.dummy ? m.name : `${m.name} · Lv ${m.lvl}`;
+      const s = m.dummy ? m.name : `${label(m)} · Lv ${m.lvl}`;
       fx.strokeText(s, x, y - 10);
       fx.fillText(s, x, y - 10);
     }
@@ -101,33 +102,6 @@ export function overlay(dt, W, H) {
     fx.fill();
     fx.restore();
   }
-  if (net && !$('hud').hidden)
-    for (const m of w.mages) {
-      if (!m.human || m === p || !m.alive) continue;
-      const [x, y] = pt(m.x, 1, m.z);
-      if (x > 0 && x < W && y > 40 && y < H) continue;
-      const a = Math.atan2(m.z - p.z, m.x - p.x),
-        k = Math.min((W / 2 - 34) / Math.abs(Math.cos(a) || 0.01), (H * 0.27) / Math.abs(Math.sin(a) || 0.01)),
-        ax = W / 2 + Math.cos(a) * k,
-        ay = H * 0.46 + Math.sin(a) * k;
-      fx.save();
-      fx.translate(ax, ay);
-      fx.fillStyle = '#8fe3ff';
-      fx.strokeStyle = '#07191d';
-      fx.lineWidth = 3;
-      fx.font = '700 13px "Alegreya Sans",sans-serif';
-      fx.strokeText(m.name, 0, -14);
-      fx.fillText(m.name, 0, -14);
-      fx.rotate(a);
-      fx.beginPath();
-      fx.moveTo(12, 0);
-      fx.lineTo(-6, -8);
-      fx.lineTo(-6, 8);
-      fx.closePath();
-      fx.stroke();
-      fx.fill();
-      fx.restore();
-    }
   if (p.alive && !$('hud').hidden) {
     const s = stick,
       [hx, hy] = padHome(),
