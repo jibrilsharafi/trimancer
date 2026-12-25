@@ -9,6 +9,12 @@ Rules for people and coding agents. `README.md` has the commands and the folders
 - The game must be fair on every screen: all show the same square metres of ground (`js/render/view.js`).
 - Code, comments, commits and texts in the game are in English.
 
+## Versions
+
+- Every push to `main` that a player can notice gets a new version: first in the list of `js/core/version.js`, and the same number in `package.json`. Without it nobody is told to reload.
+- 1.0.1 for a fix, 1.1.0 for something new, 2.0.0 for a different game.
+- The notes are for players: one short sentence each, six at most, the most useful first.
+
 ## Buttons
 
 The same action always has the same words, icon and style.
@@ -20,6 +26,8 @@ The same action always has the same words, icon and style.
 | Quit something that is running | Leave match, Leave tutorial, Leave game | `leave` |
 | Share | Share result, Share invite link | `share` |
 | Start playing | Play, Start match, Try... | `start` |
+| Read the changes | What's new | `mark` |
+| Load a newer version | Reload for version... | `again` |
 | Delete or clear | Reset game, Clear | `bin` |
 
 - `Done`, `Close` and `OK` are not used: say where the button goes.

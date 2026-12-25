@@ -24,7 +24,7 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-      - run: mkdir site && cp dist/wizard-rage.html site/index.html
+      - run: mkdir site && cp dist/wizard-rage.html site/index.html && cp dist/version.json site/
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site

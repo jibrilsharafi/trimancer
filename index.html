@@ -53,6 +53,8 @@
 <symbol id="enter" viewBox="0 0 24 24"><path d="M22 2H11v5h3V5h5v14h-5v-2h-3v5h11zM10 6l6 6-6 6-2-2 2.500-2.500H2v-3h8.500L8 8z"/></symbol>
 <symbol id="start" viewBox="0 0 24 24"><path d="M5 2l16 10L5 22z"/></symbol>
 <symbol id="source" viewBox="0 0 24 24"><path d="M7 5l2 2-5 5 5 5-2 2-7-7zM17 5l7 7-7 7-2-2 5-5-5-5zM12.500 4h2.700l-3.700 16H8.800z"/></symbol>
+<symbol id="mark" viewBox="0 0 24 24"><path d="M9.500 1h5l-1 14h-3zM12 17.500a2.750 2.750 0 1 1 0 5.500 2.750 2.750 0 0 1 0-5.500z"/></symbol>
+<symbol id="again" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 1 7 2.900L22 2v8h-8l2.900-2.900A7 7 0 1 0 19 13h3A10 10 0 1 1 12 2z"/></symbol>
 <symbol id="skip" viewBox="0 0 24 24"><path d="M2 4l10 8-10 8zM12 4l7 6V4h3v16h-3v-6l-7 6z"/></symbol>
 <symbol id="plus" viewBox="0 0 24 24"><path d="M10 2h4v8h8v4h-8v8h-4v-8H2v-4h8z"/></symbol>
 <symbol id="pencil" viewBox="0 0 24 24"><path d="M16 2l6 6-2.500 2.500-6-6zM12 6l6 6L8 22H2v-6z"/></symbol>
@@ -66,7 +68,7 @@
 
 <section id="home" class="screen">
 <nav class="corner" aria-label="Your mage and settings"><button id="toAccount"><svg class="i" aria-hidden="true"><use href="#mage"/></svg><span>Mage<span class="more"> and pet</span></span></button><button id="toRuns" aria-label="Match history"><svg class="i" aria-hidden="true"><use href="#past"/></svg></button><button id="toSettings" aria-label="Settings"><svg class="i" aria-hidden="true"><use href="#cog"/></svg></button><button id="mute"></button><button id="full" hidden></button></nav>
-<header><h1>Wizard <button id="rage" type="button">Rage</button></h1><p id="tag">100 mages, one storm. You cast where you walk.</p><p id="rageStatus" role="status" hidden></p></header>
+<header><h1>Wizard <button id="rage" type="button">Rage</button></h1><p id="tag">100 mages, one storm. You cast where you walk.</p><p id="rageStatus" role="status" hidden></p><button class="plain" id="news" hidden></button></header>
 <div class="low"><div class="carousel"></div><div class="skill" role="group" aria-label="Difficulty"></div><p class="hint"></p><p class="ask">Play solo, tap your first element</p>
 <div class="trio" id="first"></div>
 <p class="or"><span>or</span></p>
@@ -96,8 +98,14 @@
 <div id="resetAsk" hidden><p class="note" id="resetNote">This deletes your progress, match history, mage, arena and settings on this device. It cannot be undone.</p>
 <div class="reset-choice"><button class="plain" id="resetNo">Cancel</button><button class="plain" data-icon="bin" id="resetYes">Delete everything</button></div></div>
 <h3>About</h3>
-<p class="note">Made by Jibril Sharafi. Open source, under the MIT license.</p>
+<p class="note"><span id="version"></span>Made by Jibril Sharafi. Open source, under the MIT license.</p>
+<button class="plain wide" data-icon="mark" id="toChanges">What's new</button>
 <a class="plain wide" data-icon="source" href="https://github.com/jibrilsharafi/wizard-rage" target="_blank" rel="noopener">Source code on GitHub</a>
+</div></section>
+
+<section id="changes" class="screen page" hidden><div class="in">
+<header><h2>What's new</h2><button class="plain" data-icon="house" data-home>Home</button></header>
+<div class="wiki"></div>
 </div></section>
 
 <section id="account" class="screen" hidden>

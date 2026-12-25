@@ -462,3 +462,13 @@
   background: #c8323c;
   color: #fff;
 }
+
+.wide + .wide {
+  margin-top: 10px;
+}
+#changes ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 1.1em;
+}

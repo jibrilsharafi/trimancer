@@ -2,6 +2,7 @@
 import { build } from 'esbuild';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { VERSION } from '../js/core/version.js';
 
 const ROOT = new URL('../', import.meta.url);
 const read = path => readFile(new URL(path, ROOT), 'utf8');
@@ -67,5 +68,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const page = await bundle();
   await mkdir(new URL('dist/', ROOT), { recursive: true });
   await writeFile(new URL('dist/wizard-rage.html', ROOT), page);
+  // The page online reads this to know when a newer one is out
+  await writeFile(new URL('dist/version.json', ROOT), JSON.stringify({ version: VERSION }));
   console.log(`dist/wizard-rage.html, ${Math.round(Buffer.byteLength(page) / 1024)} KB`);
 }

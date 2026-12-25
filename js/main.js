@@ -34,6 +34,7 @@ import { initFullscreen } from './ui/fullscreen.js';
 import { initGuide } from './ui/guide.js';
 import { initHistory } from './ui/history.js';
 import { hud, initHud } from './ui/hud.js';
+import { initNews } from './ui/news.js';
 import { initInput, input } from './ui/input.js';
 import { drawMaps, initMaps } from './ui/maps.js';
 import { askPick, initPicks, setShown } from './ui/picks.js';
@@ -172,6 +173,7 @@ initPets();
 initProfile();
 initCustom();
 initWake();
+initNews();
 $('rage').onclick = () => {
   if (!tapRage(performance.now())) return;
   drawMaps();

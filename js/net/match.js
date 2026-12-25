@@ -7,6 +7,7 @@ import { floats, fresh, net, setMeId, setMode, setPickAsk, setWait, setWorld, w 
 import { cleanMap, cleanName } from './codec.js';
 import { cleanCustom, CUSTOM_BASE } from '../sim/custom.js';
 import { cleanPet } from '../sim/pets.js';
+import { played } from '../ui/news.js';
 import { myPet } from '../ui/pets.js';
 import { myPeer, seen } from './room.js';
 import { buildWorld } from '../render/world.js';
@@ -68,6 +69,7 @@ export function hostStart() {
   begin(g, ps, 0);
   net.rm.presence({ g, s: null });
   toast(walkTip());
+  played();
 }
 
 export function joinMatch(g, i) {
@@ -93,4 +95,5 @@ export function joinMatch(g, i) {
     m.tz = m.z;
   }
   toast(walkTip());
+  played();
 }

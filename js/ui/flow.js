@@ -10,6 +10,7 @@ import { hud } from './hud.js';
 import { arena, myArena } from './custom.js';
 import { drop, walkTip } from './input.js';
 import { drawMaps } from './maps.js';
+import { played } from './news.js';
 import { myPet } from './pets.js';
 import { beforeMatch } from './tutorial.js';
 import { start, toast, trio } from './widgets.js';
@@ -48,6 +49,7 @@ function startMatch(element) {
   show('hud');
   hud(true);
   toast(walkTip());
+  played();
 }
 
 export function practice(p) {

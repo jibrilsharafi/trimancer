@@ -308,3 +308,18 @@ a.plain {
     font-size: 15px;
   }
 }
+/* What is new, or a newer version: small, and only until you read it */
+#news {
+  min-height: 40px;
+  margin: 8px auto 0;
+  padding: 4px 16px;
+  border-radius: 20px;
+  color: var(--gold);
+  font-size: 16px;
+}
+/* A short phone has no room for both lines */
+@media (max-height: 700px) and (orientation: portrait) {
+  header:has(#news:not([hidden])) #tag {
+    display: none;
+  }
+}
