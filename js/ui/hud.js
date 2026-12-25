@@ -36,13 +36,13 @@ export function hud(force) {
   if (k === hk && !force) return;
   hk = k;
   $('back').hidden = !w.practice || !!w.lesson;
-  $('alive').hidden = w.practice;
+  $('alive').hidden = w.practice || !!w.lesson;
   $('alive').textContent = w.practice
     ? ''
     : `${left} alive${p.kills ? ` · ${p.kills} ${p.kills === 1 ? 'kill' : 'kills'}` : ''}${ping ? ` · ${ping} ms` : ''}`;
   $('lv').textContent = `Lv ${p.lvl} ▾`;
   $('quit').textContent = w.lesson ? 'Leave the tutorial' : w.practice ? 'Back to guide' : 'Leave the match';
-  $('facts').innerHTML = w.practice
+  $('facts').innerHTML = w.practice || w.lesson
     ? `<b>${w.lesson ? 'Tutorial' : 'Practice'}</b>`
     : `<b>${esc(w.custom ? w.custom.name : MAPS[w.map])}, ${net ? 'with friends' : SKILL[w.skill]}</b><span>${left} of ${w.mages.length} alive, ${mmss(w.t)}</span><span>${p.kills} ${p.kills === 1 ? 'kill' : 'kills'}, ${Math.round(p.dealt)} damage</span>`;
   $('lv').style.setProperty('--x', (w.practice && !w.lesson ? 100 : (p.xp / SIM.need(p.lvl)) * 100) + '%');

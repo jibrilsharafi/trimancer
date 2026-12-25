@@ -4,6 +4,7 @@ import { beep } from '../core/audio.js';
 import { $, show } from '../core/dom.js';
 import { save, store } from '../core/save.js';
 import { floats, me, seed, setMeId, setMode, setPickAsk, setSeed, setWorld, w } from '../core/state.js';
+import { flash, ringFx } from '../render/effects.js';
 import { buildWorld } from '../render/world.js';
 import { demo } from './flow.js';
 import { hud } from './hud.js';
@@ -12,7 +13,6 @@ import { castKey, drop, keyName, ultKey } from './input.js';
 const VERSION = 2; // raise it when the tutorial teaches something new enough to play again
 const PAUSE = 0.9; // seconds between a finished step and the next one
 const touch = () => matchMedia('(pointer: coarse)').matches;
-const side = () => (save.swapTouch ? ['right', 'left'] : ['left', 'right']);
 
 /** Puts the player at a level with one choice waiting. */
 const grant = (p, level) => {
@@ -29,38 +29,69 @@ const around = (list, n, r, extra) => {
   }
 };
 
-let from = {}; // what the player had when the step began
+const closest = list => {
+  const p = me();
+  return list.reduce((a, o) => (!a || Math.hypot(o.x - p.x, o.z - p.z) < Math.hypot(a.x - p.x, a.z - p.z) ? o : a), null);
+};
 
-/* Each step: title, text, begin() to set the scene, done() from 0 to 1, and the button to point at. */
+let from = {}; // what the step has to remember
+
+/** Sets up the last fight: one easy mage, and a storm already close. */
+function duel(p) {
+  const [, rival] = w.mages;
+  w.practice = false;
+  w.over = false;
+  w.shots = [];
+  w.zones = [];
+  w.t = 0;
+  while (SIM.ringAt(w, w.t) > 24) w.t++;
+  for (const m of w.mages.slice(2)) m.alive = false;
+  const side = p.x > 0 ? -1 : 1; // the far side of the shrine
+  Object.assign(rival, { dummy: false, bot: true, name: 'Rival', alive: true, hp: 220, max: 220, x: side * 11, z: -4, cd: 2, kx: 0, kz: 0 });
+  rival.ai.k = 0.2;
+  Object.assign(p, { alive: true, hp: p.max, burn: 0, place: 0 });
+  if (Math.hypot(p.x, p.z) > 18) Object.assign(p, { x: 0, z: 5, vx: 0, vz: 0 });
+  buildWorld();
+}
+
+/* Each step: a title and one short line, begin() to set the scene, done() from 0 to 1,
+   goal() for the arrow around the mage, and the button to point at. */
 const STEPS = [
   {
     title: 'Walk',
-    text: () =>
-      touch()
-        ? `Put your thumb on the ${side()[0]} side of the screen and drag. You walk where you drag.`
-        : 'Walk with WASD or the arrow keys, or drag with the mouse.',
-    begin: p => (from = { x: p.x, z: p.z, way: 0 }),
-    done(p) {
-      from.way += Math.hypot(p.x - from.x, p.z - from.z);
-      from.x = p.x;
-      from.z = p.z;
-      return from.way / 12;
+    text: () => (touch() ? 'Drag with your thumb and reach the lights.' : 'Reach the lights with WASD or the arrow keys.'),
+    hand: true,
+    begin(p) {
+      w.hearts.length = 0; // they come later
+      from = { spots: [[7, 0], [7, 7], [0, 7]].map(([x, z]) => ({ x: p.x + x, z: p.z + z })), glow: 0 };
+    },
+    goal: () => from.spots[0],
+    done(p, dt) {
+      const spot = from.spots[0];
+      if ((from.glow -= dt) <= 0) {
+        from.glow = 0.5;
+        ringFx(spot.x, spot.z, 2.2, 0xffe08a, 0.8);
+        flash(spot.x, 1, spot.z, 5, 0xffe08a, 0.5);
+      }
+      if (Math.hypot(p.x - spot.x, p.z - spot.z) < 2) {
+        from.spots.shift();
+        from.glow = 0;
+        beep(660, 990, 0.12, 'sine', 0.07);
+      }
+      return 1 - from.spots.length / 3;
     },
   },
   {
-    title: 'Aim and cast',
-    text: () =>
-      `The arrow around your mage shows where the spell goes. Walk toward a dummy and ${
-        touch() ? `hold the big button on the ${side()[1]}` : `hold ${keyName(castKey())}`
-      }. Hit it a few times.`,
+    title: 'Cast',
+    text: () => `Walk toward the dummy and hold ${touch() ? 'the big button' : keyName(castKey())}.`,
     point: 'cast',
     begin: p => (from = { dealt: p.dealt }),
+    goal: () => closest(w.mages.filter(m => m.dummy)),
     done: p => (p.dealt - from.dealt) / (SIM.hitDamage(p.picks[0]) * 3),
   },
   {
     title: 'Energy points',
-    text: () =>
-      'Every gold crystal is 1 energy point. Points fill the bar at the top, and a full bar is a new level. Beaten mages give many more. Walk over the crystals.',
+    text: () => 'Every crystal is 1 energy point. Fill the bar to level up.',
     point: 'lv',
     begin(p) {
       p.xp = 0;
@@ -68,6 +99,7 @@ const STEPS = [
       w.gems.length = 0;
       around(w.gems, 9, 5);
     },
+    goal: () => closest(w.gems),
     done(p) {
       if (w.gems.length < 3 && p.lvl < 2) around(w.gems, 6, 5);
       return p.lvl > 1 ? 1 : p.xp / SIM.need(1);
@@ -77,57 +109,88 @@ const STEPS = [
   },
   {
     title: 'Level up',
-    text: () =>
-      `A new level lets you choose one upgrade, and the match does not stop while you do. ${touch() ? 'Tap a card, or hold it to read more.' : 'Click a card or press 1, 2 or 3.'}`,
+    text: () => `${touch() ? 'Tap a card' : 'Press 1, 2 or 3'} to get stronger. The match never waits.`,
     done: p => (p.n >= p.lvl - 1 ? 1 : 0),
   },
   {
-    title: 'Grow your spell',
+    title: 'Mix elements',
     text: p =>
       p.picks.length < 2
-        ? 'At level 5 you add an element, and your spell does one more thing. Choose the second one.'
-        : 'At level 9 you add the last element. Every mix of three is a different spell.',
-    begin: p => grant(p, 5),
-    done(p) {
-      if (p.picks.length === 2 && p.lvl === 5) grant(p, 9);
-      return (p.picks.length - 1) / 2;
+        ? 'Level 5! Add a second element.'
+        : p.lvl < 9
+          ? 'Your spell has changed. Try it!'
+          : 'Level 9! Add the last one. Every mix is a different spell.',
+    begin(p) {
+      grant(p, 5);
+      from = { cd: p.cd };
+    },
+    goal: () => closest(w.mages.filter(m => m.dummy)),
+    done(p, dt) {
+      // One shot with every new spell before going on
+      if (p.picks.length === 2 && p.lvl === 5) {
+        if (p.cd > from.cd + 0.2) from.shot ??= 1.2; // the wait starts again after a cast
+        if (from.shot && (from.shot -= dt) <= 0) grant(p, 9);
+      }
+      from.cd = p.cd;
+      return p.picks.length < 2 ? 0 : p.picks.length < 3 ? 0.5 : 1;
     },
   },
   {
     title: 'The ultimate',
     text: p =>
-      p.picks.length < 4
-        ? 'At level 13 you choose an ultimate, a huge spell with its own button and a long wait.'
-        : `${touch() ? 'Tap the new button' : `Press ${keyName(ultKey())}`} to use it.`,
+      p.picks.length < 4 ? 'Level 13! Choose your ultimate.' : `${touch() ? 'Tap the new button' : `Press ${keyName(ultKey())}`} and watch.`,
     point: 'ult',
     begin: p => grant(p, 13),
     done: p => (p.picks.length < 4 ? 0 : p.ucd > 0 ? 1 : 0.5),
+    pause: 2.5, // time to enjoy it
   },
   {
     title: 'Hearts',
-    text: () => 'Health does not come back by itself. Red hearts heal you, so go and get one.',
+    text: () => 'You are hurt, and health does not come back. Grab a heart!',
     begin(p) {
       p.hp = Math.round(p.max * 0.35);
       from = { hp: p.hp };
       w.hearts.length = 0;
       around(w.hearts, 3, 5.5);
     },
+    goal: () => closest(w.hearts),
     done: p => (p.hp > from.hp ? 1 : 0),
   },
   {
-    title: 'Shrines',
-    text: () => 'Stand alone on the shrine in the middle for 3 seconds. It gives 20 energy points and heals you.',
+    title: 'Shrine',
+    text: () => 'Stay on the shrine for 3 seconds to win 20 energy points.',
     begin() {
       w.shrines[0].cool = 0;
       w.school = true;
     },
+    goal: () => w.shrines[0],
     done: () => (w.shrines[0].cool > 0 ? 1 : w.shrines[0].p),
     end: () => (w.school = false),
   },
   {
-    title: 'Last mage standing wins',
-    text: () =>
-      'A storm closes in and burns whoever stays outside. Lava burns too, ice slides, bushes hide you, orange crystals explode and round pads throw you far away.',
+    title: 'Last mage standing',
+    text: () => (from.lost ? 'Try again! Stay out of the storm and beat your rival.' : 'The storm is closing. Stay inside and beat your rival!'),
+    begin(p) {
+      from = { lost: false };
+      duel(p);
+    },
+    goal: () => w.mages[1],
+    done(p) {
+      const [, rival] = w.mages;
+      if (!rival.alive) return 1;
+      if (!p.alive) {
+        from.lost = true;
+        duel(p);
+      }
+      return 1 - rival.hp / rival.max;
+    },
+    end() {
+      w.practice = true; // nothing can hurt the winner
+    },
+  },
+  {
+    title: 'You won!',
+    text: () => 'You are ready for the arena.',
     last: true,
   },
 ];
@@ -158,6 +221,7 @@ function begin(i) {
   rest = 0;
   STEPS[i].begin?.(me());
   point(STEPS[i].point);
+  $('hand').hidden = !(STEPS[i].hand && touch());
   draw();
 }
 
@@ -171,13 +235,15 @@ export function coach(dt) {
     if (rest <= 0) begin(step + 1);
     return;
   }
-  const x = Math.max(0, Math.min(1, s.done(me())));
+  const x = Math.max(0, Math.min(1, s.done(me(), dt)));
+  w.goal = x < 1 ? s.goal?.() : null;
   $('coachBar').style.setProperty('--x', `${x * 100}%`);
   draw();
   if (x < 1) return;
   s.end?.();
   point();
-  rest = s.quick ? dt : PAUSE;
+  rest = s.quick ? dt : s.pause || PAUSE;
+  w.goal = null;
   beep(520, 880, 0.18, 'triangle', 0.08);
 }
 
@@ -186,7 +252,7 @@ export function stopTutorial() {
   step = -1;
   resume = null;
   point();
-  $('coach').hidden = true;
+  $('coach').hidden = $('hand').hidden = true;
 }
 
 export function openTutorial(element, next) {
@@ -207,7 +273,7 @@ export function openTutorial(element, next) {
   hud(true);
 }
 
-/** Runs next now, or after the tutorial when it has never been played to the end. */
+/** Runs next now, or after the tutorial when it has never been played to the end. Ten taps on Rage skip it. */
 export function beforeMatch(element, next) {
   if (save.tutorial >= VERSION) next();
   else openTutorial(element, next);
