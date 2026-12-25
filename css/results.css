@@ -144,3 +144,18 @@
   font-weight: 700;
   margin: 0;
 }
+/* The message is ready, WhatsApp only asks who gets it */
+.wa {
+  display: grid;
+  place-items: center;
+  background: #25d366;
+  color: #07191d;
+  text-decoration: none;
+}
+.wa:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+#end .big {
+  margin: 0 0 8px;
+}

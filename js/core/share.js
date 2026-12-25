@@ -1,0 +1,27 @@
+// The message a player sends to friends after a match.
+import * as SIM from '../sim/index.js';
+import { MAPS, SKILL } from './content.js';
+
+const GAME = 'https://jibrilsharafi.github.io/wizard-rage/'; // friends need the public page, wherever this one is open
+const SIGN = { F: '🔥', W: '💧', E: '⛰️' };
+const time = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+
+/** Tells how the match of mage p went, after T seconds in it. */
+export function shareText(w, p, T, online) {
+  const where = `${w.custom ? w.custom.name : MAPS[w.map]}, ${online ? 'online' : SKILL[w.skill]}`,
+    rivals = w.mages.length - 1,
+    spell = SIM.NAMES[p.picks.slice(0, 3)],
+    ultimate = p.picks.length > 3 && SIM.ULT[SIM.recipe(p.picks)];
+  return [
+    p.place === 1
+      ? `🏆 I beat ${rivals} mages in Wizard Rage! (${where})`
+      : `🧙 I placed ${p.place} of ${w.mages.length} in Wizard Rage (${where})`,
+    `⚔️ ${p.kills} ${p.kills === 1 ? 'kill' : 'kills'}, ${Math.round(p.dealt)} damage, ${time(T)} survived`,
+    `${[...p.picks].map(e => SIGN[e]).join('')} ${[spell, `level ${p.lvl}`, ultimate && `ultimate ${ultimate}`].filter(Boolean).join(', ')}`,
+    '',
+    `Can you do better? ${GAME}`,
+  ].join('\n');
+}
+
+/** Opens WhatsApp with the message written, ready to choose who gets it. */
+export const whatsApp = text => `https://wa.me/?text=${encodeURIComponent(text)}`;

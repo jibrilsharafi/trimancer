@@ -5,6 +5,7 @@ import { beep } from '../core/audio.js';
 import { MAPS, SKILL, upIcon, upName } from '../core/content.js';
 import { $, ic, show } from '../core/dom.js';
 import { recordWin } from '../core/progress.js';
+import { shareText, whatsApp } from '../core/share.js';
 import { save, store } from '../core/save.js';
 import { death, hits, me, net, setEnded, w } from '../core/state.js';
 import { renderLobby, setLobKey } from '../net/lobby.js';
@@ -87,6 +88,11 @@ function unlocks(got) {
 
 const goText = () => (net ? 'Back to the lobby' : 'Home');
 
+function drawShare(id, p, T) {
+  $(id).hidden = !!w.practice;
+  $(id).href = whatsApp(shareText(w, p, T, !!net));
+}
+
 export function showDeath() {
   const p = me(),
     k = death && death.k,
@@ -129,6 +135,7 @@ export function showDeath() {
     ul.append(li);
   }
   $('deadGo').textContent = goText();
+  drawShare('deadShare', p, T);
   show('dead');
 }
 
@@ -143,6 +150,7 @@ export function finishMatch() {
   $('endT').textContent = won ? 'You won!' : `You placed ${p.place} of ${w.mages.length}`;
   $('endD').innerHTML = news + report(p, death ? death.at : w.t, won ? addRun(p, w.t, '') : '');
   $('endGo').textContent = goText();
+  drawShare('endShare', p, death ? death.at : w.t);
   setEnded(true);
   hideTip();
   drop();
