@@ -40,10 +40,10 @@ function nav(w) {
     const k = Math.floor((o.x + 110) / 4) * 64 + Math.floor((o.z + 110) / 4);
     g.has(k) ? g.get(k).push(o) : g.set(k, [o]);
   }
-  c = { g, d: new Float32Array(CN * CN).fill(1e9) };
+  c = { g, by: new Map(), lava: w.areas.filter(a => a.t === 'lava'), d: new Float32Array(CN * CN).fill(1e9) };
   CACHE.set(w.walls, c);
   const shut = new Uint8Array(CN * CN),
-    lava = w.areas.filter(a => a.t === 'lava');
+    lava = c.lava;
   for (let i = 0; i < CN; i++)
     for (let j = 0; j < CN; j++) {
       const x = i * 2 - 103,
@@ -75,14 +75,15 @@ function nav(w) {
 }
 
 export function around(w, x, z, fn) {
-  const g = nav(w).g,
-    i = Math.floor((x + 110) / 4),
-    j = Math.floor((z + 110) / 4);
-  for (let a = -1; a < 2; a++)
-    for (let b = -1; b < 2; b++) {
-      const l = g.get((i + a) * 64 + j + b);
-      if (l) for (const o of l) if (fn(o)) return o;
-    }
+  const { g, by } = nav(w),
+    k = Math.floor((x + 110) / 4) * 64 + Math.floor((z + 110) / 4);
+  let l = by.get(k);
+  if (!l) {
+    l = [];
+    for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) l.push(...(g.get(k + a * 64 + b) || []));
+    by.set(k, l);
+  }
+  for (const o of l) if (fn(o)) return o;
   return null;
 }
 
@@ -126,11 +127,11 @@ export function clear(w, a, b, feet) {
   const dx = b.x - a.x,
     dz = b.z - a.z,
     n = Math.ceil(H(dx, dz) / 1.2);
+  const lava = feet ? nav(w).lava : [];
   for (let i = 1; i < n; i++) {
     const x = a.x + (dx * i) / n,
       z = a.z + (dz * i) / n;
-    if (hitWall(w, x, z, feet ? 0.5 : 0.15) || (feet && w.areas.some(o => o.t === 'lava' && H(o.x - x, o.z - z) < o.r)))
-      return false;
+    if (hitWall(w, x, z, feet ? 0.5 : 0.15) || lava.some(o => H(o.x - x, o.z - z) < o.r)) return false;
   }
   return true;
 }

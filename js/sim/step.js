@@ -5,6 +5,7 @@ import { hurt, safe, status } from './combat.js';
 import { ARENA, TURN, WR } from './constants.js';
 import { TUNE } from './tuning.js';
 import { H, rnd } from './math.js';
+import { areasNear, keep, rocksNear } from './near.js';
 import { gem, heart } from './pickups.js';
 import { cnt, need, offer, ptype, pw, shCap } from './rules.js';
 import { cast, shots, zones } from './spells.js';
@@ -28,7 +29,7 @@ export function walk(w, m, i, dt) {
     m.fz = Math.sin(b);
   }
   let on = '';
-  if (!air) for (const a of w.areas) if (H(a.x - m.x, a.z - m.z) < a.r) on = a.t;
+  if (!air) for (const a of areasNear(w, m)) if (H(a.x - m.x, a.z - m.z) < a.r) on = a.t;
   const fl = cnt(m, 'W'),
     er = cnt(m, 'E'),
     wet =
@@ -79,7 +80,7 @@ export function walk(w, m, i, dt) {
   m.kx *= f;
   m.kz *= f;
   if (m.air <= 0) {
-    for (const o of w.rocks) {
+    for (const o of rocksNear(w, m)) {
       const dx = m.x - o.x,
         dz = m.z - o.z,
         d = H(dx, dz) || 0.01,
@@ -272,9 +273,9 @@ export function step(w, inputs, dt) {
   }
   if (w.hearts.length < Math.min(36, w.ring * w.ring * 0.0065) && rnd(w) < dt * 0.7) heart(w);
   if (!w.practice) {
-    w.hearts = w.hearts.filter(h => H(h.x, h.z) < w.ring + 1);
-    w.gems = w.gems.filter(g => H(g.x, g.z) < w.ring + 1);
-    w.rocks = w.rocks.filter(o => H(o.x, o.z) < w.ring + 45);
+    w.hearts = keep(w.hearts, h => H(h.x, h.z) < w.ring + 1);
+    w.gems = keep(w.gems, g => H(g.x, g.z) < w.ring + 1);
+    w.rocks = keep(w.rocks, o => H(o.x, o.z) < w.ring + 45);
   }
   if (w.gems.length < Math.min(330, w.ring * w.ring * 0.055) && rnd(w) < dt * 7) gem(w);
   if (!w.practice && !w.over) {

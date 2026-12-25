@@ -1,5 +1,6 @@
 // Damage, status effects, reactions and breaking rocks.
 import { H, rnd } from './math.js';
+import { keep } from './near.js';
 import { TUNE } from './tuning.js';
 import { gem, heart } from './pickups.js';
 import { both, cnt, killXp, pw, shCap } from './rules.js';
@@ -210,5 +211,5 @@ export function breakRocks(w, x, z, r, d, own) {
           for (let i = 0; i < (o.r > 1.3 ? 3 : 2); i++) w.gems.push({ x: o.x + rnd(w) - 0.5, z: o.z + rnd(w) - 0.5 });
       }
     }
-  w.rocks = w.rocks.filter(o => o.hp > 0);
+  w.rocks = keep(w.rocks, o => o.hp > 0);
 }
