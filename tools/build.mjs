@@ -46,6 +46,7 @@ export async function bundle() {
   swap(/<link rel="stylesheet" href="css\/[^"]+">/, `<style>\n${await fonts()}\n${css.join('\n')}</style>`);
   swap(/<link rel="stylesheet" href="https:\/\/fonts[^>]*>\n/, '');
   swap(/<script src="https:[^"]*three[^"]*"><\/script>/, inline(await read('node_modules/three/build/three.min.js')));
+  swap(/<script src="https:[^"]*peerjs[^"]*"><\/script>/, inline(await read('node_modules/peerjs/dist/peerjs.min.js')));
   swap(/<script type="module" src="js\/main\.js"><\/script>/, inline(js.outputFiles[0].text));
   return page;
 }
