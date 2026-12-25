@@ -76,12 +76,60 @@
   width: 24px;
   height: 24px;
 }
+#lobHow {
+  margin: 0 0 18px;
+  text-align: center;
+}
+#codeCap {
+  margin: 0;
+  text-align: center;
+}
+#lobIn h3 {
+  margin: 26px 0 0;
+  font-size: 20px;
+  font-weight: 800;
+}
+#lobIn #who {
+  margin: 6px 0 0;
+}
+#lobIn .note {
+  margin: 8px 0 0;
+}
 #elTrio button {
+  position: relative;
   opacity: 0.5;
 }
 #elTrio [aria-pressed='true'] {
   opacity: 1;
   box-shadow: inset 0 0 0 4px var(--ink);
+}
+#elTrio [aria-pressed='true']::after {
+  content: '✓';
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 24px;
+  border-radius: 50%;
+  background: var(--ink);
+  font-weight: 800;
+  line-height: 24px;
+}
+/* What happens next stays in sight while the rest scrolls */
+#lobGo {
+  position: sticky;
+  bottom: calc(-1 * max(18px, env(safe-area-inset-bottom)));
+  z-index: 2;
+  margin: 0 -16px;
+  padding: 10px 16px;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+}
+#lobGo p {
+  margin: 0;
+  text-align: center;
+}
+#lobGo .big {
+  margin: 10px 0 0;
 }
 #lobMsg {
   color: var(--gold);
@@ -102,6 +150,10 @@
 #lobIn .skill [aria-pressed='true'] {
   background: var(--ink);
 }
+#joinRoom.main {
+  background: var(--gold);
+  color: #14110c;
+}
 #lobbyArena {
   margin-bottom: 0;
   padding: 16px;
@@ -109,4 +161,12 @@
   background: var(--sky);
   text-align: center;
   font-weight: 700;
+}
+#lobOut #codeL {
+  margin-top: 14px;
+}
+@media (max-height: 520px) {
+  #lobGo {
+    position: static;
+  }
 }

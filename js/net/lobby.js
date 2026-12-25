@@ -1,4 +1,5 @@
 // Lobby screen: create, join and leave a game.
+import { EL } from '../core/content.js';
 import { country } from '../core/country.js';
 import { label } from '../core/label.js';
 import { $, ic, show } from '../core/dom.js';
@@ -29,6 +30,7 @@ const TROUBLE = {
   full: 'This game already has four players.',
   blocked: 'The two phones could not connect. Turn off any VPN, or try with both on the same Wi-Fi.',
 };
+let invited = false; // came from a friend's link, so joining is the only thing to do
 let attempt = 0; // goes up when the player gives up waiting
 
 /** Tells the room which map or arena the host has chosen. */
@@ -159,6 +161,12 @@ export function renderLobby() {
   $('lobOut').hidden = on;
   $('lobIn').hidden = !on;
   if (!on) {
+    $('mkBox').hidden = invited;
+    $('joinRoom').classList.toggle('main', invited);
+    $('lobHow').textContent = invited
+      ? 'A friend invited you. You choose your element after you join.'
+      : 'Create a game or join a friend. You choose your element after that.';
+    $('codeL').textContent = invited ? 'Game code' : "Join with a friend's code";
     lobKey = '';
     return;
   }
@@ -201,15 +209,20 @@ export function renderLobby() {
     );
     ul.append(li);
   }
+  $('whoT').textContent = `Players, ${ps.length} of 4`;
+  $('elT').textContent = `Your first element is ${EL[net.el]}`;
+  $('arenaT').textContent = net.host ? 'Arena and difficulty' : 'Arena, chosen by the host';
   for (const b of $('elTrio').children) b.setAttribute('aria-pressed', b.dataset.e === net.el);
   $('goNet').hidden = !net.host;
   $('goNet').textContent =
     ps.length < 2 ? 'Waiting for a friend' : busy ? 'Start a new match for everyone' : 'Start the match';
   $('goNet').disabled = ps.length < 2 || (net.host && (onLocked('lobby') || (ownChosen() && !net.custom)));
   $('lobWait').textContent = net.host
-    ? 'Friends open your link, or tap Play online and type the code. Stay on this page, your phone runs the match.'
+    ? ps.length < 2
+      ? `Friends open your link, or tap Play online and type ${net.code}. Keep this page open.`
+      : 'Start when everyone is here. Keep this page open, it runs the match.'
     : h
-      ? 'Waiting for the host to start.'
+      ? 'You are in. The host starts the match.'
       : 'Looking for the game...';
 }
 
@@ -249,6 +262,7 @@ async function invite() {
 export function openInvite() {
   const m = /^#join=([a-z]{4})$/i.exec(location.hash);
   if (!m || net) return;
+  invited = true;
   show('lobby');
   renderLobby();
   $('code').value = m[1].toUpperCase();
@@ -256,6 +270,7 @@ export function openInvite() {
 }
 
 function openLobby() {
+  invited = false;
   show('lobby');
   renderLobby();
   lobMsg('');
