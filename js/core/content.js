@@ -147,4 +147,13 @@ export const ROBES = [
   ['Coal', 0x4a4e57],
 ];
 export const HATS = ['Classic', 'Tall', 'Wide'];
-export const PETS = { '': 'None', owl: 'Owl', fox: 'Fox', wisp: 'Wisp', ember: 'Ember' };
+/** What three equal elements give, such as "Pure fire: +50% damage". */
+export const pureText = picks => `Pure ${EL[picks[0]].toLowerCase()}: +${Math.round((SIM.pure(picks) - 1) * 100)}% damage`;
+
+export const PETS = {
+  '': ['None', 'You fight alone'],
+  owl: ['Owl', 'Points at the nearest enemy'],
+  elf: ['Elf', 'Shoots arrows at enemies close to you'],
+  wisp: ['Wisp', 'Heals you whenever you are not being hit'],
+  golem: ['Golem', `Blocks a spell coming from the front every ${SIM.PET.golem.every} seconds`],
+};

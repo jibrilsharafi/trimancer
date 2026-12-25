@@ -117,8 +117,14 @@ const WIKI = {
       ['Heart', `Heals ${SIM.TUNE.heal}`],
       ['Kill', 'Heals 25'],
       ['Level up', 'Heals 15'],
-      ['On its own', 'Never comes back'],
+      ['On its own', 'Never comes back, unless you have a wisp'],
     ]) +
+    `<h3>Pets</h3>` +
+    dl(
+      Object.entries(PETS)
+        .filter(([kind]) => kind)
+        .map(([, text]) => text),
+    ) +
     `<h3>On the ground</h3>` +
     dl([
       ['Lava', '12 damage every 0.4 s, and you burn'],

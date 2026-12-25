@@ -375,6 +375,50 @@
 #coach {
   position: absolute;
   top: calc(max(10px, env(safe-area-inset-top)) + 48px);
+
+/* Pet choice, with a line that says what the chosen one does */
+.pets b {
+  display: block;
+  margin: 6px 0;
+}
+.pets p {
+  min-height: 1.35em;
+  margin: 6px 0 0;
+  color: var(--dim);
+  font-size: 16px;
+}
+
+/* A thumb that shows how to drag, over the walking pad */
+#hand {
+  position: absolute;
+  left: 60px;
+  bottom: 86px;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #fff3d9cc;
+  box-shadow: 0 0 0 8px #fff3d944;
+  animation: hand 1.8s ease-in-out infinite;
+}
+.swap-touch #hand {
+  left: auto;
+  right: 60px;
+}
+@keyframes hand {
+  0%,
+  15% {
+    transform: none;
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  75%,
+  100% {
+    transform: translate(46px, 0);
+    opacity: 0;
+  }
+}
   left: 16px;
   right: 16px;
   display: grid;

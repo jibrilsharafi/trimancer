@@ -1,6 +1,6 @@
 // Settings and My account.
 import * as SIM from '../sim/index.js';
-import { HATS, PETS, ROBES } from '../core/content.js';
+import { HATS, ROBES } from '../core/content.js';
 import { $, show } from '../core/dom.js';
 import { save, store } from '../core/save.js';
 import { meId, seed, setMeId, setMode, setWorld, w } from '../core/state.js';
@@ -9,6 +9,7 @@ import { leaveNet } from '../net/lobby.js';
 import { buildWorld } from '../render/world.js';
 import { demo } from './flow.js';
 import { bindable, castKey, keyName, refreshControls, ultKey } from './input.js';
+import { drawPets, myPet } from './pets.js';
 import { openTutorial } from './tutorial.js';
 
 /* ---- settings ---- */
@@ -83,7 +84,7 @@ function initSettings() {
 /* ---- account ---- */
 /** Shows your mage alone on the grass, facing you. */
 function pose() {
-  const world = SIM.create({ seed, player: w.booth ? w.mages[meId].picks : 'F', practice: true });
+  const world = SIM.create({ seed, player: w.booth ? w.mages[meId].picks : 'F', practice: true, pets: [myPet()] });
   world.mages.length = 1;
   for (const k of ['rocks', 'areas', 'walls', 'pads', 'shrines', 'gems', 'hearts']) world[k] = [];
   Object.assign(world.mages[0], { x: 0, z: 0, fx: 0.2, fz: 0.98 });
@@ -95,7 +96,6 @@ function pose() {
 const LOOKS = {
   robe: { list: ROBES.map(([name], i) => [i, name]), now: () => (ROBES[save.robe] ? save.robe : 0) },
   hat: { list: HATS.map((name, i) => [i, name]), now: () => (HATS[save.hat] ? save.hat : 0) },
-  pet: { list: Object.entries(PETS), now: () => (Object.hasOwn(PETS, save.pet ?? '') ? (save.pet ?? '') : '') },
 };
 
 function drawLooks() {
@@ -115,12 +115,13 @@ function initAccount() {
     $(id).onclick = e => {
       const b = e.target.closest('button');
       if (!b) return;
-      save[id] = id === 'pet' ? b.dataset.v : Number(b.dataset.v);
+      save[id] = Number(b.dataset.v);
       store();
       drawLooks();
       pose();
     };
   }
+  $('account').querySelector('.pets').addEventListener('click', pose);
   $('toAccount').onclick = () => {
     leaveNet();
     setMeId(0);
@@ -136,6 +137,7 @@ function initAccount() {
       .map(([a, b]) => `<div><b>${a}</b>${b}</div>`)
       .join('');
     drawLooks();
+    drawPets();
     show('account');
   };
   $('profileName').onchange = () => {
