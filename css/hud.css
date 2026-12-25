@@ -241,3 +241,11 @@
   opacity: 0;
   transition: opacity 0.25s;
 }
+/* Swapped controls: the buttons, and the cards over them, go under the left thumb */
+.swap-touch #cast,
+.swap-touch #ult {
+  align-self: flex-start;
+}
+.swap-touch #ult {
+  margin: auto 0 14px 14px;
+}

@@ -20,17 +20,22 @@ import { choose } from './picks.js';
 
 const gl = $('gl');
 const RAD = 42;
-export const BINDINGS = { Space: 'Space', KeyQ: 'Q', KeyE: 'E', KeyR: 'R', KeyF: 'F', ShiftLeft: 'Left Shift', Enter: 'Enter' };
-export const castKey = () => Object.hasOwn(BINDINGS, save.castKey) ? save.castKey : 'Space';
+/* Keys the game keeps for walking, choosing upgrades and closing things */
+const TAKEN = /^(Key[WASD]|Arrow\w+|Digit[123]|Escape|Tab|F\d+|Meta\w+|ContextMenu|Unidentified)$/;
+export const bindable = code => typeof code === 'string' && code !== '' && !TAKEN.test(code);
+export const castKey = () => (bindable(save.castKey) ? save.castKey : 'Space');
 export const ultKey = () => {
-  if (Object.hasOwn(BINDINGS, save.ultKey) && save.ultKey !== castKey()) return save.ultKey;
+  if (bindable(save.ultKey) && save.ultKey !== castKey()) return save.ultKey;
   return castKey() === 'KeyQ' ? 'Space' : 'KeyQ';
 };
+/** "ShiftLeft" becomes "Left Shift", "KeyQ" becomes "Q". */
+export const keyName = code =>
+  code.replace(/^(Key|Digit)/, '').replace(/^(Shift|Control|Alt)(Left|Right)$/, '$2 $1').replace(/([a-z])([A-Z0-9])/g, '$1 $2');
 export const padHome = () => [save.swapTouch ? innerWidth - 86 : 86, innerHeight - 112];
 export const refreshControls = () => {
   document.body.classList.toggle('swap-touch', !!save.swapTouch);
-  $('cast').title = `Cast spell (${BINDINGS[castKey()]})`;
-  $('ult').title = `Cast ultimate (${BINDINGS[ultKey()]})`;
+  $('cast').title = `Cast spell (${keyName(castKey())})`;
+  $('ult').title = `Cast ultimate (${keyName(ultKey())})`;
 };
 let castId = null;
 const freeStick = () => {
@@ -124,7 +129,9 @@ export function initInput() {
     setUltAsk(1.2);
   });
   addEventListener('keydown', e => {
-    if (e.repeat || e.target.closest?.('input, select, textarea, button')) return;
+    const at = e.target.closest?.('input, button');
+    // Typing, or pressing a menu button with Enter or Space, is not playing
+    if (e.repeat || at?.matches('input') || (at && $('hud').hidden)) return;
     keys[e.code] = 1;
     if (mode !== 'demo' && !$('hud').hidden) {
       if (e.code === castKey()) {

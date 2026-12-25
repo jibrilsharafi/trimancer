@@ -86,12 +86,22 @@
     line-height: 1.1;
   }
 }
+@media (pointer: coarse), (max-width: 700px) {
+  .swap-touch #pick .low {
+    right: auto;
+    left: max(12px, env(safe-area-inset-left));
+  }
+}
 /* A phone on its side has no room over the buttons, so they go next to them. */
 @media (pointer: coarse) and (max-height: 520px) {
   #pick .low,
   :root:has(#ult[hidden]) #pick .low {
     right: 150px;
     bottom: 18px;
+  }
+  .swap-touch #pick .low {
+    right: auto;
+    left: 150px;
   }
 }
 #end {

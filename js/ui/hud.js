@@ -1,10 +1,10 @@
 // In-match buttons, level menu and upgrade values.
 import * as SIM from '../sim/index.js';
 import { MAPS, PERK, ROM, SKILL, STEP, STY, UPS, upIcon, upName } from '../core/content.js';
-import { $, ic } from '../core/dom.js';
-import { save } from '../core/save.js';
+import { $, esc, ic } from '../core/dom.js';
 import { me, net, w } from '../core/state.js';
 import { demo } from './flow.js';
+import { stopTutorial } from './tutorial.js';
 import { openBook } from './guide.js';
 import { mmss } from './widgets.js';
 
@@ -35,20 +35,20 @@ export function hud(force) {
     k = [left, p.kills, p.picks, p.lvl, p.n, p.xp, p.max, ping, $('menu').hidden ? 0 : Math.floor(w.t)].join();
   if (k === hk && !force) return;
   hk = k;
-  $('back').hidden = !w.practice;
+  $('back').hidden = !w.practice || !!w.lesson;
   $('alive').hidden = w.practice;
   $('alive').textContent = w.practice
     ? ''
     : `${left} alive${p.kills ? ` · ${p.kills} ${p.kills === 1 ? 'kill' : 'kills'}` : ''}${ping ? ` · ${ping} ms` : ''}`;
   $('lv').textContent = `Lv ${p.lvl} ▾`;
-  $('quit').textContent = w.practice ? 'Back to guide' : 'Leave the match';
+  $('quit').textContent = w.lesson ? 'Leave the tutorial' : w.practice ? 'Back to guide' : 'Leave the match';
   $('facts').innerHTML = w.practice
-    ? '<b>Practice</b>'
-    : `<b>${MAPS[w.map]}, ${net ? 'with friends' : SKILL[save.skill]}</b><span>${left} of ${w.mages.length} alive, ${mmss(w.t)}</span><span>${p.kills} ${p.kills === 1 ? 'kill' : 'kills'}, ${Math.round(p.dealt)} damage</span>`;
-  $('lv').style.setProperty('--x', (w.practice ? 100 : (p.xp / SIM.need(p.lvl)) * 100) + '%');
+    ? `<b>${w.lesson ? 'Tutorial' : 'Practice'}</b>`
+    : `<b>${esc(w.custom ? w.custom.name : MAPS[w.map])}, ${net ? 'with friends' : SKILL[w.skill]}</b><span>${left} of ${w.mages.length} alive, ${mmss(w.t)}</span><span>${p.kills} ${p.kills === 1 ? 'kill' : 'kills'}, ${Math.round(p.dealt)} damage</span>`;
+  $('lv').style.setProperty('--x', (w.practice && !w.lesson ? 100 : (p.xp / SIM.need(p.lvl)) * 100) + '%');
   $('ics').innerHTML = [...p.picks.slice(0, 3)].map(ic).join('');
   $('ups').innerHTML =
-    `<li><span></span><b>${spellName(p)}</b><span>${w.practice ? '' : `${p.xp}/${SIM.need(p.lvl)} XP`}</span></li>` +
+    `<li><span></span><b>${spellName(p)}</b><span>${w.practice && !w.lesson ? '' : `${p.xp}/${SIM.need(p.lvl)} XP`}</span></li>` +
     [...'FWE']
       .filter(e => SIM.cnt(p, e))
       .map(
@@ -104,5 +104,13 @@ export const menu = id => {
 export function initHud() {
   $('lv').onclick = () => menu($('menu').hidden ? 'menu' : '');
   $('gear').onclick = () => menu($('opts').hidden ? 'opts' : '');
-  $('quit').onclick = () => (w.practice ? openBook() : demo());
+  $('quit').onclick = () => {
+    if (w.practice && !w.lesson) return openBook();
+    stopTutorial();
+    demo();
+  };
+  // A clicked button keeps the keyboard focus, and then Space would press it again instead of casting
+  $('hud').addEventListener('click', e => {
+    if (e.detail) e.target.closest('button')?.blur();
+  });
 }
