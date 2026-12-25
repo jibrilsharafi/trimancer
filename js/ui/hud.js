@@ -1,0 +1,94 @@
+// In-match buttons, level menu and upgrade values.
+import * as SIM from '../sim/index.js';
+import { PERK, ROM, STEP, STY, UPS, upIcon, upName } from '../core/content.js';
+import { $, ic } from '../core/dom.js';
+import { me, net, w } from '../core/state.js';
+import { demo } from './flow.js';
+import { openBook } from './guide.js';
+
+export const spellName = p =>
+  SIM.NAMES[p.picks.slice(0, 3)] || [STEP[0][p.picks[0]], STEP[1][p.picks[1]]].filter(Boolean).join(' + ');
+
+let hk = '';
+
+export function hud(force) {
+  const p = me(),
+    left = w.mages.filter(m => m.alive).length;
+  const c = $('cast'),
+    q = Math.max(0, p.cd) / SIM.spell(p.picks, p.up).cd;
+  c.style.setProperty('--p', (1 - q) * 100 + '%');
+  c.className = p.picks[0] + (p.cd > 0 ? ' wait' : '');
+  const ct = p.cd > 0 ? p.cd.toFixed(1) : '';
+  if ($('cd').textContent !== ct) $('cd').textContent = ct;
+  const U = $('ult');
+  U.hidden = p.picks.length < 4;
+  if (!U.hidden) {
+    const u = Math.max(0, p.ucd);
+    U.className = u > 0 ? 'wait' : '';
+    U.style.setProperty('--p', (1 - (u * (1 + (p.up.rate || 0) * SIM.UP.rate)) / SIM.UCD) * 100 + '%');
+    const t = u > 0 ? String(Math.ceil(u)) : '';
+    if ($('ucd').textContent !== t) $('ucd').textContent = t;
+  }
+  const ping = net && !net.host && net.ping ? Math.round(net.ping / 10) * 10 : 0,
+    k = [left, p.kills, p.picks, p.lvl, p.n, p.xp, p.max, ping].join();
+  if (k === hk && !force) return;
+  hk = k;
+  $('back').hidden = !w.practice;
+  $('alive').hidden = w.practice;
+  $('alive').textContent = w.practice
+    ? ''
+    : `${left} alive${p.kills ? ` · ${p.kills} ${p.kills === 1 ? 'kill' : 'kills'}` : ''}${ping ? ` · ${ping} ms` : ''}`;
+  $('lv').textContent = `Lv ${p.lvl}`;
+  $('lv').style.setProperty('--x', (w.practice ? 100 : (p.xp / SIM.need(p.lvl)) * 100) + '%');
+  $('ics').innerHTML = [...p.picks.slice(0, 3)].map(ic).join('');
+  $('ups').innerHTML =
+    `<li><span></span><b>${spellName(p)}</b><span>${w.practice ? '' : `${p.xp}/${SIM.need(p.lvl)} XP`}</span></li>` +
+    [...'FWE']
+      .filter(e => SIM.cnt(p, e))
+      .map(
+        e =>
+          `<li>${ic(e)}<span>${STY[e]} ${ROM[SIM.cnt(p, e) - 1]}<br><span style="font-size:13px;color:var(--dim)">${PERK[e][SIM.cnt(p, e) - 1]}</span></span><span></span></li>`,
+      )
+      .join('') +
+    Object.keys(UPS)
+      .map(k => {
+        const n = p.up[k] || 0;
+        return `<li class="${n ? '' : 'z'}"><svg class="i" aria-hidden="true"><use href="#${upIcon(p, k)}"/></svg><span>${upName(p, k)[0]} ${val(p, k, n)}</span><span class="pips">${[1, 2, 3, 4, 5].map(q => `<i class="${q <= n ? 'on' : ''}"></i>`).join('')}</span></li>`;
+      })
+      .join('');
+}
+
+// Exact before and after values for an upgrade card
+function stat(p, o, n) {
+  const s = SIM.spell(p.picks, { ...p.up, [o]: n }),
+    q = 1 + n * SIM.UP[o];
+  return {
+    dmg: [s.dmg * SIM.HIT[p.picks[0]], 0, ''],
+    rate: [s.cd, 2, ' s'],
+    range: [s.range, 0, ' m'],
+    size: [s.size * 100, 0, '%'],
+    move: [4.7 * q, 1, ' m/s'],
+    hp: [p.max + (n - (p.up.hp || 0)) * 22, 0, ''],
+    style: {
+      F: [5.5 * q, 1, '% per hit'],
+      W: [6 * SIM.cnt(p, 'W') * q, 0, ' HP/s'],
+      E: [16 * SIM.cnt(p, 'E') * q, 0, ' shield'],
+    }[SIM.main(p)],
+  }[o];
+}
+
+const val = (p, o, n) => {
+  const x = stat(p, o, n);
+  return x[0].toFixed(x[1]) + x[2];
+};
+export const change = (p, o, a, b) => `${stat(p, o, a)[0].toFixed(stat(p, o, a)[1])} → ${val(p, o, b)}`;
+export const menu = v => {
+  $('menu').hidden = !v;
+  $('pick').style.visibility = v ? 'hidden' : '';
+  $('lv').setAttribute('aria-expanded', v);
+};
+
+export function initHud() {
+  $('lv').addEventListener('click', () => menu($('menu').hidden));
+  $('quit').onclick = () => (w.practice ? openBook() : demo());
+}

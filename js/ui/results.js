@@ -1,0 +1,163 @@
+// Death and end screens, and the match history.
+import * as SIM from '../sim/index.js';
+import { beep } from '../core/audio.js';
+import { EL, upIcon, upName } from '../core/content.js';
+import { $, ic, show } from '../core/dom.js';
+import { save, store } from '../core/save.js';
+import { death, hits, me, net, setEnded, w } from '../core/state.js';
+import { renderLobby, setEl, setLobKey } from '../net/lobby.js';
+import { demo, play } from './flow.js';
+import { spellName } from './hud.js';
+import { drop } from './input.js';
+import { hideTip, mmss, start, trio } from './widgets.js';
+
+function addRun(p, T, by) {
+  if (w.practice || p.saved) return '';
+  p.saved = true;
+  const old = save.runs,
+    first = !old.length,
+    bp = Math.min(99, ...old.map(q => q.pl)),
+    bk = Math.max(0, ...old.map(q => q.k)),
+    bd = Math.max(0, ...old.map(q => q.dd));
+  save.runs = [
+    {
+      at: Date.now(),
+      pl: p.place,
+      of: w.mages.length,
+      k: p.kills,
+      dd: Math.round(p.dealt),
+      t: Math.round(T),
+      lv: p.lvl,
+      pk: p.picks,
+      up: { ...p.up },
+      mp: w.map,
+      sk: net ? -1 : save.skill,
+      by,
+    },
+    ...old,
+  ].slice(0, 60);
+  store();
+  return first
+    ? ''
+    : p.place < bp
+      ? 'Your best placement yet'
+      : p.kills > bk
+        ? 'Your most kills yet'
+        : p.dealt > bd
+          ? 'Your most damage yet'
+          : '';
+}
+
+function report(p, T, note) {
+  const s = p.picks.slice(0, 3),
+    full = s.length > 2;
+  return (
+    (note ? `<p class="best">${note}</p>` : '') +
+    `<div class="st">${[
+      [`${p.place}/${w.mages.length}`, 'place'],
+      [mmss(T), 'survived'],
+      [p.kills, p.kills === 1 ? 'kill' : 'kills'],
+      [Math.round(p.dealt), 'damage'],
+    ]
+      .map(([a, b]) => `<div><b>${a}</b>${b}</div>`)
+      .join('')}</div>
+  <div class="bd"><span class="ics">${[...p.picks].map(ic).join('')}</span><span><b>${spellName(p)}</b>Level ${p.lvl}${p.picks.length > 3 ? `, ultimate ${SIM.ULT[SIM.recipe(p.picks)]}` : full ? '' : `, ${3 - s.length} more element${s.length === 2 ? '' : 's'} to complete it`}</span></div>` +
+    (Object.keys(p.up).length
+      ? `<div class="uc">${Object.keys(p.up)
+          .map(k => `<span>${ic(upIcon(p, k))}${upName(p, k)[0]} ${p.up[k]}</span>`)
+          .join('')}</div>`
+      : '')
+  );
+}
+
+export function showDeath() {
+  const p = me(),
+    k = death && death.k,
+    T = death ? death.at : w.t,
+    by = $('deadBy');
+  setEnded(true);
+  hideTip();
+  drop();
+  by.textContent = k
+    ? `${k.name} got you, level ${k.lvl} with ${k.hp} health left `
+    : death && death.by === p.id
+      ? 'Your own explosion got you'
+      : 'The storm got you';
+  if (k) {
+    const s = document.createElement('span');
+    s.innerHTML = [...k.picks].map(ic).join('');
+    by.append(s);
+  }
+  $('deadS').innerHTML = report(p, T, addRun(p, T, k ? k.name : death && death.by === p.id ? 'Yourself' : 'Storm'));
+  const sum = {};
+  for (const q of hits) if (T - q.at < 8) sum[q.by] = (sum[q.by] || 0) + q.d;
+  const l = Object.entries(sum)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 4),
+    mx = l.length ? l[0][1] : 1,
+    ul = $('deadL');
+  ul.textContent = '';
+  for (const [id, v] of l) {
+    const li = document.createElement('li'),
+      n = document.createElement('span'),
+      b = document.createElement('span'),
+      i = document.createElement('i'),
+      d = document.createElement('span'),
+      m = w.mages[id];
+    n.textContent = +id === p.id ? 'Yourself' : m ? m.name : 'Storm, lava';
+    i.style.width = (v / mx) * 100 + '%';
+    b.append(i);
+    d.textContent = Math.round(v);
+    li.append(n, b, d);
+    ul.append(li);
+  }
+  $('deadGo').textContent = net ? 'Back to the lobby' : `Play again with ${EL[p.picks[0]]}`;
+  $('deadSet').hidden = !!net;
+  show('dead');
+}
+
+export function finishMatch() {
+  const p = me(),
+    won = p.place === 1;
+  if (won) {
+    save.wins++;
+    store();
+  }
+  $('endT').textContent = won ? 'You won!' : `You placed ${p.place} of ${w.mages.length}`;
+  $('endD').innerHTML = report(p, death ? death.at : w.t, won ? addRun(p, w.t, '') : '');
+  setEnded(true);
+  hideTip();
+  drop();
+  show('end');
+  if (won) beep(520, 1040, 0.6, 'triangle', 0.1);
+}
+
+export function initResults() {
+  $('deadGo').onclick = () => {
+    if (net) {
+      show('lobby');
+      setLobKey('');
+      renderLobby();
+    } else play(me().picks[0]);
+  };
+  $('deadSet').onclick = () => finishMatch();
+  $('deadEye').onclick = () => {
+    if (w.over) return;
+    show('watch');
+  };
+  $('watchX').onclick = () => show('dead');
+  $('endHome').onclick = demo;
+  trio(
+    'again',
+    0,
+    e => {
+      if (net) {
+        setEl(e);
+        show('lobby');
+        setLobKey('');
+        renderLobby();
+      } else play(e);
+    },
+    start,
+  );
+}

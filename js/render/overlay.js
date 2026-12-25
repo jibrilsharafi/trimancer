@@ -1,0 +1,150 @@
+// 2D layer: health bars, floating numbers, arrows and the walking pad.
+import * as SIM from '../sim/index.js';
+import { $ } from '../core/dom.js';
+import { floats, me, net, stick, w } from '../core/state.js';
+import { R3 } from './scene.js';
+import { fx } from './viewport.js';
+import { padHome } from '../ui/input.js';
+
+export function overlay(dt, W, H) {
+  fx.clearRect(0, 0, W, H);
+  const v = R3.v,
+    pt = (x, y, z) => {
+      v.set(x, y, z).project(R3.cam);
+      return [((v.x + 1) * W) / 2, ((1 - v.y) * H) / 2];
+    },
+    p = me();
+  fx.textAlign = 'center';
+  fx.lineJoin = 'round';
+  if (!p) return;
+  for (const s of w.shrines)
+    if (s.p > 0 && s.cool <= 0) {
+      const [x, y] = pt(s.x, 4.6, s.z);
+      fx.lineWidth = 7;
+      fx.strokeStyle = '#07191dcc';
+      fx.beginPath();
+      fx.arc(x, y, 17, 0, 7);
+      fx.stroke();
+      fx.lineWidth = 5;
+      fx.strokeStyle = '#ffe08a';
+      fx.beginPath();
+      fx.arc(x, y, 17, -1.57, -1.57 + s.p * 6.283);
+      fx.stroke();
+    }
+  w.mages.forEach((m, i) => {
+    if (!m.alive || !R3.mages[i].g.visible) return;
+    const [x, y] = pt(m.x, 3.3, m.z);
+    if (x < -40 || x > W + 40 || y < -20 || y > H + 20) return;
+    const mine = m === p,
+      b = mine ? 78 : 56,
+      t = mine ? 17 : 14,
+      hp = Math.max(1, Math.ceil(m.hp));
+    fx.fillStyle = '#07191de0';
+    fx.fillRect(x - b / 2 - 2, y - t + 8, b + 4, t + 4);
+    fx.fillStyle = mine ? '#2fa866' : '#d43f78';
+    fx.fillRect(x - b / 2, y - t + 10, b * Math.max(0, m.hp / m.max), t);
+    if (m.sh > 1) {
+      fx.fillStyle = '#f2e3b8';
+      fx.fillRect(x - b / 2, y - t + 6, b * Math.min(1, m.sh / 78), 4);
+    }
+    if (mine && m.heat > 0) {
+      fx.fillStyle = '#ff8a3a';
+      fx.fillRect(x - b / 2, y + 13, (b * m.heat) / Math.max(2, 2 * SIM.cnt(m, 'F')), 4);
+    }
+    fx.font = `800 ${mine ? 16 : 13}px "Alegreya Sans",sans-serif`;
+    fx.lineWidth = 3;
+    fx.strokeStyle = '#07191d';
+    fx.fillStyle = '#fff3d9';
+    const n = mine ? `${hp}/${m.max}` : hp;
+    fx.strokeText(n, x, y + (mine ? 6.5 : 7));
+    fx.fillText(n, x, y + (mine ? 6.5 : 7));
+    if (!mine) {
+      fx.font = '700 13px "Alegreya Sans",sans-serif';
+      fx.fillStyle = m.human ? '#8fe3ff' : '#fff3d9';
+      const s = m.dummy ? m.name : `${m.name} · Lv ${m.lvl}`;
+      fx.strokeText(s, x, y - 10);
+      fx.fillText(s, x, y - 10);
+    }
+  });
+  for (let i = floats.length; i--;) {
+    const q = floats[i];
+    q.l -= dt;
+    if (q.l <= 0) {
+      floats.splice(i, 1);
+      continue;
+    }
+    const [x, y] = pt(q.x, 2.6 + (0.8 - q.l) * 2.4, q.z);
+    fx.globalAlpha = Math.min(1, q.l * 2.5);
+    fx.font = '800 20px "Alegreya Sans",sans-serif';
+    fx.lineWidth = 4;
+    fx.strokeStyle = '#07191d';
+    fx.fillStyle = q.c ? q.c : q.me ? '#ff8a70' : '#fff3d9';
+    fx.strokeText(q.d, x, y);
+    fx.fillText(q.d, x, y);
+    fx.globalAlpha = 1;
+  }
+  if (p.alive && !w.practice && Math.hypot(p.x, p.z) > w.ring) {
+    fx.fillStyle = '#c0306a40';
+    fx.fillRect(0, 0, W, H);
+    fx.font = '800 22px "Alegreya Sans",sans-serif';
+    fx.fillStyle = '#fff3d9';
+    fx.fillText('In the storm! Follow the arrow', W / 2, H * 0.36);
+    const q = SIM.inward(w, p.x, p.z),
+      a = Math.atan2(q.z, q.x);
+    fx.save();
+    fx.translate(W / 2, H * 0.5);
+    fx.rotate(a);
+    fx.beginPath();
+    fx.moveTo(86, 0);
+    fx.lineTo(62, -14);
+    fx.lineTo(62, 14);
+    fx.fill();
+    fx.restore();
+  }
+  if (net && !$('hud').hidden)
+    for (const m of w.mages) {
+      if (!m.human || m === p || !m.alive) continue;
+      const [x, y] = pt(m.x, 1, m.z);
+      if (x > 0 && x < W && y > 40 && y < H) continue;
+      const a = Math.atan2(m.z - p.z, m.x - p.x),
+        k = Math.min((W / 2 - 34) / Math.abs(Math.cos(a) || 0.01), (H * 0.27) / Math.abs(Math.sin(a) || 0.01)),
+        ax = W / 2 + Math.cos(a) * k,
+        ay = H * 0.46 + Math.sin(a) * k;
+      fx.save();
+      fx.translate(ax, ay);
+      fx.fillStyle = '#8fe3ff';
+      fx.strokeStyle = '#07191d';
+      fx.lineWidth = 3;
+      fx.font = '700 13px "Alegreya Sans",sans-serif';
+      fx.strokeText(m.name, 0, -14);
+      fx.fillText(m.name, 0, -14);
+      fx.rotate(a);
+      fx.beginPath();
+      fx.moveTo(12, 0);
+      fx.lineTo(-6, -8);
+      fx.lineTo(-6, 8);
+      fx.closePath();
+      fx.stroke();
+      fx.fill();
+      fx.restore();
+    }
+  if (p.alive && !$('hud').hidden) {
+    const s = stick,
+      [hx, hy] = padHome(),
+      x = s.on ? s.ox : hx,
+      y = s.on ? s.oy : hy;
+    fx.globalAlpha = s.on ? 1 : 0.3;
+    fx.beginPath();
+    fx.arc(x, y, 48, 0, 7);
+    fx.fillStyle = '#fff3d922';
+    fx.fill();
+    fx.strokeStyle = '#fff3d980';
+    fx.lineWidth = 2;
+    fx.stroke();
+    fx.beginPath();
+    fx.arc(x + s.x * 42, y + s.z * 42, 24, 0, 7);
+    fx.fillStyle = '#fff3d9cc';
+    fx.fill();
+    fx.globalAlpha = 1;
+  }
+}

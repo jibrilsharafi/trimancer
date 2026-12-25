@@ -1,0 +1,121 @@
+// All spell, style and upgrade texts shown to the player.
+import * as SIM from '../sim/index.js';
+
+export const EL = { F: 'Fire', W: 'Water', E: 'Earth' };
+export const HEX = { F: 0xff5a36, W: 0x49c6ff, E: 0xd9a441 };
+
+export const STEP = [
+  {
+    t: 'Shape',
+    F: 'Fire bomb',
+    W: 'Tidal wave',
+    E: 'Fault line',
+    dF: 'Explodes and leaves flames',
+    dW: 'Pushes and slows, stopped by rocks',
+    dE: 'Spikes rip through the ground',
+    sF: 'A fire bomb explodes and leaves burning ground.',
+    sW: 'A growing wave sweeps enemies away and leaves slippery water that slows.',
+    sE: 'A line of stone spikes tears through the ground, stunning everyone it hits.',
+  },
+  {
+    t: 'Power',
+    F: 'Chain blasts',
+    W: 'Vortex',
+    E: 'Meteor',
+    dF: 'Four more explosions march on',
+    dW: 'Drags enemies in, then bursts',
+    dE: 'A giant rock falls on the spot',
+    sF: 'Four more explosions march onward from the impact.',
+    sW: 'A whirlpool opens, drags enemies in and bursts.',
+    sE: 'A meteor crashes down on the spot a moment later.',
+  },
+  {
+    t: 'Aftermath',
+    F: 'Wildfire',
+    W: 'Deep freeze',
+    E: 'Aftershock',
+    dF: 'Fire that spreads mage to mage',
+    dW: 'Freezes the center, slows the rest',
+    dE: 'Two growing quakes that stun',
+    sF: 'Then wildfire covers the area and jumps from mage to mage.',
+    sW: 'Then an ice nova freezes whoever stays in the center and slows the rest.',
+    sE: 'Then two growing shockwaves stun whoever stayed.',
+  },
+];
+
+export const UPS = {
+  dmg: ['Damage', 'Direct hit'],
+  rate: ['Cooldown', 'Time between spells'],
+  range: ['Range', 'Spells fly farther and faster, and you see more of the map'],
+  size: ['Area', 'Bigger effects that last longer'],
+  move: ['Speed', 'Walking speed'],
+  hp: ['Health', 'Maximum health'],
+  style: ['Style', ''],
+};
+
+export const STY = { F: 'Rampage', W: 'Flow', E: 'Bulwark' };
+export const ROM = ['I', 'II', 'III', 'IV'];
+export const ROLES = { F: 'Hit streaks', W: 'Hit and run', E: 'Shielded' };
+
+export const PERK = {
+  F: [
+    'Every hit builds heat: more damage, faster spells',
+    'More heat, and a kill heals you and reloads your spell',
+    'More heat, and your victims explode',
+    'The most heat there is',
+  ],
+  W: [
+    'You walk faster; your own water heals you and speeds you up',
+    'Stronger flow, and slowed enemies take 20% more',
+    'Stronger flow, and near death you vanish in mist',
+    'The strongest flow there is',
+  ],
+  E: [
+    'A shield that recharges and grows when you hit',
+    'Bigger shield; knockback and slows bother you less',
+    'Bigger shield, and the ground erupts when it breaks',
+    'The biggest shield there is',
+  ],
+};
+
+const STYLE = {
+  F: ['Fury', 'Each heat stack adds more damage and speeds casting more'],
+  W: ['Current', 'Your own water heals you more, and you walk faster'],
+  E: ['Plating', 'A thicker shield that grows more with each hit'],
+};
+
+export const upName = (p, o) => (o === 'style' ? STYLE[SIM.main(p)] : UPS[o]);
+export const upIcon = (p, o) => (o === 'style' ? SIM.main(p) : o);
+
+export const ULTD = {
+  FFFF: 'You explode like a star',
+  FFFW: 'Eruptions all around you',
+  FFFE: 'Nine meteors ahead',
+  FFWW: 'Fire and ice spiral out',
+  FFWE: 'Whirlpool under meteors',
+  FFEE: 'Three rings of blasts',
+  FWWW: 'Waves in every direction',
+  FWWE: 'A burning cyclone travels',
+  FWEE: 'Rifts, meteor, then ice',
+  FEEE: 'A lava rift opens ahead',
+  WWWW: 'Freezes the whole area',
+  WWWE: 'A wall of ice advances',
+  WWEE: 'Three giant waves',
+  WEEE: 'The ground swallows them',
+  EEEE: 'Quake after quake',
+};
+
+const NUM = [
+  { F: [31, 'hit and blast'], W: [27, 'hit, up to 3 mages'], E: [34, 'hit and quake'] },
+  { F: [44, 'over 4 blasts'], W: [23, 'drag and burst'], E: [27, 'crash'] },
+  { F: [44, 'if they stay in the fire'], W: [15, 'plus 0.6 s frozen in the center'], E: [16, 'over 2 quakes'] },
+];
+
+export const describe = p =>
+  STEP.map(
+    (s, i) =>
+      `${i + 1}. ${s[p[i]]}: ${s['s' + p[i]]} About ${Math.round(NUM[i][p[i]][0] * SIM.POWER)} damage, ${NUM[i][p[i]][1]}.`,
+  ).join('\n');
+
+export const MAPS = ['Wildlands', 'Labyrinth', 'Lava Isles'];
+export const SKILL = ['Easy', 'Normal', 'Hard', 'Master'];

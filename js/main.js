@@ -1,0 +1,145 @@
+// Entry point: wires every module, then runs the frame loop.
+import * as SIM from './sim/index.js';
+import { initAudio } from './core/audio.js';
+import { $, show } from './core/dom.js';
+import { save } from './core/save.js';
+import {
+  ended,
+  me,
+  meId,
+  mode,
+  net,
+  pickAsk,
+  seed,
+  setMode,
+  setSeed,
+  setWait,
+  setWorld,
+  w,
+  wait,
+  watched,
+} from './core/state.js';
+import { initLobby, renderLobby } from './net/lobby.js';
+import { getRoom } from './net/room.js';
+import { netStep, netWatch } from './net/sync.js';
+import { events } from './render/events.js';
+import { render } from './render/render.js';
+import { initScene } from './render/scene.js';
+import { pace, resize } from './render/viewport.js';
+import { buildWorld } from './render/world.js';
+import { demo, initHome, play, practice } from './ui/flow.js';
+import { initGuide } from './ui/guide.js';
+import { hud, initHud } from './ui/hud.js';
+import { initInput, input } from './ui/input.js';
+import { initMaps } from './ui/maps.js';
+import { askPick, initPicks, setShown } from './ui/picks.js';
+import { finishMatch, initResults, showDeath } from './ui/results.js';
+import { hideTip, initMute, setTipT, setToastT, tipT, toastT } from './ui/widgets.js';
+
+let prev = 0;
+
+function frame(ms) {
+  requestAnimationFrame(frame);
+  if (prev) pace(Math.min(60, ms - prev));
+  let dt = Math.min(0.05, (ms - prev) / 1000 || 0.016);
+  prev = ms;
+  const p = me(),
+    choosing = p && p.alive && !!p.offer && p.offer.length > 0;
+  if (choosing && pickAsk === null && !(net && net.pend) && !$('hud').hidden) askPick();
+  if ((!choosing || $('hud').hidden) && !$('pick').hidden) {
+    $('pick').hidden = true;
+    setShown('');
+  }
+  if ($('book').hidden) {
+    if (net && mode === 'match') {
+      const o = input();
+      netStep(o, dt);
+    } else {
+      const n = dt > 0.02 ? 2 : 1,
+        i = p ? { 0: input() } : {};
+      for (let k = 0; k < n; k++) {
+        SIM.step(w, i, dt / n);
+        if (i[0]) i[0].pick = null;
+      }
+    }
+    events();
+    render(dt, ms / 1000);
+  }
+  if (p) {
+    if (!$('hud').hidden) hud();
+    if (mode === 'match' && (!p.alive || w.over) && !ended && w.mages[meId].place) {
+      setWait(wait + dt);
+      if (wait > 1.3) p.place === 1 || w.practice ? finishMatch() : showDeath();
+    }
+    if (!$('watch').hidden) {
+      const k = watched(),
+        n = w.mages.filter(m => m.alive).length,
+        t = !k || w.over ? `${k ? k.name : 'Nobody'} won the match` : `${k.name}, level ${k.lvl}. ${n} alive`;
+      if ($('watchT').textContent !== t) $('watchT').textContent = t;
+    }
+    $('deadEye').disabled = w.over;
+  } else if (w.over) {
+    setWait(wait + dt);
+    if (wait > 3) {
+      setWait(0);
+      setWorld(SIM.create({ seed: setSeed(seed + 1), map: save.map | 0 }));
+      buildWorld();
+    }
+  }
+  if (net) {
+    netWatch();
+    if (net && !$('lobby').hidden) renderLobby();
+  }
+  if (tipT > 0 && (setTipT(tipT - dt) <= 0 || !p || !p.alive)) hideTip();
+  if (toastT > 0 && setToastT(toastT - dt) <= 0) $('toast').style.opacity = 0;
+}
+
+function boot(d) {
+  if (!window.THREE) {
+    $('home').querySelector('p').textContent =
+      'The 3D library did not load. Check your connection and reload the page.';
+    return;
+  }
+  try {
+    initScene();
+  } catch {
+    $('home').querySelector('p').textContent = 'This browser cannot show 3D graphics, so the game cannot start here.';
+    return;
+  }
+  resize();
+  addEventListener('resize', resize);
+  if (d && d.v === 10 && d.w && d.mode !== 'demo' && d.w.mages) {
+    setMode(d.mode);
+    setWorld(d.w);
+    buildWorld();
+    show('hud');
+    hud(true);
+  } else demo();
+  getRoom();
+  window.trimancer = {
+    get world() {
+      return w;
+    },
+    get net() {
+      return net;
+    },
+    play,
+    practice,
+  };
+  requestAnimationFrame(frame);
+}
+
+const hot = window.claude && window.claude.hot;
+
+initAudio();
+initInput();
+initMute();
+initMaps();
+initHome();
+initHud();
+initPicks();
+initResults();
+initGuide();
+initLobby();
+if (hot && hot.snapshot) hot.snapshot(() => (mode === 'demo' || net || w.over ? {} : { v: 10, mode, w }));
+hot && hot.ready ? hot.ready(boot) : boot(hot && hot.data);
