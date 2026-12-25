@@ -1,12 +1,12 @@
 // Ultimates: one effect per four-element recipe.
-import { FORM, UCD, UP } from './constants.js';
+import { TUNE } from './tuning.js';
 import { rnd } from './math.js';
 import { recipe, spell } from './rules.js';
 
 export function ultimate(w, m) {
   const k = recipe(m.picks),
     s = spell(m.picks, m.up),
-    D = s.dmg,
+    D = s.dmg * TUNE.ult[k],
     z = Math.min(1.35, s.size),
     X = m.x,
     Z = m.z,
@@ -15,7 +15,7 @@ export function ultimate(w, m) {
     a0 = Math.atan2(uz, ux),
     C = Math.cos,
     N = Math.sin;
-  m.ucd = UCD / (1 + (m.up.rate || 0) * UP.rate);
+  m.ucd = TUNE.ultCooldown / (1 + (m.up.rate || 0) * TUNE.up.rate);
   w.ev.push({ t: 'ult', id: m.id, x: X, z: Z, k });
   const S = (k, el, x, zz, r, d, dmg, kn, o) =>
       w.zones.push({ t: 's', k, el, own: m.id, x, z: zz, r: r * z, d, d0: d || 0.01, dmg: dmg * D, kn, ...o }),
@@ -37,7 +37,7 @@ export function ultimate(w, m) {
       w.zones.push({ t: 'v', own: m.id, x, z: zz, r: r * z, l: l * s.dur, l0: l * s.dur, tk: 0, dmg: 2.4 * D, ...o }),
     fwd = (d, q = 0) => [X + ux * d - uz * q, Z + uz * d + ux * q],
     shot = (a, f, big, range) => {
-      const b = FORM[f];
+      const b = TUNE.form[f];
       w.shots.push({
         id: w.nid++,
         own: m.id,

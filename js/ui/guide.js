@@ -27,7 +27,7 @@ function book() {
 
 const TABS = ['Spells', 'Styles', 'Upgrades', 'Ultimates', 'World', 'My runs'];
 let tab = 0;
-const D = x => Math.round(x * SIM.POWER);
+const D = x => Math.round(x * SIM.TUNE.power);
 const dl = a => `<dl>${a.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
@@ -40,7 +40,7 @@ const WIKI = {
         'Rampage: hit streaks',
         [
           ['Heat', 'Each direct hit adds 1 stack, up to 2 per fire you own. Fades 4 s after your last hit.'],
-          ['Per stack', '+5.5% damage, 3% faster casting'],
+          ['Per stack', `+${+(SIM.TUNE.style.heat * 100).toFixed(1)}% damage, 3% faster casting`],
           ['2 fire', 'A kill heals 70 and reloads your spell'],
           ['3 fire', 'Your victims explode'],
           ['Fury upgrade', 'Each level makes every stack 28% stronger'],
@@ -53,7 +53,7 @@ const WIKI = {
           ['Walking', '+3.5% speed per water you own'],
           [
             'Your own water',
-            'Standing in water your spells leave heals 6 HP per second per water you own, and you walk 18% faster',
+            `Standing in water your spells leave heals ${SIM.TUNE.style.flow} HP per second per water you own, and you walk 18% faster`,
           ],
           ['2 water', '+20% damage to slowed or frozen enemies'],
           ['3 water', 'Under 35% health you turn to mist for 1.8 s: hidden and faster. Once every 14 s'],
@@ -67,7 +67,10 @@ const WIKI = {
         'E',
         'Bulwark: shielded',
         [
-          ['Shield', '16 points per earth you own. Refills 8 per second per earth, once you go 3 s without being hit'],
+          [
+            'Shield',
+            `${SIM.TUNE.style.shield} points per earth you own. Refills 8 per second per earth, once you go 3 s without being hit`,
+          ],
           ['Per hit you land', '+4 shield per earth'],
           ['2 earth', 'Knockback halved, slows much weaker'],
           ['3 earth', 'When the shield breaks, the ground erupts'],
@@ -87,7 +90,7 @@ const WIKI = {
     const row = (n, f) => `<tr><td>${n}</td>${[0, 1, 3, 5].map(l => `<td>${f(l)}</td>`).join('')}</tr>`,
       s = (e, u, l) => SIM.spell(e, { [u]: l });
     return (
-      `<p>Each upgrade has 5 levels. You are offered three at a time, more often the ones that suit your style. Every fourth choice is a new element.</p><div class="scroll"><table><tr><th>Level</th>${[0, 1, 3, 5].map(l => `<th>${l}</th>`).join('')}</tr>${[...'FWE'].map(e => row(`${EL[e]} damage`, l => Math.round(s(e, 'dmg', l).dmg * SIM.HIT[e]))).join('')}${[...'FWE'].map(e => row(`${EL[e]} cooldown, s`, l => s(e, 'rate', l).cd.toFixed(2))).join('')}${[...'FWE'].map(e => row(`${EL[e]} range, m`, l => s(e, 'range', l).range.toFixed(1))).join('')}${row('Area', l => Math.round(s('F', 'size', l).size * 100) + '%')}${row('Walking, m/s', l => (4.7 * (1 + l * SIM.UP.move)).toFixed(1))}${row('Extra health', l => '+' + l * 22)}${row('Style strength', l => Math.round(100 * (1 + l * SIM.UP.style)) + '%')}</table></div>` +
+      `<p>Each upgrade has 5 levels. You are offered three at a time, more often the ones that suit your style. Every fourth choice is a new element.</p><div class="scroll"><table><tr><th>Level</th>${[0, 1, 3, 5].map(l => `<th>${l}</th>`).join('')}</tr>${[...'FWE'].map(e => row(`${EL[e]} damage`, l => Math.round(s(e, 'dmg', l).dmg * SIM.hitDamage(e)))).join('')}${[...'FWE'].map(e => row(`${EL[e]} cooldown, s`, l => s(e, 'rate', l).cd.toFixed(2))).join('')}${[...'FWE'].map(e => row(`${EL[e]} range, m`, l => s(e, 'range', l).range.toFixed(1))).join('')}${row('Area', l => Math.round(s('F', 'size', l).size * 100) + '%')}${row('Walking, m/s', l => (4.7 * (1 + l * SIM.TUNE.up.move)).toFixed(1))}${row('Extra health', l => '+' + l * 22)}${row('Style strength', l => Math.round(100 * (1 + l * SIM.TUNE.up.style)) + '%')}</table></div>` +
       dl([
         ['Range', 'Also makes spells fly 8% faster and shows 5% more map per level'],
         ['Area', 'Also makes pools and whirlpools last 10% longer per level'],
@@ -97,7 +100,7 @@ const WIKI = {
     );
   },
   3: () =>
-    `<p>The fourth element gives a second button with a ${SIM.UCD} s cooldown. Only the mix counts, not the order.</p>` +
+    `<p>The fourth element gives a second button with a ${SIM.TUNE.ultCooldown} s cooldown. Only the mix counts, not the order.</p>` +
     dl(
       Object.keys(SIM.ULT).map(k => [
         `<span style="display:flex;font-size:18px">${[...k].map(ic).join('')}</span>`,
@@ -116,7 +119,7 @@ const WIKI = {
     `<h3>Health</h3>` +
     dl([
       ['Start', '300, +5 per level'],
-      ['Heart', `Heals ${SIM.HEAL}`],
+      ['Heart', `Heals ${SIM.TUNE.heal}`],
       ['Kill', 'Heals 25'],
       ['Level up', 'Heals 15'],
       ['On its own', 'Never comes back'],

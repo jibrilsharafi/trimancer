@@ -1,7 +1,7 @@
 // Packs numbers into printable characters for the snapshots.
 import * as SIM from '../sim/index.js';
 
-export const KEYS = Object.keys(SIM.UP);
+export const KEYS = Object.keys(SIM.TUNE.up);
 
 export const EVS = [
   'dmg',

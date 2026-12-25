@@ -3,6 +3,7 @@ import { hitWall } from './arena.js';
 import { breakRocks, hurt, safe, status } from './combat.js';
 import { H, rnd } from './math.js';
 import { pw, spell } from './rules.js';
+import { TUNE } from './tuning.js';
 
 export function cast(w, m) {
   const s = spell(m.picks, m.up);
@@ -36,6 +37,7 @@ function impact(w, p, x, z) {
   // all three choices play out here
   if (p.done) return;
   p.done = true;
+  const { burst, second, third } = TUNE.dmg;
   const ux = p.vx / p.sp,
     uz = p.vz / p.sp,
     S = (k, el, x, z, r, d, dmg, kn, o) =>
@@ -55,24 +57,34 @@ function impact(w, p, x, z) {
         ...o,
       });
   if (p.form === 'F') {
-    S('blast', 'F', x, z, 2.7, 0, 22, 6);
+    S('blast', 'F', x, z, 2.7, 0, burst.F, 6);
     P('F', 2, 1.8);
   }
   if (p.form === 'W') P('W', 2.6, 2.4);
-  if (p.form === 'E') S('quake', 'E', x, z, 2.6, 0.12, 10, 3);
+  if (p.form === 'E') S('quake', 'E', x, z, 2.6, 0.12, burst.E, 3);
   if (p.p[1] === 'F')
     for (let i = 1; i < 5; i++) {
       const o = (rnd(w) - 0.5) * 2.6;
-      S('blast', 'F', x + ux * 2.3 * i - uz * o, z + uz * 2.3 * i + ux * o, 2.1, 0.14 + 0.15 * i, 11, 4);
+      S('blast', 'F', x + ux * 2.3 * i - uz * o, z + uz * 2.3 * i + ux * o, 2.1, 0.14 + 0.15 * i, second.F, 4);
     }
   if (p.p[1] === 'W')
-    w.zones.push({ t: 'v', own: p.own, x, z, r: 5 * p.size, l: 1.7 * p.dur, l0: 1.7 * p.dur, tk: 0, dmg: 2.6 * p.dmg });
-  if (p.p[1] === 'E') S('meteor', 'F', x + ux, z + uz, 3.5, 0.85, 27, 11);
-  if (p.p[2] === 'F') P('F', 4, 4.5, { wild: 1, dmg: 4 * p.dmg, x: x + ux, z: z + uz });
-  if (p.p[2] === 'W') S('nova', 'W', x, z, 3.3, 0.8, 15, 0, { frz: 1 }); // freezes the middle, only slows the rest
+    w.zones.push({
+      t: 'v',
+      own: p.own,
+      x,
+      z,
+      r: 5 * p.size,
+      l: 1.7 * p.dur,
+      l0: 1.7 * p.dur,
+      tk: 0,
+      dmg: second.W * p.dmg,
+    });
+  if (p.p[1] === 'E') S('meteor', 'F', x + ux, z + uz, 3.5, 0.85, second.E, 11);
+  if (p.p[2] === 'F') P('F', 4, 4.5, { wild: 1, dmg: third.F * p.dmg, x: x + ux, z: z + uz });
+  if (p.p[2] === 'W') S('nova', 'W', x, z, 3.3, 0.8, third.W, 0, { frz: 1 }); // freezes the middle, only slows the rest
   if (p.p[2] === 'E') {
-    S('quake', 'E', x, z, 3.4, 0.6, 8, 3);
-    S('quake', 'E', x, z, 5, 1.2, 8, 5);
+    S('quake', 'E', x, z, 3.4, 0.6, third.E, 3);
+    S('quake', 'E', x, z, 5, 1.2, third.E, 5);
   }
 }
 
@@ -187,7 +199,7 @@ export function shots(w, dt) {
       if (!m.alive || m.id === p.own || p.hit.includes(m.id) || safe(m) || H(m.x - p.x, m.z - p.z) > p.r + 0.55)
         continue;
       p.hit.push(m.id);
-      hurt(w, m, { F: 9, W: 27, E: 24 }[p.form] * p.dmg, p.own);
+      hurt(w, m, TUNE.dmg.hit[p.form] * p.dmg, p.own);
       status(w, m, p.form, p.own);
       const k = { F: 3, W: 17, E: 4 }[p.form];
       m.kx += (p.vx / p.sp) * k;

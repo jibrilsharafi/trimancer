@@ -1,5 +1,6 @@
 // Damage, status effects, reactions and breaking rocks.
 import { H, rnd } from './math.js';
+import { TUNE } from './tuning.js';
 import { gem, heart } from './pickups.js';
 import { both, cnt, killXp, pw, shCap } from './rules.js';
 
@@ -33,7 +34,7 @@ export function hurt(w, m, d, by, dot) {
   const src = w.mages[by],
     foe = src && src !== m;
   if (foe) {
-    d *= 1 + 0.055 * src.heat * pw(src);
+    d *= 1 + TUNE.style.heat * src.heat * pw(src);
     if (cnt(src, 'W') > 1 && (m.slow > 0 || m.frz > 0)) d *= 1.2;
     src.dealt += Math.min(d, m.hp);
     if (!dot && src.alive) {

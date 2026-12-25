@@ -105,17 +105,30 @@ export const ULTD = {
   EEEE: 'Quake after quake',
 };
 
+// Damage of each spell piece, read when shown so it follows the tuning
 const NUM = [
-  { F: [31, 'hit and blast'], W: [27, 'hit, up to 3 mages'], E: [34, 'hit and quake'] },
-  { F: [44, 'over 4 blasts'], W: [23, 'drag and burst'], E: [27, 'crash'] },
-  { F: [44, 'if they stay in the fire'], W: [15, 'plus 0.6 s frozen in the center'], E: [16, 'over 2 quakes'] },
+  {
+    F: () => [SIM.hitDamage('F'), 'hit and blast'],
+    W: () => [SIM.hitDamage('W'), 'hit, up to 3 mages'],
+    E: () => [SIM.hitDamage('E'), 'hit and quake'],
+  },
+  {
+    F: () => [SIM.TUNE.dmg.second.F * 4, 'over 4 blasts'],
+    W: () => [SIM.TUNE.dmg.second.W * 8.85, 'drag and burst'],
+    E: () => [SIM.TUNE.dmg.second.E, 'crash'],
+  },
+  {
+    F: () => [SIM.TUNE.dmg.third.F * 11, 'if they stay in the fire'],
+    W: () => [SIM.TUNE.dmg.third.W, 'plus 0.6 s frozen in the center'],
+    E: () => [SIM.TUNE.dmg.third.E * 2, 'over 2 quakes'],
+  },
 ];
 
 export const describe = p =>
-  STEP.map(
-    (s, i) =>
-      `${i + 1}. ${s[p[i]]}: ${s['s' + p[i]]} About ${Math.round(NUM[i][p[i]][0] * SIM.POWER)} damage, ${NUM[i][p[i]][1]}.`,
-  ).join('\n');
+  STEP.map((s, i) => {
+    const [damage, how] = NUM[i][p[i]]();
+    return `${i + 1}. ${s[p[i]]}: ${s['s' + p[i]]} About ${Math.round(damage * SIM.TUNE.power)} damage, ${how}.`;
+  }).join('\n');
 
 export const MAPS = ['Wildlands', 'Labyrinth', 'Lava Isles'];
 export const SKILL = ['Easy', 'Normal', 'Hard', 'Master'];

@@ -25,7 +25,10 @@ export function hud(force) {
   if (!U.hidden) {
     const u = Math.max(0, p.ucd);
     U.className = u > 0 ? 'wait' : '';
-    U.style.setProperty('--p', (1 - (u * (1 + (p.up.rate || 0) * SIM.UP.rate)) / SIM.UCD) * 100 + '%');
+    U.style.setProperty(
+      '--p',
+      (1 - (u * (1 + (p.up.rate || 0) * SIM.TUNE.up.rate)) / SIM.TUNE.ultCooldown) * 100 + '%',
+    );
     const t = u > 0 ? String(Math.ceil(u)) : '';
     if ($('ucd').textContent !== t) $('ucd').textContent = t;
   }
@@ -61,18 +64,18 @@ export function hud(force) {
 // Exact before and after values for an upgrade card
 function stat(p, o, n) {
   const s = SIM.spell(p.picks, { ...p.up, [o]: n }),
-    q = 1 + n * SIM.UP[o];
+    q = 1 + n * SIM.TUNE.up[o];
   return {
-    dmg: [s.dmg * SIM.HIT[p.picks[0]], 0, ''],
+    dmg: [s.dmg * SIM.hitDamage(p.picks[0]), 0, ''],
     rate: [s.cd, 2, ' s'],
     range: [s.range, 0, ' m'],
     size: [s.size * 100, 0, '%'],
     move: [4.7 * q, 1, ' m/s'],
     hp: [p.max + (n - (p.up.hp || 0)) * 22, 0, ''],
     style: {
-      F: [5.5 * q, 1, '% per hit'],
-      W: [6 * SIM.cnt(p, 'W') * q, 0, ' HP/s'],
-      E: [16 * SIM.cnt(p, 'E') * q, 0, ' shield'],
+      F: [SIM.TUNE.style.heat * 100 * q, 1, '% per hit'],
+      W: [SIM.TUNE.style.flow * SIM.cnt(p, 'W') * q, 0, ' HP/s'],
+      E: [SIM.TUNE.style.shield * SIM.cnt(p, 'E') * q, 0, ' shield'],
     }[SIM.main(p)],
   }[o];
 }

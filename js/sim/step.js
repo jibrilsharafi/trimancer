@@ -2,7 +2,8 @@
 import { around, ringAt } from './arena.js';
 import { botPick, think } from './bots.js';
 import { hurt, safe, status } from './combat.js';
-import { ARENA, HEAL, TURN, UP, WR } from './constants.js';
+import { ARENA, TURN, WR } from './constants.js';
+import { TUNE } from './tuning.js';
 import { H, rnd } from './math.js';
 import { gem, heart } from './pickups.js';
 import { cnt, need, offer, ptype, pw, shCap } from './rules.js';
@@ -37,7 +38,7 @@ export function walk(w, m, i, dt) {
   m.hid = (on === 'bush' && m.cd < 0.8) || m.mist > 0;
   const sp =
       4.7 *
-      (1 + (m.up.move || 0) * UP.move) *
+      (1 + (m.up.move || 0) * TUNE.up.move) *
       (m.slow > 0 ? (er > 1 ? 0.85 : 0.65) : 1) *
       (1 + 0.035 * fl * pw(m)) *
       (wet ? 1.18 : 1) *
@@ -195,7 +196,7 @@ export function step(w, inputs, dt) {
       }
     }
     if (!m.alive || m.dummy) continue;
-    if (wet) m.hp = Math.min(m.max, m.hp + 6 * cnt(m, 'W') * pw(m) * dt);
+    if (wet) m.hp = Math.min(m.max, m.hp + TUNE.style.flow * cnt(m, 'W') * pw(m) * dt);
     if (m.heat > 0 && m.heatT <= 0) {
       m.heat--;
       m.heatT = 0.9;
@@ -223,8 +224,8 @@ export function step(w, inputs, dt) {
         const h = w.hearts[j];
         if (H(h.x - m.x, h.z - m.z) < 1.2) {
           w.hearts.splice(j, 1);
-          m.hp = Math.min(m.max, m.hp + HEAL);
-          w.ev.push({ t: 'heart', id: m.id, x: m.x, z: m.z, d: HEAL });
+          m.hp = Math.min(m.max, m.hp + TUNE.heal);
+          w.ev.push({ t: 'heart', id: m.id, x: m.x, z: m.z, d: TUNE.heal });
           break;
         }
       }
