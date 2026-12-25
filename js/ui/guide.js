@@ -5,24 +5,25 @@ import { $, ic, show } from '../core/dom.js';
 import { save } from '../core/save.js';
 import { mode } from '../core/state.js';
 import { demo, practice } from './flow.js';
+import { tree } from './tree.js';
 import { mmss } from './widgets.js';
 
-let sel = 'FWE';
+let sel = 'FWEE'; // the spell, then the element that decides the ultimate
 
 function book() {
   $('steps').innerHTML = STEP.map(
     (s, i) =>
       `<div><strong>${i + 1}. ${s.t}</strong>${[...'FWE'].map(e => `<button class="${e}" data-i="${i}" data-e="${e}" aria-pressed="${sel[i] === e}">${ic(e)}${s[e]}</button>`).join('')}</div>`,
   ).join('');
-  $('selN').textContent = SIM.NAMES[sel];
-  $('selD').textContent = describe(sel);
-  $('count').textContent = `All 27 spells. You have completed ${save.seen.length} in matches.`;
-  $('all').innerHTML = Object.keys(SIM.NAMES)
-    .map(
-      k =>
-        `<button data-k="${k}" aria-pressed="${k === sel}"><span>${[...k].map(ic).join('')}</span>${SIM.NAMES[k]}</button>`,
-    )
-    .join('');
+  const three = sel.slice(0, 3);
+  $('steps').innerHTML +=
+    `<div><strong>4. Ultimate</strong>${[...'FWE'].map(e => `<button class="${e}" data-i="3" data-e="${e}" aria-pressed="${sel[3] === e}">${ic(e)}${SIM.ULT[SIM.recipe(three + e)]}</button>`).join('')}</div>`;
+  const ult = SIM.recipe(sel);
+  $('selN').textContent = SIM.NAMES[three];
+  $('selD').textContent = `${describe(three)}\n4. Ultimate, ${SIM.ULT[ult]}: ${ULTD[ult]}.`;
+  $('count').innerHTML =
+    `<h2>Spell tree</h2><p>Tap a spell to choose it. ★ marks the ${save.seen.length} of 27 you completed in matches.</p>`;
+  $('all').innerHTML = tree(three, save.seen);
 }
 
 const TABS = ['Spells', 'Styles', 'Upgrades', 'Ultimates', 'World', 'My runs'];
@@ -100,13 +101,13 @@ const WIKI = {
     );
   },
   3: () =>
-    `<p>The fourth element gives a second button with a ${SIM.TUNE.ultCooldown} s cooldown. Only the mix counts, not the order.</p>` +
-    dl(
-      Object.keys(SIM.ULT).map(k => [
-        `<span style="display:flex;font-size:18px">${[...k].map(ic).join('')}</span>`,
-        `<b>${SIM.ULT[k]}</b><br>${ULTD[k]}`,
-      ]),
-    ),
+    `<p>The fourth element gives a second button with a ${SIM.TUNE.ultCooldown} s cooldown. Only the mix counts, not the order. Tap one to try it.</p>` +
+    `<div class="ults">${Object.keys(SIM.ULT)
+      .map(
+        k =>
+          `<button data-u="${k}"><span>${[...k].map(ic).join('')}</span><b>${SIM.ULT[k]}</b><small>${ULTD[k]}</small></button>`,
+      )
+      .join('')}</div>`,
   4: () =>
     `<h3>Levels</h3>` +
     dl([
@@ -175,12 +176,12 @@ function wiki() {
   $('spells').hidden = tab !== 0;
   $('wiki').innerHTML = tab
     ? WIKI[tab]()
-    : `<p>A spell is three choices in order: 3 × 3 × 3 = 27. Tap one of each to read the result.</p>`;
+    : `<p>Three choices in order make the spell, 27 in all. The fourth adds one of 15 ultimates.</p>`;
   const b = $('tabs').children[tab];
   $('tabs').scrollLeft = b.offsetLeft - 60;
 }
 
-export const openBook = (t = 0) => {
+export const openBook = (t = tab) => {
   if (mode !== 'demo') demo();
   tab = t;
   book();
@@ -206,15 +207,26 @@ export function initGuide() {
       book();
     }
   };
-  $('all').onclick = e => {
-    const b = e.target.closest('button');
-    if (b) {
-      sel = b.dataset.k;
-      book();
-      $('book').scrollTo({ top: 0, behavior: 'smooth' });
-    }
+  // A node replaces the first elements and keeps the rest; a whole spell goes back up to its description
+  const choose = e => {
+    const k = e.target.closest('[data-k]')?.dataset.k;
+    if (!k) return;
+    sel = k + sel.slice(k.length);
+    book();
+    if (k.length === 3) $('book').scrollTo({ top: 0, behavior: 'smooth' });
+    else $('all').querySelector(`[data-k="${k}"]`).focus({ preventScroll: true });
   };
-  $('back').onclick = () => openBook(0);
+  $('all').onclick = choose;
+  $('all').onkeydown = e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    choose(e);
+  };
+  $('wiki').onclick = e => {
+    const b = e.target.closest('[data-u]');
+    if (b) practice(b.dataset.u);
+  };
+  $('back').onclick = () => openBook();
   $('toBook').onclick = () => openBook(0);
   $('toRuns').onclick = () => openBook(5);
   $('try').onclick = () => practice(sel);

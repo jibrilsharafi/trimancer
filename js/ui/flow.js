@@ -45,7 +45,7 @@ export function practice(p) {
   buildWorld();
   show('hud');
   hud(true);
-  toast('Walk toward a dummy and hold Cast');
+  toast('Hold the big button for the spell, tap the small one for the ultimate');
 }
 
 export function initHome() {
