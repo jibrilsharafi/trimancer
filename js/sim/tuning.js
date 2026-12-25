@@ -37,7 +37,7 @@ export const TUNE = {
   // Per element owned: damage per heat stack, healing in own water, shield points
   style: { heat: 0.055, flow: 6, shield: 16 },
   // Gain per upgrade level. Range also speeds spells up and widens the view; area also makes effects last longer.
-  up: { dmg: 0.15, rate: 0.135, range: 0.2, size: 0.13, move: 0.085, hp: 0, style: 0.28 },
+  up: { dmg: 0.15, rate: 0.19, range: 0.2, size: 0.13, move: 0.085, hp: 0, style: 0.28 },
 };
 
 const leaves = (o, at = '') =>
