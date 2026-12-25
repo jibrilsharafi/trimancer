@@ -16,6 +16,12 @@ A battle royale you play with one thumb, straight in the browser. Nothing to ins
 
 Start with fire, water or earth and add more as you level up. The order matters, so three picks make **27 different spells**, and a fourth unlocks your ultimate. Elements also react with each other on the ground and on your enemies, into steam, magma and shattering ice.
 
+<div align="center">
+<img src="docs/spell-tree.svg" alt="Spell tree: fire, water and earth branch into 27 spells, and a fourth element adds one of 15 ultimates" width="760">
+</div>
+
+## Pick your arena
+
 | Wildlands | Labyrinth | Lava Isles |
 | :---: | :---: | :---: |
 | <img src="docs/wildlands.jpg" alt="A steam blast on the snow" width="240"> | <img src="docs/labyrinth.jpg" alt="Tidal waves between hedges" width="240"> | <img src="docs/lava-isles.jpg" alt="Ice spikes next to a lava river" width="240"> |
@@ -23,7 +29,7 @@ Start with fire, water or earth and add more as you level up. The order matters,
 - **Five maps**, from a 12-mage Courtyard to 100 mages in the Wildlands, each with its own walls, lava, ice, bushes and jump pads
 - **Bots from Easy to Master**, marked with 🤖
 - **Up to four friends** in the same match, everyone against everyone
-- **A guide in the game** where you can try every spell
+- **A guide in the game** with the spell tree, where you can try every spell and every ultimate
 
 ## Play with friends
 
@@ -37,6 +43,7 @@ npm start      # game on http://localhost:8471/, balance lab on /lab.html
 npm run lan    # same, open to every device on the Wi-Fi
 npm test
 npm run build  # the whole game in one file, dist/trimancer.html
+npm run tree   # redraw the spell tree above
 ```
 
 | Folder | Content |
