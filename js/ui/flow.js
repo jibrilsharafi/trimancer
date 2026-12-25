@@ -62,7 +62,7 @@ export function practice(p) {
   hud(true);
   toast(
     save.oneHand
-      ? 'Walk toward a dummy to cast, tap the small button for the ultimate.'
+      ? 'Tap anywhere for the spell, tap the small button for the ultimate.'
       : 'Hold the big button for the spell, tap the small one for the ultimate.',
   );
 }

@@ -85,7 +85,7 @@ const STEPS = [
     title: 'Cast',
     text: () =>
       save.oneHand
-        ? 'Walk toward the dummy. The spell casts by itself.'
+        ? 'Walk toward the dummy and tap anywhere.'
         : `Walk toward the dummy and hold ${touch() ? 'the big button' : keyName(castKey())}.`,
     point: 'cast',
     begin: p => (from = { dealt: p.dealt }),

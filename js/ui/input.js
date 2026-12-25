@@ -14,10 +14,8 @@ import {
   setUltAsk,
   stick,
   ultAsk,
-  w,
 } from '../core/state.js';
 import { notch, sideways } from '../render/viewport.js';
-import { foeAhead } from './autocast.js';
 import { menu } from './hud.js';
 import { choose } from './picks.js';
 
@@ -41,7 +39,7 @@ export const padHome = () => {
   return [left ? side + notch.left : innerWidth - side - notch.right, innerHeight - (sideways() ? 92 : 112)];
 };
 /** The first thing a player reads in a match. */
-export const walkTip = () => `Drag to walk. ${save.oneHand ? 'Your spell casts by itself.' : 'You cast where you walk.'}`;
+export const walkTip = () => `Drag to walk. ${save.oneHand ? 'Tap to cast.' : 'You cast where you walk.'}`;
 export const refreshControls = () => {
   document.body.classList.toggle('swap-touch', !!save.swapTouch);
   document.body.classList.toggle('one-hand', !!save.oneHand);
@@ -49,7 +47,15 @@ export const refreshControls = () => {
   $('ult').title = `Cast ultimate (${keyName(ultKey())})`;
 };
 let castId = null;
+/* One hand: the thumb that walks also casts. While it is up for a tap the mage walks on. */
+const COAST = 250; // milliseconds of walking after the thumb lifts
+const TAP = 220; // a touch shorter than this is a tap
+const STILL = 12; // pixels a tap may slide
+let coast = 0, // when the mage stops walking, or 0
+  touch = null; // the touch that may still be a tap: { x, y, at }
 const freeStick = () => {
+  coast = 0;
+  touch = null;
   stick.on = false;
   stick.id = null;
   stick.x = stick.z = 0;
@@ -78,6 +84,7 @@ const tilt = e => {
 };
 
 export function input() {
+  if (coast && performance.now() > coast) freeStick();
   const k = (...n) => (n.some(q => keys[q]) ? 1 : 0);
   let x = k('KeyD', 'ArrowRight') - k('KeyA', 'ArrowLeft') + stick.x,
     z = k('KeyS', 'ArrowDown') - k('KeyW', 'ArrowUp') + stick.z;
@@ -89,7 +96,7 @@ export function input() {
     z *= q;
   }
   const p = me(),
-    fire = castOn || !!keys[castKey()] || castAsk || (!!save.oneHand && foeAhead(w, p));
+    fire = castOn || !!keys[castKey()] || castAsk;
   if (p.cd <= 0 || p.cd > 0.35) setCastAsk(false); // a tap just before ready still counts
   if (p.ucd > 0) setUltAsk(0);
   else if (ultAsk > 0) setUltAsk(ultAsk - 0.017);
@@ -99,6 +106,25 @@ export function input() {
 }
 
 const grab = e => Object.assign(stick, { on: true, id: e.pointerId, ox: e.clientX, oy: e.clientY, x: 0, z: 0 });
+/** One hand: pressing again while the mage walks on casts at once, and the walk goes on from there. */
+function press(e, cast) {
+  const { x, z } = stick;
+  if (coast) {
+    Object.assign(stick, { on: true, id: e.pointerId, ox: e.clientX - x * RAD, oy: e.clientY - z * RAD });
+    cast = true;
+  } else grab(e);
+  coast = 0;
+  if (cast) setCastAsk(true);
+  touch = cast ? null : { x: e.clientX, y: e.clientY, at: e.timeStamp };
+}
+function lift(e) {
+  // The time of the touch itself, or a slow phone would miss taps
+  if (touch && e.timeStamp - touch.at < TAP && Math.hypot(e.clientX - touch.x, e.clientY - touch.y) < STILL) setCastAsk(true);
+  if (Math.hypot(stick.x, stick.z) < 0.3) return freeStick();
+  Object.assign(stick, { on: false, id: null });
+  touch = null;
+  coast = performance.now() + COAST;
+}
 
 export function initInput() {
   refreshControls();
@@ -115,14 +141,15 @@ export function initInput() {
       return;
     }
     menu('');
-    grab(e);
+    if (save.oneHand) press(e, false);
+    else grab(e);
   });
   addEventListener('pointermove', e => {
     if (stick.on && e.pointerId === stick.id) tilt(e);
   });
   for (const t of ['pointerup', 'pointercancel'])
     addEventListener(t, e => {
-      if (e.pointerId === stick.id) freeStick();
+      if (stick.on && e.pointerId === stick.id) save.oneHand && t === 'pointerup' ? lift(e) : freeStick();
       if (e.pointerId === castId) {
         setCastOn(false);
         castId = null;
@@ -135,9 +162,9 @@ export function initInput() {
   });
   $('cast').addEventListener('pointerdown', e => {
     e.preventDefault();
-    setCastAsk(true);
     // With one hand the thumb may start from the button and walk on
-    if (save.oneHand) return grab(e);
+    if (save.oneHand) return press(e, true);
+    setCastAsk(true);
     setCastOn(true);
     castId = e.pointerId;
   });
