@@ -2,7 +2,7 @@
 
 # Trimancer
 
-**70 mages, one storm. You cast where you walk.**
+**Up to 100 mages, one storm. You cast where you walk.**
 
 A battle royale you play with one thumb, straight in the browser. Nothing to install, no account.
 
@@ -20,7 +20,7 @@ Start with fire, water or earth and add more as you level up. The order matters,
 | :---: | :---: | :---: |
 | <img src="docs/wildlands.jpg" alt="A steam blast on the snow" width="240"> | <img src="docs/labyrinth.jpg" alt="Tidal waves between hedges" width="240"> | <img src="docs/lava-isles.jpg" alt="Ice spikes next to a lava river" width="240"> |
 
-- **Three maps**, each with its own walls, lava, ice, bushes and jump pads
+- **Five maps**, from a 12-mage Courtyard to 100 mages in the Wildlands, each with its own walls, lava, ice, bushes and jump pads
 - **Bots from Easy to Master**, marked with 🤖
 - **Up to four friends** in the same match, everyone against everyone
 - **A guide in the game** where you can try every spell
