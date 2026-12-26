@@ -33,7 +33,7 @@ npm run banner  # redraw the title and the play button of the readme
 
 - Every push to `main` that a player can notice gets a new version: first in the list of `js/core/version.js`, and the same number in `package.json`. Without it nobody is told to reload.
 - 1.0.1 for a fix, 1.1.0 for something new, 2.0.0 for a different game.
-- The notes are for players: one short sentence each, six at most, the most useful first.
+- The notes are for players: an icon, a title and one short sentence each, six at most, the most useful first. A small fix needs only the sentence.
 
 ## Buttons
 

@@ -1,5 +1,18 @@
 // The version of the game and what changed in each one, newest first. package.json has the same number.
+// A note is [icon, title, what it means for you], or one sentence for small things.
 export const CHANGES = [
+  {
+    version: '1.1.0',
+    title: 'Bring your friends. Or strangers.',
+    notes: [
+      ['friends', 'Play with anyone', 'Open a public game or join one, up to 16 people. Say hi with an emoji.'],
+      ['cup', '40 trophies', 'For winning, for losing, and for blowing yourself up.'],
+      ['mage', 'A new wardrobe', 'Trophies open pets, robes, beards and hats. One hat is a traffic cone.'],
+      ['snd', 'Our own music', 'It heats up when the match does.'],
+      ['guard', 'Your shield, in numbers', 'It is the gold part of your health bar.'],
+      ['eye', 'A sharper picture', 'Clean edges on every screen, and a guide with less to read and more to try.'],
+    ],
+  },
   {
     version: '1.0.1',
     notes: [

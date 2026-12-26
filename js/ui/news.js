@@ -1,5 +1,5 @@
 // What is new in this version, and the word that a newer one is online.
-import { $, face, show } from '../core/dom.js';
+import { $, face, ic, show } from '../core/dom.js';
 import { save, store } from '../core/save.js';
 import { CHANGES, isNewer, VERSION } from '../core/version.js';
 
@@ -23,7 +23,10 @@ export function played() {
 
 function open() {
   $('changes').querySelector('.wiki').innerHTML = CHANGES.map(
-    ({ version, notes }) => `<h3>Version ${version}</h3><ul>${notes.map(n => `<li>${n}</li>`).join('')}</ul>`,
+    ({ version, title, notes }) =>
+      `<h3>${title ? `<small>Version ${version}</small>${title}` : `Version ${version}`}</h3><ul${title ? ' class="big-news"' : ''}>${notes
+        .map(n => (Array.isArray(n) ? `<li>${ic(n[0])}<div><b>${n[1]}</b>${n[2]}</div></li>` : `<li>${n}</li>`))
+        .join('')}</ul>`,
   ).join('');
   played();
   show('changes');
