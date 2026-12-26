@@ -32,9 +32,9 @@ Win to open the next map and a harder difficulty, from Easy to Master.
 
 Choose your name, robe, hat and beard. The **owl** points to the nearest enemy, the **elf** shoots arrows, the **wisp** heals you and the **golem** blocks spells.
 
-## Play with friends
+## Play online
 
-Tap **Play online**, create a game and share the invite link. It is everyone against everyone, and bots fill the map.
+Tap **Play online** and create a private game for your friends, or a public one that anyone can join. Up to 16 people, everyone against everyone, and bots fill the map.
 
 <div align="center">
 

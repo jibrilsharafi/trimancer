@@ -208,3 +208,7 @@ export const PETS = {
   wisp: ['Wisp', `Heals ${wisp.heal} health every ${wisp.every} s (${(wisp.heal / wisp.every).toFixed(1)} per second), after ${wisp.calm} s without taking damage.`],
   golem: ['Golem', `Blocks 1 spell shot from the ${arc}° in front of you, then recharges for ${golem.every} s. It does not stop blasts or pools.`],
 };
+
+/** What you can say online: one of these, over your mage. */
+export const SAY = ['\u{1F44B}', '\u{1F602}', '\u{1F621}', '\u{1F631}', '\u{1F44F}', '\u{1F525}'];
+export const SAY_NAME = ['Hi', 'Laugh', 'Rage', 'Scared', 'Well played', 'Fire'];

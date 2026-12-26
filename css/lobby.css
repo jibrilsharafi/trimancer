@@ -70,6 +70,107 @@
   width: 24px;
   height: 24px;
 }
+#who .bots {
+  color: var(--dim);
+}
+#who .bots span:first-child {
+  width: 24px;
+  text-align: center;
+}
+#who .coming {
+  color: var(--dim);
+}
+.coming i {
+  animation: coming 1.5s infinite;
+}
+.coming i:nth-child(2) {
+  animation-delay: 0.25s;
+}
+.coming i:nth-child(3) {
+  animation-delay: 0.5s;
+}
+@keyframes coming {
+  50% {
+    opacity: 0.1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #findT::before,
+  .coming i {
+    animation: none;
+  }
+}
+/* Many people fit in two columns */
+#who:has(li:nth-child(5)) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 12px;
+}
+#who:has(li:nth-child(5)) li {
+  gap: 6px;
+  font-size: 16px;
+}
+#who span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#findT {
+  margin: 4px 0 0;
+}
+/* A dot that beats: the list is live */
+#findT:not(.offline)::before {
+  content: '';
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: #6fdc8c;
+  animation: coming 1.5s infinite;
+}
+#lobOut h3 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+}
+#friendBox {
+  margin-top: 14px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+#friendBox .wide {
+  margin: 10px 0 0;
+}
+#games {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0 0;
+}
+#games li {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 8px;
+  padding: 10px 10px 10px 14px;
+  border-radius: 14px;
+  background: var(--sky);
+}
+#games div {
+  flex: 1;
+  min-width: 0;
+}
+#games b {
+  display: block;
+  font-size: 19px;
+}
+#games button:disabled {
+  opacity: 0.45;
+}
+#games div span {
+  color: var(--dim);
+  font-size: 15px;
+}
 #lobHow {
   margin: 0 0 18px;
 }
@@ -163,37 +264,25 @@
   #lobby .low {
     max-width: 720px;
   }
-  #lobOut {
+  #lobOut:not(:has(#findBox[hidden])) {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 0 24px;
-  }
-  #lobOut:has(#mkBox[hidden]) {
-    grid-template-columns: 1fr;
+    gap: 0 28px;
   }
   #lobHow {
-    grid-column: 1 / -1;
     margin-bottom: 10px;
   }
-  #lobOut:not(:has(#mkBox[hidden])) :is(#codeL, .row) {
-    grid-column: 2;
-  }
-  #lobOut:not(:has(#mkBox[hidden])) #codeL {
-    grid-row: 2;
-    margin-top: 0;
-  }
-  #lobOut:not(:has(#mkBox[hidden])) :is(#mkBox, .row) {
-    grid-row: 3;
+  #friendBox {
+    margin: 0;
+    padding: 0;
+    border: 0;
   }
   #lobOut .big {
-    min-height: 50px;
-    margin: 0;
+    min-height: 46px;
+    margin: 10px 0 0;
   }
   #lobMsg {
     margin: 6px 0;
-  }
-  #lobOut .or {
-    display: none;
   }
   #lobGo {
     display: flex;

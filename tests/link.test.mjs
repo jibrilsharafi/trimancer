@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { openRoom } from '../js/net/link.js';
+import { MAX_PEOPLE, openRoom, watchGames } from '../js/net/link.js';
 
 /* A tiny stand-in for PeerJS: same events, no network. */
 const online = new Map(),
@@ -48,7 +48,7 @@ class Peer extends Emitter {
     a.other = b;
     b.other = a;
     later(() => {
-      if (!target) return this.emit('error', { type: 'peer-unavailable' });
+      if (!target) return this.emit('error', { type: 'peer-unavailable', message: `Could not connect to peer ${id}` });
       target.emit('connection', b);
       a.open = b.open = true;
       b.emit('open');
@@ -62,6 +62,10 @@ class Peer extends Emitter {
 }
 globalThis.Peer = Peer;
 const settle = () => new Promise(r => setTimeout(r, 30));
+/** Waits for something to become true, however slow the computer is. */
+const until = async check => {
+  for (let i = 0; i < 200 && !check(); i++) await new Promise(r => setTimeout(r, 10));
+};
 const value = (room, id) => room.peers().find(p => p.peer === id)?.presence;
 
 test('host and guests share values, and the host passes them on', async t => {
@@ -82,6 +86,10 @@ test('host and guests share values, and the host passes them on', async t => {
   host.presence({ s: 'snapshot 1' });
   await settle();
   assert.equal(value(a, 'host').s, 'snapshot 1');
+  host.to(idA, { s: 'only for a' });
+  await settle();
+  assert.equal(value(a, 'host').s, 'only for a');
+  assert.equal(value(b, 'host').s, 'snapshot 1');
   const game = { id: 7, skill: 3, custom: { name: 'Courtyard at dusk', grid: '.'.repeat(49), mages: 16 } };
   host.presence({ g: game, s: null });
   await settle();
@@ -89,15 +97,15 @@ test('host and guests share values, and the host passes them on', async t => {
   assert.deepEqual(value(a, 'host').g, game);
 });
 
-test('a fourth guest is refused, and a place opens when one leaves', async t => {
+test('one guest too many is refused, and a place opens when one leaves', async t => {
   const host = await openRoom('MARE', true),
     guests = [];
   t.after(() => [...guests, host].forEach(r => r.leave()));
-  for (let i = 0; i < 3; i++) guests.push(await openRoom('MARE', false));
+  for (let i = 0; i < MAX_PEOPLE - 1; i++) guests.push(await openRoom('MARE', false));
   await assert.rejects(openRoom('MARE', false), { code: 'full' });
   guests.pop().leave();
   await settle();
-  assert.equal(host.peers().length, 3);
+  assert.equal(host.peers().length, MAX_PEOPLE - 1);
   guests.push(await openRoom('MARE', false));
 });
 
@@ -119,4 +127,22 @@ test('wrong codes and codes in use give a clear error', async t => {
   const host = await openRoom('PINO', true);
   t.after(() => host.leave());
   await assert.rejects(openRoom('PINO', true), { code: 'taken' });
+});
+
+test('public games are found, private ones do not answer', async t => {
+  const open = await openRoom('MAGO', true),
+    closed = await openRoom('GUFO', true);
+  t.after(() => [open, closed].forEach(r => r.leave()));
+  open.card = () => ({ name: 'Ada', people: 1 });
+  let last;
+  const stop = watchGames(['MAGO', 'GUFO', 'LAGO'], (games, state) => (last = [state, games.map(([c, g]) => [c, g.people])]), 20);
+  t.after(stop);
+  await until(() => last?.[0] === 'ready');
+  assert.deepEqual(last, ['ready', [['MAGO', 1]]]);
+  open.card = () => ({ name: 'Ada', people: 2 });
+  await until(() => last[1][0]?.[1] === 2);
+  assert.deepEqual(last[1], [['MAGO', 2]], 'the list follows the game');
+  open.leave();
+  await until(() => !last[1].length);
+  assert.deepEqual(last[1], [], 'and drops the ones that are over');
 });

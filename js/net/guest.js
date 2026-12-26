@@ -16,7 +16,9 @@ export function readSnap(s) {
   net.lastSnap = now;
   const t = r.b() / 20;
   if (Math.abs(t - w.t) > 0.15) w.t = t;
-  w.over = r.a() === 1;
+  const flags = r.a(),
+    all = !!(flags & 2); // otherwise only the mages nearby are here
+  w.over = !!(flags & 1);
   const alive = new Set(),
     n = r.b();
   let own = null;
@@ -62,10 +64,10 @@ export function readSnap(s) {
     m.tx = x;
     m.tz = z;
   }
-  for (const m of w.mages) m.alive = alive.has(m.id);
+  for (const m of w.mages) if (all || alive.has(m.id)) m.alive = alive.has(m.id);
   const me1 = w.mages[meId];
-  for (let c = r.a(); c--;) {
-    const m = w.mages[r.a()],
+  {
+    const m = me1,
       ack = r.b(),
       cd = r.b() / 100,
       u = r.b() / 100,
@@ -88,7 +90,6 @@ export function readSnap(s) {
       de = r.b() * 10,
       of = [];
     for (let j = r.a(); j--;) of.push(PK[r.a()]);
-    if (m !== me1) continue;
     Object.assign(m, {
       cd,
       ucd: u,
@@ -153,6 +154,7 @@ export function readSnap(s) {
       e.id = a - 1;
       e.by = b - 1;
       const m = w.mages[e.id];
+      if (c === 'die' && m && !alive.has(e.id)) m.alive = false;
       if (c === 'dmg') e.d = v / 10;
       if (c === 'hit') e.f = ELS[v];
       if (c === 'cast') {
@@ -160,7 +162,7 @@ export function readSnap(s) {
         e.f = m ? m.picks[0] : 'F';
       }
       if (c === 'pick') e.f = PK[v];
-      if (c === 'xp' || c === 'heart' || c === 'mend') e.d = v;
+      if (c === 'xp' || c === 'heart' || c === 'mend' || c === 'say') e.d = v;
       if ((c === 'arrow' || c === 'mend' || c === 'guard') && SIM.PET[m?.pet]) m.wait = SIM.PET[m.pet].every;
       if (c === 'ult') e.k = SIM.recipe(m ? m.picks.padEnd(4, 'F') : 'FFFF');
     }

@@ -138,6 +138,7 @@ export function create({
   if (custom) map = CUSTOM_BASE;
   mages = custom ? custom.mages : mages ?? ARENA[map].mages;
   const hs = humans || (player ? [player] : []);
+  mages = Math.max(mages, hs.length); // a small map makes room for everyone
   const w = {
     seed,
     map,

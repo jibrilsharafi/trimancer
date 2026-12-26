@@ -1,8 +1,9 @@
 // Per-frame network work for host and guests.
 import * as SIM from '../sim/index.js';
-import { ended, meId, mode, net, w } from '../core/state.js';
+import { SAY } from '../core/content.js';
+import { ended, meId, mode, net, w, watched } from '../core/state.js';
 import { puppet } from './guest.js';
-import { hostInputs, queueEvents, snap } from './host.js';
+import { away, hostInputs, queueEvents, say, snap } from './host.js';
 import { toast, toastT } from '../ui/widgets.js';
 
 export function netStep(own, dt) {
@@ -17,9 +18,8 @@ export function netStep(own, dt) {
     net.acc += dt;
     if (net.acc >= 0.05) {
       net.acc = Math.min(0.05, net.acc - 0.05);
-      const s = snap();
-      net.size = s.length;
-      net.rm.presence({ s });
+      net.sq = (net.sq + 1) % 8000;
+      net.ids.forEach((id, i) => i && !away(i) && net.rm.to(id, { s: snap(i) }));
     }
     return;
   }
@@ -45,13 +45,25 @@ export function netStep(own, dt) {
         net.pend ? net.pend[1] : 0,
         net.lastEv,
         own.device === 'keys' ? 1 : 0,
+        p.alive ? -1 : (watched()?.id ?? -1),
+        net.word,
       ],
     });
   }
 }
 
+/** Sends one of the emojis. A guest adds a number that grows, so the host shows each one once. */
+export function sayEmoji(k) {
+  if (net.host) say(meId, k);
+  else net.word = ((Math.floor(net.word / SAY.length) % 900) + 1) * SAY.length + k;
+}
+
 export function netWatch() {
   // runs every frame while connected
+  if (net.host) {
+    const busy = mode === 'match' && !w.over;
+    if (busy !== net.busy) net.rm.presence({ busy: (net.busy = busy) });
+  }
   const quiet = performance.now() - net.lastSnap > 1500;
   if (!net.host && mode === 'match' && !ended && quiet && toastT <= 0) toast('Waiting for the host...');
 }

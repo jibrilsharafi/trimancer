@@ -9,6 +9,7 @@ import { cleanCustom, CUSTOM_BASE } from '../sim/custom.js';
 import { cleanPet } from '../sim/pets.js';
 import { played } from '../ui/news.js';
 import { myPet } from '../ui/pets.js';
+import { MAX_PEOPLE } from './link.js';
 import { myPeer, seen } from './room.js';
 import { buildWorld } from '../render/world.js';
 import { hud } from '../ui/hud.js';
@@ -46,9 +47,9 @@ export function hostStart() {
   const me0 = myPeer(),
     cl = seen()
       .filter(p => !p.sameTab && p.presence.r === 'c')
-      .slice(0, 3),
+      .slice(0, MAX_PEOPLE - 1),
     el = p => (['F', 'W', 'E'].includes(p.presence.el) ? p.presence.el : 'F');
-  if (!cl.length) return;
+  if (!cl.length) return; // nobody to play with yet
   const sd = (Math.random() * 1e6) | 0,
     ps = [
       [me0, net.nm, net.el, country(), myPet()],
@@ -59,8 +60,10 @@ export function hostStart() {
     ids: ps.map(p => p[0]),
     ack: {},
     gone: {},
-    evq: [],
-    eq: 0,
+    lines: [],
+    look: {},
+    said: {},
+    saidAt: {},
   });
   const g = {
     id: net.gid, sd, ps, skill: net.custom ? customSkill() : selectedSkill(),
@@ -74,7 +77,7 @@ export function hostStart() {
 
 export function joinMatch(g, i) {
   const ps = g.ps
-    .slice(0, 4)
+    .slice(0, MAX_PEOPLE)
     .map(q => [String(q[0]), cleanName(q[1]), ['F', 'W', 'E'].includes(q[2]) ? q[2] : 'F', q[3], cleanPet(q[4])]);
   Object.assign(net, {
     gid: g.id,
@@ -82,6 +85,7 @@ export function joinMatch(g, i) {
     hist: [],
     lastEv: 7999,
     lastSq: -1,
+    word: 0,
     lastS: '',
     pend: null,
     lastSnap: performance.now(),

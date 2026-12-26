@@ -1,15 +1,16 @@
 // Lobby screen: create, join and leave a game.
-import { EL } from '../core/content.js';
+import * as SIM from '../sim/index.js';
+import { EL, MAPS, SKILL } from '../core/content.js';
 import { country } from '../core/country.js';
 import { label } from '../core/label.js';
 import { $, face, ic, show } from '../core/dom.js';
-import { ownChosen, selectedMap } from '../core/progress.js';
+import { customSkill, ownChosen, selectedMap, selectedSkill } from '../core/progress.js';
 import { save } from '../core/save.js';
 import { mode, net, setMeId, setNet, w } from '../core/state.js';
 import { cleanMap, cleanName } from './codec.js';
 import { readSnap } from './guest.js';
 import { hostStart, joinMatch } from './match.js';
-import { openRoom } from './link.js';
+import { MAX_PEOPLE, openRoom, watchGames } from './link.js';
 import { myPeer, seen } from './room.js';
 import { keepAwake } from './wake.js';
 import { CUSTOM_BASE } from '../sim/custom.js';
@@ -27,17 +28,21 @@ const lobMsg = t => {
 const TROUBLE = {
   offline: 'Could not reach the service that connects players. Check your internet connection.',
   none: 'No game with this code. Check it with your friend.',
-  full: 'This game already has four players.',
+  full: 'This game is full.',
+  busy: 'All the public games are taken. Join one, or create a private game.',
   blocked: 'The two devices could not connect. Turn off any VPN, or try with both on the same Wi-Fi.',
 };
 let invited = false; // came from a friend's link, so joining is the only thing to do
 let attempt = 0; // goes up when the player gives up waiting
 
+/** Mages on the map the host has chosen. A guest hears it from the host, who may have drawn the arena. */
+const magesHere = () => net.custom?.mages ?? SIM.ARENA[selectedMap()].mages;
+
 /** Tells the room which map or arena the host has chosen. */
 export function pickArena() {
   if (!net?.host) return;
   const arena = (net.custom = ownChosen() ? myArena() : null);
-  net.rm.presence({ mp: arena ? CUSTOM_BASE : selectedMap(), customName: arena?.name || '' });
+  net.rm.presence({ mp: arena ? CUSTOM_BASE : selectedMap(), customName: arena?.name || '', mages: magesHere() });
   renderLobby();
 }
 
@@ -47,8 +52,21 @@ const newCode = () => {
     q = s => s[(Math.random() * s.length) | 0];
   return q(c) + q(v) + q(c) + q(v);
 };
-async function open(code) {
+/* Public games use these codes, so whoever looks for one knows where to ask without any list on a server.
+   Each has a letter that newCode() never uses, so a private game cannot end up here. */
+export const PUBLIC = ['MAGO', 'GUFO', 'LAGO', 'MEGA', 'YOGA', 'KIWI', 'YETI', 'ZERO', 'HULA', 'JUDO', 'KOLA', 'ZETA'];
+
+async function open(code, anyone) {
   if (code) return [code, await openRoom(code, false)];
+  if (anyone) {
+    for (const c of PUBLIC)
+      try {
+        return [c, await openRoom(c, true)];
+      } catch (e) {
+        if (e.code !== 'taken') throw e;
+      }
+    throw Object.assign(Error('busy'), { code: 'busy' });
+  }
   for (let i = 0; ; i++) {
     const c = newCode();
     try {
@@ -59,15 +77,26 @@ async function open(code) {
   }
 }
 
+/** What people who look for a public game see of mine. */
+const card = () => ({
+  name: net.nm,
+  people: seen().length,
+  map: net.custom ? CUSTOM_BASE : selectedMap(),
+  custom: net.custom?.name || '',
+  skill: net.custom ? customSkill() : selectedSkill(),
+  busy: !!net.busy,
+});
+
 /** Joins the game with this code, or creates one when there is no code. */
-async function enter(joining) {
+async function enter(joining, anyone = false) {
+  stopLooking();
   const nm = cleanName(save.nick),
     mine = ++attempt,
     host = !joining;
   lobMsg('Connecting...');
-  $('mkRoom').disabled = $('joinRoom').disabled = true;
+  $('mkOpen').disabled = $('mkRoom').disabled = $('joinRoom').disabled = true;
   try {
-    const [code, rm] = await open(joining);
+    const [code, rm] = await open(joining, anyone);
     if (mine !== attempt) {
       rm.leave();
       return;
@@ -83,8 +112,12 @@ async function enter(joining) {
       gid: 0,
       ack: {},
       gone: {},
-      evq: [],
-      eq: 0,
+      lines: [],
+      look: {},
+      said: {},
+      saidAt: {},
+      word: 0,
+      busy: false,
       acc: 0,
       sq: 0,
       n: 0,
@@ -97,6 +130,7 @@ async function enter(joining) {
     });
     keepAwake(true);
     lobMsg('');
+    if (anyone) rm.card = () => net && card();
     rm.presence({ r: host ? 'h' : 'c', nm, el: 'F', cc: country(), pet: myPet() });
     pickArena();
     rm.onPeers(onPeers, () => dropNet('The connection to the host ended.'));
@@ -104,7 +138,60 @@ async function enter(joining) {
   } catch (e) {
     if (mine === attempt) lobMsg(TROUBLE[e.code] || 'Could not open the game. Try again in a moment.');
   } finally {
-    if (mine === attempt) $('mkRoom').disabled = $('joinRoom').disabled = false;
+    if (mine === attempt) $('mkOpen').disabled = $('mkRoom').disabled = $('joinRoom').disabled = false;
+  }
+}
+
+/* ---- public games: the list keeps itself up to date while this screen is open ---- */
+let stopWatching = null,
+  shown = ''; // what the list shows, so that it is drawn again only when it changes
+
+function stopLooking() {
+  stopWatching?.();
+  stopWatching = null;
+}
+function lookForGames() {
+  if (stopWatching || invited || net) return;
+  drawGames([], 'looking');
+  stopWatching = watchGames(PUBLIC, drawGames);
+}
+
+const whole = (n, low, high) => (Number.isInteger(n) ? Math.min(high, Math.max(low, n)) : low);
+function drawGames(games, state) {
+  const now = JSON.stringify([games, state]);
+  if (now === shown) return;
+  shown = now;
+  $('findT').className = `note ${state}`;
+  $('findT').textContent =
+    state === 'offline'
+      ? TROUBLE.offline
+      : games.length
+        ? `${games.length} public ${games.length === 1 ? 'game' : 'games'} open now`
+        : state === 'looking'
+          ? 'Looking for public games...'
+          : 'No public games now. New ones show up here by themselves.';
+  $('games').textContent = '';
+  for (const [code, c] of games) {
+    const people = whole(c.people, 1, MAX_PEOPLE),
+      li = document.createElement('li'),
+      about = document.createElement('div'),
+      name = document.createElement('b'),
+      more = document.createElement('span'),
+      join = document.createElement('button');
+    name.textContent = cleanName(c.name);
+    const map = c.map === CUSTOM_BASE && c.custom ? cleanName(c.custom) : MAPS[cleanMap(c.map)];
+    more.textContent = `${people} of ${MAX_PEOPLE} players, ${map}, ${SKILL[whole(c.skill, 0, 3)]}${c.busy ? '. Match running' : ''}`;
+    join.className = 'plain';
+    join.disabled = people >= MAX_PEOPLE;
+    face(join, 'enter', 'Join');
+    join.setAttribute('aria-label', `Join the game of ${name.textContent}`);
+    join.onclick = () => beforeMatch('F', () => {
+        show('lobby');
+        enter(code);
+      });
+    about.append(name, more);
+    li.append(about, join);
+    $('games').append(li);
   }
 }
 
@@ -152,6 +239,7 @@ function onPeers() {
 }
 
 let lobKey = '';
+const hostBusy = () => !!seen().find(p => p.peer === net.hp)?.presence.busy;
 
 export function renderLobby() {
   const on = !!net;
@@ -160,12 +248,11 @@ export function renderLobby() {
   if (on) face($('lobBack'), 'leave', 'Leave game');
   else face($('lobBack'), 'house', 'Home');
   if (!on) {
-    $('mkBox').hidden = invited;
+    $('findBox').hidden = $('friendT').hidden = $('mkRoom').hidden = invited;
+    $('lobHow').hidden = !invited;
+    if (!$('lobby').hidden) lookForGames();
     $('joinRoom').classList.toggle('main', invited);
-    $('lobHow').textContent = invited
-      ? 'A friend invited you. You choose your element after you join.'
-      : 'Create a game or join a friend. You choose your element after that.';
-    $('codeL').textContent = invited ? 'Game code' : "Join with a friend's code";
+    $('codeL').textContent = invited ? 'Game code' : 'Or join with their code';
     lobKey = '';
     return;
   }
@@ -177,9 +264,11 @@ export function renderLobby() {
     net.el,
     h,
     busy,
+    hostBusy(),
     mapNow(),
     net.custom?.name,
     net.customName,
+    net.host ? magesHere() : seen().find(p => p.peer === net.hp)?.presence.mages,
     onLocked('lobby'),
     ownChosen(),
   ]);
@@ -190,6 +279,7 @@ export function renderLobby() {
   $('lobbyArena').hidden = net.host || !customName;
   $('lobbyArena').textContent = customName ? `Custom arena, ${customName}` : '';
   $('lobIn').querySelector('.carousel').hidden = !net.host && !!customName;
+  $('codeCap').textContent = PUBLIC.includes(net.code) ? 'Public game, anyone can join' : 'Game code';
   $('bigCode').textContent = net.code;
   const ul = $('who');
   ul.textContent = '';
@@ -198,30 +288,51 @@ export function renderLobby() {
       e = 'FWE'.includes(p.presence.el) && p.presence.el ? p.presence.el : 'F',
       b = document.createElement('span');
     b.innerHTML = ic(e);
-    li.append(
-      b,
-      document.createTextNode(
+    const name = document.createElement('span');
+    name.textContent =
         label({ human: true, country: p.presence.cc, name: cleanName(p.sameTab ? net.nm : p.presence.nm) }) +
           (p.sameTab ? ' (you)' : '') +
-          (p.presence.r === 'h' ? ', host' : ''),
-      ),
+          (p.presence.r === 'h' ? ', host' : '');
+    li.append(
+      b,
+      name,
     );
     ul.append(li);
   }
-  $('whoT').textContent = `Players, ${ps.length} of 4`;
+  $('whoT').textContent = `Players, ${ps.length} of ${MAX_PEOPLE}`;
   $('elT').textContent = `Your first element is ${EL[net.el]}`;
   $('arenaT').textContent = net.host ? 'Map and difficulty' : 'Map, chosen by the host';
   for (const b of $('elTrio').children) b.setAttribute('aria-pressed', b.dataset.e === net.el);
   $('goNet').hidden = !net.host;
-  if (ps.length < 2) face($('goNet'), 'friends', 'Waiting for a friend');
+  const open = PUBLIC.includes(net.code),
+    alone = ps.length < 2,
+    mages = net.host ? magesHere() : seen().find(p => p.peer === net.hp)?.presence.mages,
+    bots = Number.isInteger(mages) ? Math.min(mages, 100) - ps.length : 0;
+  if (alone) {
+    const li = document.createElement('li');
+    li.className = 'coming';
+    li.innerHTML = `<span>${ic('friends')}</span><span>${open ? 'Waiting for players' : 'Waiting for friends'}<i>.</i><i>.</i><i>.</i></span>`;
+    ul.append(li);
+  }
+  if (bots > 0) {
+    const li = document.createElement('li');
+    li.className = 'bots';
+    li.innerHTML = `<span>\u{1F916}</span><span>+${bots} ${bots === 1 ? 'bot' : 'bots'}</span>`;
+    ul.append(li);
+  }
+  if (alone) face($('goNet'), 'friends', open ? 'Waiting for players' : 'Waiting for friends');
   else face($('goNet'), 'start', busy ? 'Start new match' : 'Start match');
-  $('goNet').disabled = ps.length < 2 || (net.host && (onLocked('lobby') || (ownChosen() && !net.custom)));
+  $('goNet').disabled = alone || (net.host && (onLocked('lobby') || (ownChosen() && !net.custom)));
   $('lobWait').textContent = net.host
-    ? ps.length < 2
-      ? `Friends open your link, or tap Play online and type ${net.code}. Keep this page open.`
-      : 'Start when everyone is here. Keep this page open, it runs the match.'
+    ? alone
+      ? open
+        ? 'You can start when at least one player joins. Keep this page open so others can find you.'
+        : `You can start when a friend joins. They open your link, or tap Play online and type ${net.code}.`
+      : 'Start when you want, bots take the other places. Keep this page open, it runs the match.'
     : h
-      ? 'You are in. The host starts the match.'
+      ? hostBusy()
+        ? 'A match is running. You play in the next one.'
+        : 'You are in. The host starts the match.'
       : 'Looking for the game...';
 }
 
@@ -264,10 +375,12 @@ function openLobby() {
 
 export function initLobby() {
   $('toLobby').onclick = openLobby;
-  $('mkRoom').onclick = () => beforeMatch('F', () => {
+  const create = anyone => () => beforeMatch('F', () => {
       show('lobby');
-      enter();
+      enter('', anyone);
     });
+  $('mkOpen').onclick = create(true);
+  $('mkRoom').onclick = create(false);
   const link = () => `${location.origin}${location.pathname}#join=${net.code}`;
   // Without a clipboard the link is there to copy by hand
   shareButton($('invite'), 'Share invite link', () => ({ title: 'Wizard Rage', url: link() }), () => lobMsg(link()));
@@ -280,7 +393,8 @@ export function initLobby() {
   });
   $('lobBack').onclick = () => {
     attempt++;
-    $('mkRoom').disabled = $('joinRoom').disabled = false;
+    stopLooking();
+    $('mkOpen').disabled = $('mkRoom').disabled = $('joinRoom').disabled = false;
     lobMsg('');
     demo();
   };

@@ -24,13 +24,23 @@ export const fresh = () => {
   watch = -1;
 };
 
-// After death the camera follows the killer, then whoever is still standing
+// After death the camera follows the killer, then whoever is still standing, people first
 export const watched = () => {
   const k = w.mages[watch];
-  if (k && k.alive && !(net && !net.host)) return k;
+  if (k && k.alive) return k;
   const n = w.mages.find(m => m.alive);
-  if (n && !(net && !net.host)) watch = n.id;
+  if (n) watch = n.id;
   return n;
+};
+/** Follows the next mage still standing, or the one before with -1. */
+export const watchNext = step => {
+  const n = w.mages.length,
+    from = watched()?.id ?? 0;
+  for (let i = 1; i <= n; i++) {
+    const id = (from + step * i + n * i) % n;
+    if (w.mages[id].alive) return (watch = id);
+  }
+  return watch;
 };
 
 // Imported values are read-only, so other modules write through these

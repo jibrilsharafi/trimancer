@@ -2,7 +2,7 @@
 //
 //   guest 1 ──┐
 //   guest 2 ──┼── host (runs the match)
-//   guest 3 ──┘
+//   ...     ──┘
 //
 // Everyone owns a small object of values. Setting some of them sends only those, and the host passes
 // them on. Each guest has two channels: "slow" is reliable and ordered, for names and match starts;
@@ -11,15 +11,19 @@
 // networks that refuse direct connections (PeerJS's own default ones no longer exist).
 const ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }];
 
-const PREFIX = 'wizard-rage-v4-',
+const PREFIX = 'wizard-rage-v5-',
   HOST = 'host',
   FAST = ['s', 'i'],
   FROM_GUEST = ['nm', 'el', 'cc', 'pet', 'i'],
-  MAX_GUESTS = 3,
+  LOOK = 'look', // a connection that only asks what a public game is like
+  LOOK_LIMIT = 8000, // PeerJS takes five seconds to say that a game does not exist
   PING = 2000,
   SILENCE = 12000, // drop whoever has been quiet for this long
   OPEN_LIMIT = 15000,
   BACKLOG = 32768; // skip a snapshot rather than queue it behind this many bytes
+
+/** People in one game, the host included. */
+export const MAX_PEOPLE = 16;
 
 const fail = code => Object.assign(Error(code), { code });
 const pick = (o, keep) => Object.fromEntries(Object.entries(o || {}).filter(([k]) => keep(k)));
@@ -131,6 +135,12 @@ export function openRoom(code, host) {
 
   /* ---- host: guests come in ---- */
   function welcome(conn) {
+    if (conn.label === LOOK) {
+      const card = room.card();
+      if (card) conn.on('open', () => conn.send(card));
+      setTimeout(() => conn.close(), card ? 3000 : 0);
+      return;
+    }
     const id = String((conn.metadata && conn.metadata.id) || '').slice(0, 20);
     if (!/^g\w+$/.test(id)) return conn.close();
     if (conn.label === 'fast') {
@@ -142,7 +152,7 @@ export function openRoom(code, host) {
     }
     conn.on('open', () => {
       const old = links.get(id);
-      if (!old && links.size >= MAX_GUESTS) {
+      if (!old && links.size >= MAX_PEOPLE - 1) {
         conn.send({ t: 'full' });
         setTimeout(() => conn.close(), 500);
         return;
@@ -182,6 +192,13 @@ export function openRoom(code, host) {
         if (Object.keys(now).length) fast(link, now);
       }
     },
+    /** Send a snapshot to one guest only. */
+    to(id, d) {
+      const link = links.get(id);
+      if (link) fast(link, d);
+    },
+    /** What a public game tells to those who are looking for one. Nothing when it is private. */
+    card: () => null,
     leave: close,
   };
 
@@ -251,4 +268,84 @@ export function openRoom(code, host) {
       peer.on('disconnected', () => setTimeout(() => !closed && !peer.destroyed && peer.reconnect(), 3000));
     }
   });
+}
+
+/**
+ * Keeps asking these codes whether there is a public game, until the returned function is called.
+ * show(games, state) gets the list of [code, card]. state is "looking" until every code has answered
+ * once, then "ready", or "offline" when PeerJS cannot be reached.
+ */
+export function watchGames(codes, show, every = 4000) {
+  const { Peer } = globalThis;
+  let peer = null,
+    timer = 0,
+    stopped = false,
+    state = 'looking',
+    games = new Map();
+  const list = () => codes.filter(c => games.has(c)).map(c => [c, games.get(c)]),
+    later = (f, ms) => {
+      clearTimeout(timer);
+      if (!stopped) timer = setTimeout(f, ms);
+    };
+  function again() {
+    peer?.destroy();
+    peer = null;
+    games = new Map();
+    show([], (state = 'offline'));
+    later(start, every);
+  }
+  function round() {
+    if (globalThis.document?.hidden) return later(round, every);
+    const heard = new Map(),
+      asked = new Map();
+    const done = code => {
+      const conn = asked.get(code);
+      if (!conn) return;
+      asked.delete(code);
+      conn.close(); // also frees the half-open connection to a game that does not exist
+      if (!asked.size) end();
+    };
+    const end = () => {
+      games = heard;
+      show(list(), (state = 'ready'));
+      later(round, every);
+    };
+    peer.missing = done;
+    for (const code of codes) {
+      const conn = peer.connect(PREFIX + code.toLowerCase(), { label: LOOK, reliable: true, serialization: 'json' });
+      if (!conn) return;
+      asked.set(code, conn);
+      conn.on('data', card => {
+        if (!asked.has(code) || stopped) return;
+        if (card && typeof card === 'object') {
+          heard.set(code, card);
+          games.set(code, card);
+          show(list(), state);
+        }
+        done(code);
+      });
+      conn.on('close', () => done(code));
+      conn.on('error', () => done(code));
+    }
+    later(() => [...asked.keys()].forEach(done), LOOK_LIMIT);
+  }
+  function start() {
+    const mine = (peer = new Peer(undefined, { config: { iceServers: ICE } })),
+      lost = () => !stopped && mine === peer && again();
+    later(lost, OPEN_LIMIT);
+    mine.on('open', () => !stopped && mine === peer && round());
+    mine.on('disconnected', lost);
+    mine.on('error', e => {
+      if (e.type !== 'peer-unavailable') return lost();
+      const code = codes.find(c => String(e.message).endsWith(PREFIX + c.toLowerCase()));
+      if (code && mine === peer) mine.missing(code);
+    });
+  }
+  if (Peer) start();
+  else show([], 'offline');
+  return () => {
+    stopped = true;
+    clearTimeout(timer);
+    peer?.destroy();
+  };
 }
