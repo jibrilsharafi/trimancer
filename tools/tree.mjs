@@ -7,7 +7,7 @@ import { NAMES, ULT } from '../js/sim/index.js';
 const ROOT = new URL('../', import.meta.url);
 const read = path => readFile(new URL(path, ROOT), 'utf8');
 // Letters become shapes: GitHub does not load fonts inside images
-const font = async (id, weight) => {
+export const font = async (id, weight) => {
   const b = await readFile(new URL(`node_modules/@fontsource/${id}/files/${id}-latin-${weight}-normal.woff`, ROOT));
   return opentype.parse(b.buffer.slice(b.byteOffset, b.byteOffset + b.length));
 };

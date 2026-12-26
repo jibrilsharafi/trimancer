@@ -10,7 +10,8 @@
     "lan": "node tools/serve.mjs --lan",
     "test": "node --test tests/*.test.mjs",
     "build": "node tools/build.mjs",
-    "tree": "node tools/tree.mjs"
+    "tree": "node tools/tree.mjs",
+    "banner": "node tools/banner.mjs"
   },
   "devDependencies": {
     "@fontsource/alegreya-sans": "^5.3.1",
