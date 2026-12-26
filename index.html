@@ -140,9 +140,10 @@
 </div></section>
 
 <section id="hud" class="screen" hidden>
-<div id="bar"><button id="lv" aria-expanded="false" aria-controls="menu">Lv 1</button><span id="alive"></span><button class="plain" data-icon="arrow" id="back" hidden>Back to guide</button><button id="gear" aria-label="Menu" aria-expanded="false" aria-controls="opts"><svg class="i" aria-hidden="true"><use href="#bars"/></svg></button></div>
+<div id="bar"><button id="lv" aria-expanded="false" aria-controls="menu">Lv 1</button><span id="alive"></span><button class="plain" data-icon="arrow" id="back" hidden>Back to guide</button><button id="talk" aria-label="Send an emoji" aria-expanded="false" aria-controls="says" hidden>🙂</button><button id="gear" aria-label="Menu" aria-expanded="false" aria-controls="opts"><svg class="i" aria-hidden="true"><use href="#bars"/></svg></button></div>
 <div id="menu" class="panel" hidden><div id="facts"></div><ul id="ups"></ul></div>
 <div id="opts" class="panel" hidden><button class="plain" id="mute2"></button><button class="plain" id="full2" hidden></button><button class="plain" id="quit"></button></div>
+<div id="says" class="panel" hidden></div>
 <div id="coach" role="status" hidden><div><button class="plain" data-icon="skip" id="coachSkip" aria-label="Skip tutorial">Skip</button><b id="coachT"></b><small id="coachN"></small><p id="coachP"></p><div id="coachBar"><i></i></div><button class="big" data-icon="start" id="coachGo" hidden>Play</button></div></div>
 <div id="hand" aria-hidden="true" hidden></div>
 <div id="tip" role="status" hidden></div>
@@ -164,7 +165,7 @@
 <div id="lobGo"><p id="lobWait" role="status"></p><button class="big" id="goNet"></button></div></div>
 <p id="lobMsg" role="status"></p></div></section>
 <section id="dead" class="screen" hidden><div class="low"><h2>You died</h2><p class="joke" id="deadJoke"></p><p id="deadBy"></p><div id="deadS"></div><ul id="deadL" aria-label="Damage you took in your last seconds"></ul><button class="big" id="deadGo"></button><button class="plain wide" id="deadShare"></button><button class="plain wide" data-icon="eye" id="deadEye">Watch</button></div></section>
-<section id="watch" class="screen" hidden><div class="low"><div class="row"><span id="watchT"></span><button class="plain" data-icon="arrow" id="watchX">Back</button></div></div></section>
+<section id="watch" class="screen" hidden><div class="low"><div class="row"><button data-watch="-1" aria-label="Previous mage">‹</button><span id="watchT"></span><button data-watch="1" aria-label="Next mage">›</button><button class="plain" data-icon="arrow" id="watchX">Back</button></div></div></section>
 <section id="end" class="screen" hidden><div class="low"><h2 id="endT"></h2><p class="joke" id="endJoke"></p><div id="endD"></div><button class="big" id="endGo"></button><button class="plain wide" id="endShare"></button></div></section>
 
 <section id="book" class="screen" hidden><div class="in">

@@ -1,9 +1,10 @@
 // In-match buttons, level menu and upgrade values.
 import * as SIM from '../sim/index.js';
-import { MAPS, PERK, pureText, ROM, SKILL, STEP, STY, ULTD, UPS, upIcon, upName } from '../core/content.js';
+import { MAPS, PERK, pureText, ROM, SAY, SAY_NAME, SKILL, STEP, STY, ULTD, UPS, upIcon, upName } from '../core/content.js';
 import { $, esc, face, ic } from '../core/dom.js';
 import { me, net, w } from '../core/state.js';
 import { ultIcon } from '../core/ult-icons.js';
+import { sayEmoji } from '../net/sync.js';
 import { demo } from './flow.js';
 import { stopTutorial } from './tutorial.js';
 import { openBook } from './guide.js';
@@ -44,6 +45,7 @@ export function hud(force) {
     k = [left, p.kills, p.picks, p.lvl, p.n, p.xp, p.max, ping, $('menu').hidden ? 0 : Math.floor(w.t)].join();
   if (k === hk && !force) return;
   hk = k;
+  $('talk').hidden = !net;
   $('back').hidden = !w.practice || !!w.lesson;
   $('alive').hidden = w.practice || !!w.lesson;
   $('alive').textContent = w.practice
@@ -98,11 +100,12 @@ const val = (p, o, n) => {
   return x[0].toFixed(x[1]) + x[2];
 };
 export const change = (p, o, a, b) => `${stat(p, o, a)[0].toFixed(stat(p, o, a)[1])} → ${val(p, o, b)}`;
-/** Opens 'menu' (the match and your choices) or 'opts' (sound, leave); anything else closes both. */
+/** Opens 'menu' (the match and your choices), 'opts' (sound, leave) or 'says' (emojis); anything else closes them. */
 export const menu = id => {
   for (const [panel, button] of [
     ['menu', 'lv'],
     ['opts', 'gear'],
+    ['says', 'talk'],
   ]) {
     $(panel).hidden = panel !== id;
     $(button).setAttribute('aria-expanded', panel === id);
@@ -113,6 +116,14 @@ export const menu = id => {
 
 export function initHud() {
   $('lv').onclick = () => menu($('menu').hidden ? 'menu' : '');
+  $('talk').onclick = () => menu($('says').hidden ? 'says' : '');
+  $('says').innerHTML = SAY.map((s, i) => `<button data-say="${i}" aria-label="${SAY_NAME[i]}">${s}</button>`).join('');
+  $('says').onclick = e => {
+    const b = e.target.closest('button');
+    if (!b || !net) return;
+    sayEmoji(+b.dataset.say);
+    menu('');
+  };
   $('gear').onclick = () => menu($('opts').hidden ? 'opts' : '');
   $('quit').onclick = () => {
     if (w.practice && !w.lesson) return openBook();

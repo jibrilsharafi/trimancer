@@ -9,7 +9,7 @@ import { deathLine, winLine } from '../core/quips.js';
 import { recordWin } from '../core/progress.js';
 import { shareText } from '../core/share.js';
 import { save } from '../core/save.js';
-import { death, hits, me, net, setEnded, w } from '../core/state.js';
+import { death, hits, me, net, setEnded, w, watchNext } from '../core/state.js';
 import { renderLobby, setLobKey } from '../net/lobby.js';
 import { settle } from '../core/tally.js';
 import { demo } from './flow.js';
@@ -183,4 +183,9 @@ export function initResults() {
     show('watch');
   };
   $('watchX').onclick = () => show('dead');
+  for (const b of $('watch').querySelectorAll('[data-watch]')) b.onclick = () => watchNext(+b.dataset.watch);
+  addEventListener('keydown', e => {
+    if ($('watch').hidden || !/^Arrow(Left|Right)$/.test(e.code)) return;
+    watchNext(e.code === 'ArrowLeft' ? -1 : 1);
+  });
 }

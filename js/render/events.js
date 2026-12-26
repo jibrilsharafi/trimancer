@@ -2,7 +2,7 @@
 import { label } from '../core/label.js';
 import * as SIM from '../sim/index.js';
 import { beep } from '../core/audio.js';
-import { HEX } from '../core/content.js';
+import { HEX, SAY } from '../core/content.js';
 import { killLine } from '../core/quips.js';
 import { floats, hits, me, mode, setDeath, setWatch, w } from '../core/state.js';
 import { burst, flash, mark, ringFx, shake, spike, spikeRing } from './effects.js';
@@ -15,6 +15,7 @@ export function events() {
   for (const e of w.ev) {
     const far = Math.abs(e.x - R3.cx) > R3.wide || Math.abs(e.z - R3.cz) > R3.deep,
       mineE = p && e.id === p.id;
+    if (e.t === 'say' && w.mages[e.id]) w.mages[e.id].say = { text: SAY[e.d], until: performance.now() + 2500 };
     if (e.t === 'break') {
       const g = R3.rk.get(e.id);
       if (g) {

@@ -123,6 +123,18 @@ export function overlay(dt, W, H) {
       fx.fillText(s, x, y - 10);
     }
   });
+  // Emojis, over the names
+  w.mages.forEach((m, i) => {
+    const left = m.alive && m.say ? m.say.until - performance.now() : 0,
+      o = R3.mages[i];
+    if (left <= 0 || !o.g.visible) return;
+    const [x, y] = pt(m.x, 4 + o.rank * 0.16, m.z);
+    fx.globalAlpha = Math.min(1, left / 300);
+    fx.font = `${Math.round(38 * Math.min(1, (2500 - left) / 120))}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`;
+    fx.fillStyle = '#fff';
+    fx.fillText(m.say.text, x, y - (m === p ? 16 : 28));
+    fx.globalAlpha = 1;
+  });
   const [px, py] = pt(p.x, 0, p.z),
     low = 2.1 * (pt(p.x + 1, 0, p.z)[0] - px), // just past the tip of the aim arrow
     row = p.alive ? timers(p) : [];

@@ -23,7 +23,7 @@ export const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)}
 
 export const show = (...ids) => {
   document.querySelectorAll('.screen').forEach(screen => (screen.hidden = !ids.includes(screen.id)));
-  $('menu').hidden = $('opts').hidden = true;
+  $('menu').hidden = $('opts').hidden = $('says').hidden = true;
   $('pick').style.visibility = '';
-  for (const i of ['lv', 'gear']) $(i).setAttribute('aria-expanded', false);
+  for (const i of ['lv', 'gear', 'talk']) $(i).setAttribute('aria-expanded', false);
 };
