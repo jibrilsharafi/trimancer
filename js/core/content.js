@@ -13,9 +13,6 @@ export const STEP = [
     dF: 'Explodes and leaves flames',
     dW: 'Pushes and slows, stopped by rocks',
     dE: 'Spikes rip through the ground',
-    sF: 'A fire bomb explodes and leaves burning ground.',
-    sW: 'A growing wave sweeps enemies away and leaves slippery water that slows.',
-    sE: 'A line of stone spikes tears through the ground, stunning everyone it hits.',
   },
   {
     t: 'Power',
@@ -25,9 +22,6 @@ export const STEP = [
     dF: 'Four more explosions march on',
     dW: 'Drags enemies in, then bursts',
     dE: 'A giant rock falls on the spot',
-    sF: 'Four more explosions march onward from the impact.',
-    sW: 'A whirlpool opens, drags enemies in and bursts.',
-    sE: 'A meteor crashes down on the spot a moment later.',
   },
   {
     t: 'Aftermath',
@@ -37,9 +31,6 @@ export const STEP = [
     dF: 'Fire that spreads mage to mage',
     dW: 'Freezes the center, slows the rest',
     dE: 'Two growing quakes that stun',
-    sF: 'Then wildfire covers the area and jumps from mage to mage.',
-    sW: 'Then an ice nova freezes whoever stays in the center and slows the rest.',
-    sE: 'Then two growing shockwaves stun whoever stayed.',
   },
 ];
 
@@ -105,30 +96,38 @@ export const ULTD = {
   EEEE: 'Quake after quake',
 };
 
-// Damage of each spell piece, read when shown so it follows the tuning
+// Damage of each spell piece and what else it does, read when shown so it follows the tuning
 const NUM = [
   {
-    F: () => [SIM.hitDamage('F'), 'hit and blast'],
-    W: () => [SIM.hitDamage('W'), 'hit, up to 3 mages'],
-    E: () => [SIM.hitDamage('E'), 'hit and quake'],
+    F: () => [SIM.hitDamage('F'), 'Burns'],
+    W: () => [SIM.hitDamage('W'), 'Up to 3 mages', 'Pushes', 'Slows'],
+    E: () => [SIM.hitDamage('E'), 'Stuns', 'Drills through rocks'],
   },
   {
-    F: () => [SIM.TUNE.dmg.second.F * 4, 'over 4 blasts'],
-    W: () => [SIM.TUNE.dmg.second.W * 8.85, 'drag and burst'],
-    E: () => [SIM.TUNE.dmg.second.E, 'crash'],
+    F: () => [SIM.TUNE.dmg.second.F * 4, 'Over 4 blasts'],
+    W: () => [SIM.TUNE.dmg.second.W * 8.85, 'Drags in'],
+    E: () => [SIM.TUNE.dmg.second.E, 'Lands a moment later'],
   },
   {
-    F: () => [SIM.TUNE.dmg.third.F * 11, 'if they stay in the fire'],
-    W: () => [SIM.TUNE.dmg.third.W, 'plus 0.6 s frozen in the center'],
-    E: () => [SIM.TUNE.dmg.third.E * 2, 'over 2 quakes'],
+    F: () => [SIM.TUNE.dmg.third.F * 11, 'If they stay in it', 'Spreads'],
+    W: () => [SIM.TUNE.dmg.third.W, 'Freezes for 0.6 s', 'Slows'],
+    E: () => [SIM.TUNE.dmg.third.E * 2, 'Over 2 quakes', 'Stuns'],
   },
 ];
 
-export const describe = p =>
+/** The pieces of a spell in order: { part, element, name, line, damage, tags }. The damage counts the bonus of a pure spell. */
+export const pieces = p =>
   STEP.map((s, i) => {
-    const [damage, how] = NUM[i][p[i]]();
-    return `${i + 1}. ${s[p[i]]}: ${s['s' + p[i]]} About ${Math.round(damage * SIM.TUNE.power)} damage, ${how}.`;
-  }).join('\n');
+    const [damage, ...tags] = NUM[i][p[i]]();
+    return {
+      part: s.t,
+      element: p[i],
+      name: s[p[i]],
+      line: s['d' + p[i]],
+      damage: Math.round(damage * SIM.TUNE.power * SIM.pure(p.slice(0, 3))),
+      tags,
+    };
+  });
 
 export const MAPS = SIM.ARENA.map(a => a.name);
 /** What to expect on each map, by map number. */

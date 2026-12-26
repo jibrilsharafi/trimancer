@@ -1,7 +1,10 @@
 // Guide: spell builder and reference tabs.
 import * as SIM from '../sim/index.js';
+import { did } from '../core/tally.js';
+import { drawTrophyButton } from './trophies.js';
+import { trophyIcon } from '../core/trophy-icons.js';
 import { ultIcon } from '../core/ult-icons.js';
-import { EL, PETS, pureText, ULTD, describe } from '../core/content.js';
+import { PETS, pieces, pureText, ULTD } from '../core/content.js';
 import { $, ic, show } from '../core/dom.js';
 import { save } from '../core/save.js';
 import { mode } from '../core/state.js';
@@ -10,138 +13,208 @@ import { tree } from './tree.js';
 
 let sel = 'FWEE'; // the spell, then the element that decides the ultimate
 
+/* ---- the pieces every tab is made of ---- */
+/** A number or a fact in few words. kind: dmg, heal, xp, time, or nothing for the rest. */
+const pill = (text, kind = '') => `<span class="pill ${kind}">${text}</span>`;
+const dmg = (n, more = '') => pill(`${n} damage${more}`, 'dmg'),
+  heal = text => pill(text, 'heal'),
+  xp = text => pill(text, 'xp'),
+  time = text => pill(text, 'time');
+const pills = list => (list.length ? `<div class="pills">${list.join('')}</div>` : '');
+/** A picture, a name, one line that says what happens, and the numbers. */
+const fact = (icon, name, line, list = []) =>
+  `<li>${icon ? `<span class="badge">${icon}</span>` : ''}<div><b>${name}</b>${line ? `<p>${line}</p>` : ''}${pills(list)}</div></li>`;
+const facts = (list, more = '') => `<ul class="facts ${more}">${list.join('')}</ul>`;
+const card = (title, inside, more = '') => `<section class="card ${more}"><h3>${title}</h3>${inside}</section>`;
+const lead = text => `<p class="lead">${text}</p>`;
+const icons = picks => [...picks].map(ic).join('');
+const pct = n => `+${+(n * 100).toFixed(1)}%`;
+
+/* ---- spells ---- */
 function book() {
   const three = sel.slice(0, 3),
-    ult = SIM.recipe(sel);
+    ult = SIM.recipe(sel),
+    form = SIM.spell(three),
+    first = [time(`Every ${form.cd} s`), pill(`${form.range} m`)];
   $('all').innerHTML = tree(sel, save.seen);
+  $('pieces').innerHTML =
+    facts(
+      pieces(three).map((q, i) => fact(ic(q.element), `<small>${q.part}</small>${q.name}`, q.line, [dmg(q.damage), ...(i ? [] : first), ...q.tags.map(t => pill(t))])),
+      'steps-of',
+    ) + (SIM.pure(three) > 1 ? pills([pill(pureText(three), 'xp')]) : '');
   $('steps').innerHTML =
-    `<strong>+ Ultimate</strong>${[...'FWE'].map(e => `<button class="${e}" data-e="${e}" aria-pressed="${sel[3] === e}">${ultIcon(SIM.recipe(three + e))}${SIM.ULT[SIM.recipe(three + e)]}</button>`).join('')}`;
+    `<strong>Ultimate</strong>${[...'FWE'].map(e => `<button class="${e}" data-e="${e}" aria-pressed="${sel[3] === e}">${ultIcon(SIM.recipe(three + e))}${SIM.ULT[SIM.recipe(three + e)]}</button>`).join('')}<p>${ULTD[ult]}</p>`;
   $('selN').textContent = SIM.NAMES[three];
-  $('selD').textContent = `${describe(three)}\n4. Ultimate, ${SIM.ULT[ult]}: ${ULTD[ult]}.`;
 }
 
 const TABS = ['Spells', 'Styles', 'Upgrades', 'Ultimates', 'World'];
-let tab = 0;
-const D = x => Math.round(x * SIM.TUNE.power);
-const dl = a => `<dl>${a.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
+let tab = 0,
+  level = 3; // the upgrade level that the Upgrades tab shows
 
-const WIKI = {
-  1: () =>
-    `<p>Every element you pick is also a style. Picking it again makes the style stronger. Your main style is the element you picked most.</p>` +
-    [
-      [
-        'F',
-        'Rampage: hit streaks',
-        [
-          ['Heat', 'Each direct hit adds 1 stack, up to 2 per fire you own. Fades 4 s after your last hit.'],
-          ['Per stack', `+${+(SIM.TUNE.style.heat * 100).toFixed(1)}% damage, 3% faster casting`],
-          ['2 fire', 'A kill heals 70 and reloads your spell'],
-          ['3 fire', 'Your victims explode'],
-          ['Fury upgrade', 'Each level makes every stack 28% stronger'],
-        ],
-      ],
-      [
-        'W',
-        'Flow: hit and run',
-        [
-          ['Walking', '+3.5% speed per water you own'],
-          [
-            'Your own water',
-            `Standing in water your spells leave heals ${SIM.TUNE.style.flow} health per second per water you own, and you walk 18% faster`,
-          ],
-          ['2 water', '+20% damage to slowed or frozen enemies'],
-          ['3 water', 'Under 35% health you turn to mist for 1.8 s: hidden and faster. Once every 14 s'],
-          [
-            'Current upgrade',
-            'Each level makes the healing and the walking bonus 28% stronger. It only heals inside water you made',
-          ],
-        ],
-      ],
-      [
-        'E',
-        'Bulwark: shielded',
-        [
-          [
-            'Shield',
-            `${SIM.TUNE.style.shield} points per earth you own. Refills 8 per second per earth, once you go 3 s without being hit`,
-          ],
-          ['Per hit you land', '+4 shield per earth'],
-          ['2 earth', 'Knockback halved, slows much weaker'],
-          ['3 earth', 'When the shield breaks, the ground erupts'],
-          ['Plating upgrade', 'Each level makes the shield 28% thicker'],
-        ],
-      ],
-    ]
-      .map(([e, t, l]) => `<h3>${ic(e)}${t}</h3>${dl(l)}`)
-      .join('') +
-    `<h3>Three of the same</h3><p>A spell made of one element has no reactions of its own, so all its damage is higher.</p>` +
-    dl([...'FWE'].map(e => [EL[e], pureText(e.repeat(3)).split(': ')[1]])) +
-    `<h3>Reactions</h3><p>They need a status already on the enemy. If you own both elements they hit 60% harder.</p>` +
-    dl([
-      ['Steam', 'Water on a burning enemy. 22 area damage'],
-      ['Shatter', 'Earth on a frozen enemy. 45 damage'],
-      ['Magma', 'Earth on a burning enemy. 20 area damage and a pool of lava'],
-    ]),
-  2: () => {
-    const row = (n, f) => `<tr><td>${n}</td>${[0, 1, 3, 5].map(l => `<td>${f(l)}</td>`).join('')}</tr>`,
-      s = (e, u, l) => SIM.spell(e, { [u]: l });
-    return (
-      `<p>Each upgrade has 5 levels. You are offered three at a time, more often the ones that suit your style. Every fourth choice is a new element.</p><div class="scroll"><table><tr><th>Level</th>${[0, 1, 3, 5].map(l => `<th>${l}</th>`).join('')}</tr>${[...'FWE'].map(e => row(`${EL[e]} damage`, l => Math.round(s(e, 'dmg', l).dmg * SIM.hitDamage(e)))).join('')}${[...'FWE'].map(e => row(`${EL[e]} cooldown, s`, l => s(e, 'rate', l).cd.toFixed(2))).join('')}${[...'FWE'].map(e => row(`${EL[e]} range, m`, l => s(e, 'range', l).range.toFixed(1))).join('')}${row('Area', l => Math.round(s('F', 'size', l).size * 100) + '%')}${row('Walking, m/s', l => (4.7 * (1 + l * SIM.TUNE.up.move)).toFixed(1))}${row('Extra health', l => '+' + l * 22)}${row('Style strength', l => Math.round(100 * (1 + l * SIM.TUNE.up.style)) + '%')}</table></div>` +
-      dl([
-        ['Range', 'Also makes spells fly 8% faster and shows 5% more map per level'],
-        ['Area', 'Also makes pools and whirlpools last 10% longer per level'],
-        ['Health', 'Also heals 30 at once'],
-        ['Style', 'Called Fury for fire, Current for water, Plating for earth. See Styles'],
-      ])
-    );
-  },
-  3: () =>
-    `<p>The fourth element gives a second button with a ${SIM.TUNE.ultCooldown} s cooldown. Only the mix counts, not the order. Tap one to try it.</p>` +
-    `<p>The dot in each picture is you. In the middle, the ultimate goes all around you. At the bottom, it goes where you look.</p><div class="ults">${Object.keys(SIM.ULT)
-      .map(
-        k =>
-          `<button data-u="${k}"><span>${ultIcon(k)}<i></i>${[...k].map(ic).join('')}</span><b>${SIM.ULT[k]}</b><small>${ULTD[k]}</small></button>`,
-      )
-      .join('')}</div>`,
-  4: () =>
-    `<h3>Levels</h3>` +
-    dl([
-      ['Crystal', '1 XP'],
-      ['Kill', '12 XP + 7 per level of the victim, and 20% more for each level they were above you'],
-      ['Shrine', 'Stand on it alone for 3 s: 20 XP and 60 health. Returns after 35 s'],
-      ['Next level', [1, 2, 3, 5, 8, 12].map(l => `${SIM.need(l)} XP at level ${l}`).join(', ')],
-      ['Elements', 'New ones at levels 5, 9 and 13'],
-    ]) +
-    `<h3>Health</h3>` +
-    dl([
-      ['Start', '300, +5 per level'],
-      ['Heart', `Heals ${SIM.TUNE.heal}`],
-      ['Kill', 'Heals 25'],
-      ['Level up', 'Heals 15'],
-      ['On its own', 'Never comes back, unless you have a wisp'],
-    ]) +
-    `<h3>Pets</h3>` +
-    dl(Object.values(PETS)) +
-    `<p>The circles under your mage are timers for your pet, fury, shield and rescues. A full one is ready or active, a ring with a number tells the seconds left.</p>` +
-    `<h3>On the ground</h3>` +
-    dl([
-      ['Lava', '12 damage every 0.4 s, and you burn'],
-      ['Ice', '35% faster, but you slide'],
-      ['Bushes', 'Hide you until someone is within 4 m or you cast'],
-      ['Orange crystals', 'Explode when hit, for anyone nearby, you too'],
-      ['Rocks and trees', 'Stop fire and water. Earth drills through. Breaking them gives no XP'],
-      ['Walls', 'Stop every flying spell, but blasts reach behind them'],
-      ['Jump pads', 'Throw you far; nothing can hit you in the air'],
-    ]) +
-    `<h3>Rivals</h3><p>Bots have your exact body: same health, speed, turning and spells. Difficulty only changes how well they think: how fast they react, how far ahead they aim, what they dodge and when they run.</p>`,
+const styles = () => {
+  const { heat, flow, shield } = SIM.TUNE.style,
+    per = what => pill(`${pct(SIM.TUNE.up.style)} ${what} per level`, 'xp');
+  return (
+    lead('Every element you pick is also a style. Pick it again and the style grows.') +
+    card(
+      `${ic('F')}Rampage<small>Hit streaks</small>`,
+      facts([
+        fact(ic('F'), 'Direct hits build heat', '', [pill(`${pct(heat)} damage per stack`, 'dmg'), pill('+3% casting speed per stack'), pill('2 stacks per fire'), time('Lasts 4 s')]),
+        fact(icons('FF'), 'A kill heals you and reloads your spell', '', [heal('+70 health')]),
+        fact(icons('FFF'), 'Your victims explode', '', [dmg(40)]),
+        fact(ic('rate'), 'Fury upgrade', '', [per('heat')]),
+      ]),
+      'F',
+    ) +
+    card(
+      `${ic('W')}Flow<small>Hit and run</small>`,
+      facts([
+        fact(ic('W'), 'Your own water heals you', 'Stand where your spells left water. You also walk faster.', [
+          heal(`+${flow} health per s, per water`),
+          pill('+3.5% speed per water'),
+          pill('+18% speed in your water'),
+        ]),
+        fact(icons('WW'), 'Slowed and frozen enemies take more', '', [pill('+20% damage', 'dmg')]),
+        fact(icons('WWW'), 'Near death you turn to mist', 'Nobody sees you, and you walk faster.', [pill('Under 35% health'), time('For 1.8 s'), time('Every 14 s')]),
+        fact(ic('rate'), 'Current upgrade', '', [per('healing and speed')]),
+      ]),
+      'W',
+    ) +
+    card(
+      `${ic('E')}Bulwark<small>Shielded</small>`,
+      facts([
+        fact(ic('E'), 'A shield over your health', 'It is the gold part of your bar.', [
+          pill(`${shield} shield per earth`, 'xp'),
+          pill('+4 per hit, per earth'),
+          pill('+8 per s, per earth'),
+          time('After 3 s without a hit'),
+        ]),
+        fact(icons('EE'), 'Hard to move', '', [pill('Half the knockback'), pill('Weaker slows')]),
+        fact(icons('EEE'), 'The ground erupts when the shield breaks', '', [dmg(45), time('Every 8 s')]),
+        fact(ic('rate'), 'Plating upgrade', '', [per('shield')]),
+      ]),
+      'E',
+    ) +
+    card(
+      'Three of the same',
+      `<p>No reactions of its own, so all its damage is higher.</p><div class="trip">${[...'FWE'].map(e => `<div class="${e}"><span>${icons(e.repeat(3))}</span><b>${pct(SIM.pure(e.repeat(3)) - 1)}</b>damage</div>`).join('')}</div>`,
+    ) +
+    card(
+      'Reactions',
+      facts([
+        fact(`${ic('W')}<i>on</i>${ic('F')}`, 'Steam', 'Water on a burning enemy.', [dmg(22), pill('Area')]),
+        fact(`${ic('E')}<i>on</i>${ic('W')}`, 'Shatter', 'Earth on a frozen enemy.', [dmg(45)]),
+        fact(`${ic('E')}<i>on</i>${ic('F')}`, 'Magma', 'Earth on a burning enemy.', [dmg(20), pill('Area'), pill('Leaves lava')]),
+      ]) + pills([pill('+60% if you own both elements', 'xp')]),
+    )
+  );
 };
+
+const upgrades = () => {
+  const up = SIM.TUNE.up,
+    s = (e, u) => SIM.spell(e, { [u]: level }),
+    each = (u, value) => [...'FWE'].map(e => `<span class="pill ${e}">${ic(e)}${value(s(e, u), e)}</span>`),
+    gain = u => (level ? `<em>${pct(up[u] * level)}</em>` : '');
+  return (
+    lead('You choose one of three, and every fourth choice is a new element. Tap a level to see its numbers.') +
+    `<div class="segments" id="levels" role="group" aria-label="Upgrade level">${[0, 1, 2, 3, 4, 5].map(l => `<button data-l="${l}" aria-pressed="${l === level}">${l ? `Lv ${l}` : 'None'}</button>`).join('')}</div>` +
+    facts(
+      [
+        fact(ic('dmg'), `Damage${gain('dmg')}`, 'Of the direct hit.', each('dmg', (q, e) => Math.round(q.dmg * SIM.hitDamage(e)))),
+        fact(ic('rate'), `Cooldown${gain('rate')}`, 'Cast more often, and slow down less when you do.', each('rate', q => `${q.cd.toFixed(2)} s`)),
+        fact(ic('range'), `Range${gain('range')}`, 'Spells fly farther and faster, and you see more ground.', each('range', q => `${q.range.toFixed(1)} m`)),
+        fact(ic('size'), `Area${gain('size')}`, 'Bigger effects, and pools last longer.', [pill(`${Math.round(s('F', 'size').size * 100)}% size`), time(`${100 + level * 10}% time`)]),
+        fact(ic('move'), `Speed${gain('move')}`, '', [pill(`${(4.7 * (1 + level * up.move)).toFixed(1)} m/s`)]),
+        fact(ic('hp'), 'Health', 'Each level also heals 30 at once.', [heal(`+${level * 22} max health`)]),
+        fact(icons('FWE'), `Style${gain('style')}`, 'Fury for fire, Current for water, Plating for earth.', [
+          pill(`${ic('F')}${pct(SIM.TUNE.style.heat * (1 + level * up.style))} per stack`, 'F'),
+          pill(`${ic('W')}${+(SIM.TUNE.style.flow * (1 + level * up.style)).toFixed(1)} health per s`, 'W'),
+          pill(`${ic('E')}${Math.round(SIM.TUNE.style.shield * (1 + level * up.style))} shield`, 'E'),
+        ]),
+      ],
+      'cards',
+    )
+  );
+};
+
+const ultimates = () =>
+  lead('Your fourth element. Only the mix counts, not the order. The dot is you: in the middle it goes all around, at the bottom it goes ahead.') +
+  pills([time(`Every ${SIM.TUNE.ultCooldown} s`)]) +
+  `<div class="ults">${Object.keys(SIM.ULT)
+    .map(
+      k =>
+        `<button data-u="${k}"><span>${ultIcon(k)}<i></i>${icons(k)}</span><b>${SIM.ULT[k]}</b><small>${ULTD[k]}</small><span class="go">${ic('start')}Try</span></button>`,
+    )
+    .join('')}</div>`;
+
+const world = () => {
+  const { elf, wisp, golem } = SIM.PET;
+  return (
+    card(
+      'Level up',
+      facts([
+        fact(trophyIcon('gems'), 'Crystal', '', [xp('1 XP')]),
+        fact(trophyIcon('kills5'), 'Kill', '', [xp('12 XP'), xp('+7 per level of the victim'), pill('+20% per level above you')]),
+        fact(trophyIcon('shrines'), 'Shrine', 'Stand on it alone for 3 s.', [xp('20 XP'), heal('+60 health'), time('Back after 35 s')]),
+        fact(icons('FWE'), 'New element', '', [pill('Level 5'), pill('Level 9'), pill('Level 13')]),
+      ]) +
+        `<div class="need"><b>XP for the next level</b>${[1, 2, 3, 5, 8, 12].map(l => `<span><small>Lv ${l}</small>${SIM.need(l)}</span>`).join('')}</div>`,
+    ) +
+    card(
+      'Health',
+      `<p>It never comes back by itself.</p>` +
+        facts([
+          fact(ic('mage'), 'You start with', '', [heal('300 health'), pill('+5 per level')]),
+          fact(ic('hp'), 'Heart', '', [heal(`+${SIM.TUNE.heal} health`)]),
+          fact(trophyIcon('kills5'), 'Kill', '', [heal('+25 health')]),
+          fact(ic('plus'), 'Level up', '', [heal('+15 health')]),
+        ]),
+    ) +
+    card(
+      'Pets',
+      facts([
+        fact(ic('eye'), PETS.owl[0], 'Points to the nearest enemy.', [pill('Any range'), pill('In bushes, 4 m')]),
+        fact(ic('bow'), PETS.elf[0], 'Shoots the nearest enemy in sight.', [dmg(elf.dmg), time(`Every ${elf.every} s`), pill(`${elf.reach} m`)]),
+        fact(ic('hp'), PETS.wisp[0], 'Heals you while nobody hurts you.', [heal(`+${wisp.heal} health`), time(`Every ${wisp.every} s`), time(`After ${wisp.calm} s of calm`)]),
+        fact(ic('guard'), PETS.golem[0], 'Blocks a spell that comes from the front.', [pill('1 spell'), time(`Every ${golem.every} s`)]),
+      ]),
+    ) +
+    card(
+      'Circles under your mage',
+      `<p>Full is ready. A ring counts the seconds left.</p><div class="circles">${[
+        ['bow', '#a5e887', 'Your pet'],
+        ['F', '#ff8a3a', 'Heat'],
+        ['E', '#f0c465', 'Shield'],
+        ['dmg', '#f0c465', 'Eruption, 3 earth'],
+        ['W', '#6fd3ff', 'Mist, 3 water'],
+      ]
+        .map(([icon, color, name]) => `<span><i style="background:${color}">${ic(icon)}</i>${name}</span>`)
+        .join('')}</div>`,
+    ) +
+    card(
+      'On the ground',
+      facts([
+        fact('', 'Lava', '', [dmg(12), time('Every 0.4 s'), pill('Burns')]),
+        fact('', 'Ice', '', [pill('+35% speed'), pill('You slide')]),
+        fact('', 'Bushes', 'Hide you until you cast.', [pill('Seen within 4 m')]),
+        fact('', 'Orange crystals', 'Explode when hit, and hurt you too.', [dmg(65)]),
+        fact('', 'Rocks and trees', 'Stop fire and water. Earth drills through.'),
+        fact('', 'Walls', 'Stop every spell, but blasts reach behind them.'),
+        fact('', 'Jump pads', 'Throw you far. Nothing hits you in the air.'),
+      ]),
+    ) +
+    card('Bots', `<p>They have your body, your speed and your spells. Difficulty only makes them think better.</p>`)
+  );
+};
+
+const WIKI = { 1: styles, 2: upgrades, 3: ultimates, 4: world };
 
 function wiki() {
   $('tabs').innerHTML = TABS.map((t, i) => `<button data-t="${i}" aria-pressed="${i === tab}">${t}</button>`).join('');
   $('spells').hidden = tab !== 0;
   $('wiki').innerHTML = tab
     ? WIKI[tab]()
-    : `<p>Three elements in order make a spell, a fourth adds the ultimate. Tap to choose, then try it.${save.seen.length ? ` In gold, the ${save.seen.length} you completed.` : ''}</p>`;
+    : lead(`Three elements in order make a spell: shape, power, aftermath. Tap to build one.${save.seen.length ? ` In gold, the ${save.seen.length} you completed.` : ''}`);
   const b = $('tabs').children[tab];
   $('tabs').scrollLeft = b.offsetLeft - 60;
 }
@@ -185,11 +258,19 @@ export function initGuide() {
     choose(e);
   };
   $('wiki').onclick = e => {
-    const b = e.target.closest('[data-u]');
-    if (b) practice(b.dataset.u);
+    const b = e.target.closest('[data-u], [data-l]');
+    if (!b) return;
+    if (b.dataset.u) return practice(b.dataset.u);
+    level = Number(b.dataset.l);
+    $('wiki').innerHTML = upgrades();
+    $('levels').children[level].focus({ preventScroll: true });
   };
   $('back').onclick = () => openBook();
-  $('toBook').onclick = () => openBook(0);
+  $('toBook').onclick = () => {
+    did('manual');
+    drawTrophyButton();
+    openBook(0);
+  };
   $('try').onclick = () => practice(sel);
   $('closeBook').onclick = () => show('home');
 }
