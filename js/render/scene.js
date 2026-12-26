@@ -2,13 +2,13 @@
 import * as SIM from '../sim/index.js';
 import { HEX } from '../core/content.js';
 import { $ } from '../core/dom.js';
+import { soil } from './soil.js';
 
 export let R3 = null;
 
 export function initScene() {
   const T = THREE,
     ren = new T.WebGLRenderer({ canvas: $('gl'), antialias: true, powerPreference: 'high-performance' });
-  ren.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   const sc = new T.Scene();
   sc.background = new T.Color(0x0f353c);
   sc.fog = new T.Fog(0x0f353c, 48, 105);
@@ -17,114 +17,33 @@ export function initScene() {
   const sun = new T.DirectionalLight(0xffe2b0, 0.75);
   sun.position.set(-12, 22, 8);
   sc.add(sun);
-  // Ground: painted once on a canvas
-  const c = document.createElement('canvas');
-  c.width = c.height = 2048;
-  const g = c.getContext('2d');
-  let q = 7;
-  const r = () => (q = (q * 16807) % 2147483647) / 2147483647,
-    U = 1024 / 106;
-  g.lineCap = 'round';
-  const BC = {
-    M: ['#4a8f6c', '#549b76', '#418262'],
-    F: ['#54403f', '#624a46', '#483637'],
-    W: ['#7f9fae', '#8aabb9', '#7494a3'],
-    E: ['#8d6a46', '#987450', '#80603f'],
-  };
-  const el = (x, y, a, b, t) => {
-    g.beginPath();
-    g.ellipse(x, y, a, b, t, 0, 7);
-    g.fill();
-  };
-  const paint = map => {
-    q = 7 + map;
-    g.setTransform(1, 0, 0, 1, 0, 0);
-    g.fillStyle = '#54403f';
-    g.fillRect(0, 0, 2048, 2048);
-    g.translate(1024, 1024);
-    for (let y = -1024; y < 1024; y += 16)
-      for (let x = -1024; x < 1024; x += 16) {
-        g.fillStyle = BC[SIM.biome((x + 8) / U, (y + 8) / U, map)][0];
-        g.fillRect(x, y, 17, 17);
-      }
-    if (map === 0)
-      ['F', 'W', 'E'].forEach((b, i) => {
-        g.fillStyle = BC[b][0];
-        g.beginPath();
-        g.moveTo(0, 0);
-        g.arc(0, 0, 1500, -Math.PI + i * 2.0944, -Math.PI + (i + 1) * 2.0944);
-        g.fill();
-      });
-    if (map === 0) {
-      g.fillStyle = BC.M[0];
-    } else g.fillStyle = '#0000';
-    g.beginPath();
-    g.arc(0, 0, 20 * U, 0, 7);
-    g.fill();
-    for (let i = 0; i < 3400; i++) {
-      const x = (r() - 0.5) * 2048,
-        y = (r() - 0.5) * 2048,
-        b = SIM.biome((x + (r() - 0.5) * 60) / U, (y + (r() - 0.5) * 60) / U, map);
-      g.fillStyle = BC[b][i % 3];
-      el(x, y, 12 + r() * 34, 7 + r() * 16, r() * 3);
-    }
-    g.lineCap = 'round';
-    for (let i = 0; i < 150; i++) {
-      const a = r() * 6.283,
-        d = 300 + r() * 650;
-      let x = Math.cos(a) * d,
-        y = Math.sin(a) * d;
-      const b = SIM.biome(x / U, y / U, map);
-      if (b === 'M') continue;
-      g.strokeStyle = { F: '#e0552e', W: '#a3c4d0', E: '#6e5236' }[b];
-      g.lineWidth = b === 'F' ? 3 : 4;
-      g.beginPath();
-      g.moveTo(x, y);
-      for (let k = 0; k < 4; k++) {
-        x += (r() - 0.5) * 46;
-        y += (r() - 0.5) * 46;
-        g.lineTo(x, y);
-      }
-      g.stroke();
-    }
-    if (map === 1)
-      for (let i = 0; i < 900; i++) {
-        const c = () => (-70 + 14 * ((r() * 11) | 0) + (r() - 0.5) * 3) * U,
-          l = (r() - 0.5) * 150 * U,
-          v = r() < 0.5;
-        g.fillStyle = ['#8f8a70', '#7f8a72', '#9a9478'][i % 3];
-        el(v ? c() : l, v ? l : c(), 7 + r() * 6, 6 + r() * 4, r());
-      }
-    if (map === 0)
-      for (let k = 0; k < 3; k++) {
-        g.save();
-        g.rotate(-Math.PI + (k + 0.5) * 2.0944 - Math.PI / 2);
-        g.fillStyle = '#8f8a70';
-        for (let y = 80; y < 530; y += 22) el((r() - 0.5) * 16, y, 15 + r() * 6, 8, r() * 0.6 - 0.3);
-        g.restore();
-      }
-  };
-  paint(0);
-  const tex = new T.CanvasTexture(c);
-  tex.anisotropy = 4;
-  const top = new T.Mesh(new T.BufferGeometry(), new T.MeshLambertMaterial({ map: tex }));
-  top.rotation.x = -Math.PI / 2;
-  sc.add(top);
-  const cliff = new T.Mesh(top.geometry, new T.MeshPhongMaterial({ color: 0x6d5a48, flatShading: true, shininess: 0 }));
-  sc.add(cliff);
+  // Ground: flat shapes, drawn before everything that stands on them and each over the ones before
+  const land = new T.Group(),
+    dirt = new T.MeshLambertMaterial({ vertexColors: true, depthFunc: T.AlwaysDepth }),
+    cliff = new T.Mesh(new T.BufferGeometry(), new T.MeshPhongMaterial({ color: 0x6d5a48, flatShading: true, shininess: 0 }));
+  cliff.position.y = -9.05;
+  sc.add(land, cliff);
   const ground = map => {
-    const a = SIM.ARENA[map],
-      g = a.r ? new T.CircleGeometry(a.hx + 4, 90) : new T.PlaneGeometry(a.hx * 2 + 8, a.hz * 2 + 8),
-      p = g.attributes.position,
-      u = g.attributes.uv;
-    for (let i = 0; i < p.count; i++) u.setXY(i, 0.5 + p.getX(i) / 212, 0.5 + p.getY(i) / 212);
-    top.geometry.dispose();
+    const a = SIM.ARENA[map];
+    for (const m of land.children) m.geometry.dispose();
+    land.clear();
+    soil(map).forEach(({ position, color, index }, i) => {
+      const g = new T.BufferGeometry(),
+        up = new Int8Array(color.length);
+      for (let k = 1; k < up.length; k += 4) up[k] = 127;
+      g.setAttribute('position', new T.BufferAttribute(position, 3));
+      g.setAttribute('normal', new T.BufferAttribute(up, 4, true));
+      g.setAttribute('color', new T.BufferAttribute(color, 4, true));
+      g.setIndex(new T.BufferAttribute(index, 1));
+      const m = new T.Mesh(g, dirt);
+      m.renderOrder = i - 1000;
+      m.matrixAutoUpdate = false;
+      land.add(m);
+    });
     cliff.geometry.dispose();
-    top.geometry = g;
     cliff.geometry = a.r
       ? new T.CylinderGeometry(a.hx + 4, a.hx - 16, 18, 48, 2, true)
       : new T.BoxGeometry(a.hx * 2 + 8, 18, a.hz * 2 + 8);
-    cliff.position.y = -9.05;
   };
   ground(0);
   const P = (col, o = {}) => new T.MeshPhongMaterial({ color: col, flatShading: true, shininess: 0, ...o }),
@@ -289,11 +208,7 @@ export function initScene() {
   sc.add(world);
   R3 = {
     map: 0,
-    paint: m => {
-      paint(m);
-      ground(m);
-      tex.needsUpdate = true;
-    },
+    paint: ground,
     T,
     ren,
     sc,
