@@ -1,6 +1,13 @@
 // The version of the game and what changed in each one, newest first. package.json has the same number.
 export const CHANGES = [
   {
+    version: '1.0.1',
+    notes: [
+      'Aiming is easier: a spell that would just miss an enemy bends toward them.',
+      'The yellow arrow shows where your spell will fly.',
+    ],
+  },
+  {
     version: '1.0.0',
     notes: [
       'Play with the phone on its side, and in full screen.',
