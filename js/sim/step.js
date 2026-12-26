@@ -194,7 +194,7 @@ export function step(w, inputs, dt) {
       m.st = (m.st || 0) + dt;
       if (m.st > 0.5) {
         m.st = 0;
-        hurt(w, m, 8 + w.t * 0.06, -1);
+        hurt(w, m, (8 + w.t * 0.06) * (w.duel ? m.max / 300 : 1), -1);
       }
     }
     if (!m.alive || m.dummy) continue;
@@ -274,18 +274,19 @@ export function step(w, inputs, dt) {
     } else if (!a.length) s.p = Math.max(0, s.p - dt * 0.4);
   }
   const share = w.mages.length / 70; // more mages, more to pick up
-  if (w.hearts.length < Math.min(36, w.ring * w.ring * 0.0065) && rnd(w) < dt * 0.7 * share) heart(w);
+  if (!w.duel && w.hearts.length < Math.min(36, w.ring * w.ring * 0.0065) && rnd(w) < dt * 0.7 * share) heart(w);
   if (!w.practice) {
     w.hearts = keep(w.hearts, h => H(h.x, h.z) < w.ring + 1);
     w.gems = keep(w.gems, g => H(g.x, g.z) < w.ring + 1);
     w.rocks = keep(w.rocks, o => H(o.x, o.z) < w.ring + 45);
   }
-  if (w.gems.length < Math.min(330, w.ring * w.ring * 0.055) && rnd(w) < dt * 7 * share) gem(w);
+  if (!w.duel && w.gems.length < Math.min(330, w.ring * w.ring * 0.055) && rnd(w) < dt * 7 * share) gem(w);
   if (!w.practice && !w.over) {
     const a = w.mages.filter(m => m.alive);
     if (a.length <= 1) {
       w.over = true;
       if (a[0]) a[0].place = 1;
+      if (w.duel) w.winner = a[0] ? a[0].id : -1; // -1 when both fell at once
     }
   }
 }

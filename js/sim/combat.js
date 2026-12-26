@@ -91,6 +91,7 @@ export function hurt(w, m, d, by, dot) {
   }
   m.alive = false;
   m.place = w.mages.filter(q => q.alive).length + 1;
+  if (w.duel) return; // nothing to win but the round
   const k = w.mages[by];
   if (k && k !== m && k.alive) {
     k.kills++;

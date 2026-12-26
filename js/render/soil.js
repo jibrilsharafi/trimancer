@@ -1,5 +1,5 @@
 // The painted ground as flat shapes instead of a picture, so its edges are sharp from any distance.
-import { ARENA, biome } from '../sim/index.js';
+import { ARENA, biome, DUEL_MAP } from '../sim/index.js';
 
 const U = 1024 / 106, // the sizes below are in steps of about 10 cm
   THIRD = 2.0944,
@@ -36,7 +36,7 @@ export function lands(map) {
       ...[0, 1, 2, 3, 4, 5].map(i => ['FE'[i % 2], box(-110 + i * 36.7, -110 + (i + 1) * 36.7, 110)]),
       ['M', circle(14)],
     ];
-  if (map === 3) return [['M', box(-110, 110, 110)]];
+  if (map === 3 || map === DUEL_MAP) return [['M', box(-110, 110, 110)]];
   if (map === 4) return [['W', box(-110, 110, 110)], ['M', circle(11)]]; // prettier-ignore
   const far = a => [Math.cos(a) * 300, Math.sin(a) * 300];
   return [

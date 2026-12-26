@@ -7,7 +7,7 @@ import { readSnap } from '../js/net/guest.js';
 
 const near = (a, b, by) => assert.ok(Math.abs(a - b) <= by, `${a} is not close to ${b}`);
 
-for (const map of SIM.ARENA.keys())
+for (const map of SIM.BY_SIZE)
   test(`map ${map}: a guest sees the same match as the host`, () => {
     const start = { seed: 3, map, humans: ['F', 'W'] },
       host = SIM.create(start),
@@ -120,7 +120,7 @@ test('each guest gets what is around their own mage', () => {
 
 test('a small map makes room for everyone', () => {
   const humans = Array(16).fill('F');
-  for (const map of SIM.ARENA.keys()) {
+  for (const map of SIM.BY_SIZE) {
     const w = SIM.create({ seed: 5, map, humans });
     assert.ok(w.mages.length >= 16);
     assert.equal(w.mages.filter(m => !m.bot).length, 16);
@@ -150,4 +150,24 @@ test('a dead guest gets what is around the mage they watch, and emojis arrive', 
     guest.ev.map(e => [e.t, e.id, e.d]),
     [['say', 2, 4]],
   );
+});
+
+test('a duel arrives with both hands, the storm and the winner', () => {
+  const start = { seed: 9, hands: ['FWEF', 'EFWW'], humans: 2, pets: ['owl', 'cat'] },
+    host = SIM.createDuel(start);
+  assert.equal(host.mages.filter(m => m.bot).length, 0);
+  Object.assign(host, { t: 50 });
+  host.mages[1].hp = 321;
+  setWorld(host);
+  setNet({ ids: ['host', 'g1'], ack: {}, gone: {}, lines: [], look: {}, said: {}, saidAt: {}, sq: 1, rocks: [...host.rocks] });
+  const s = snap(1),
+    guest = SIM.createDuel(start);
+  setWorld(guest);
+  setNet({ rocks: [...guest.rocks], hist: [], lastSq: -1, lastEv: 7999, pend: null });
+  setMeId(1);
+  readSnap(s);
+  near(guest.mages[1].hp, 321, 1);
+  near(guest.t, 50, 0.2);
+  assert.deepEqual(guest.mages.map(m => m.picks), host.mages.map(m => m.picks));
+  assert.equal(guest.mages[0].max, 1500);
 });

@@ -131,7 +131,7 @@ export function think(w, m, dt) {
   for (const o of w.mages) {
     if (!o.alive || o === m) continue;
     const d = H(o.x - m.x, o.z - m.z);
-    if (d > 21 || (o.hid && d > 4)) continue;
+    if (d > (w.duel ? 99 : 21) || (o.hid && d > 4)) continue;
     if (d < 10) crowd++;
     const q =
       d -

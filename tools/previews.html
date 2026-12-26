@@ -50,7 +50,8 @@ small.height = H;
 const pen = small.getContext('2d');
 pen.imageSmoothingQuality = 'high';
 
-SIM.ARENA.forEach((arena, map) => {
+SIM.BY_SIZE.forEach(map => {
+  const arena = SIM.ARENA[map];
   const { x = 0, z, far } = SHOT[map];
   setWorld(SIM.create({ seed: 35, map }));
   buildWorld();

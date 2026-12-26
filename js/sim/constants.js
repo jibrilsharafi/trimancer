@@ -143,9 +143,30 @@ export const ARENA = [
     gems: 215,
     hearts: 23,
   },
+  // Only for duels, see duel.js. The storm closes to nothing, so every round ends
+  {
+    name: 'Ring',
+    duel: true,
+    mages: 2,
+    r: 1,
+    hx: 26,
+    hz: 26,
+    r0: 39,
+    wait: 30,
+    close: 60,
+    shrines: 0,
+    bush: 0,
+    pads: 0,
+    rocks: 0,
+    gems: 0,
+    hearts: 0,
+  },
 ];
-/** Map numbers from the smallest match to the largest. */
-export const BY_SIZE = ARENA.map((_, i) => i).sort((a, b) => ARENA[a].mages - ARENA[b].mages);
+export const DUEL_MAP = ARENA.findIndex(a => a.duel);
+/** Map numbers from the smallest match to the largest, without the one of the duels. */
+export const BY_SIZE = ARENA.map((_, i) => i)
+  .filter(i => i !== DUEL_MAP)
+  .sort((a, b) => ARENA[a].mages - ARENA[b].mages);
 
 export const MAXUP = 5;
 export const FAV = { F: ['dmg', 'rate'], W: ['move', 'range'], E: ['hp', 'size'] };

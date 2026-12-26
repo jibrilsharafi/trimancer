@@ -154,7 +154,7 @@ async function start() {
   for (let i = 0; i < n; i++) {
     const job = {
       seed: seed + i,
-      map: map === 'all' ? i % MAPS.length : +map,
+      map: map === 'all' ? BY_SIZE[i % BY_SIZE.length] : +map,
       skill: +$('skill').value,
       start: from === 'game' ? from : +from,
     };

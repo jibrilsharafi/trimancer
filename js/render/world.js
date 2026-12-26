@@ -78,6 +78,7 @@ export function buildWorld() {
       [0x3c343c, 0x574a50],
       [0x8d8a72, 0x5f9a5c],
       [0x8fa7b3, 0xe6f3f7],
+      [0x8d8a72, 0x5f9a5c],
     ][w.map],
     hh = i => 2 + ((i * 7) % 5) * 0.16;
   many(G.box, M.sh, w.walls, (q, o) => {

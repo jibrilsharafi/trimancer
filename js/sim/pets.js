@@ -29,6 +29,7 @@ export function nearestFoe(w, m, reach = Infinity, inSight = false) {
 
 /** The owl needs nothing here: the screen shows what it sees. */
 export function petStep(w, m, dt) {
+  if (w.duel) return; // everyone may bring one, nobody has an advantage
   if (m.wait > 0) m.wait -= dt;
   if (m.wait > 0) return;
   if (m.pet === 'elf') {
@@ -47,7 +48,7 @@ export function petStep(w, m, dt) {
 
 /** True when the golem stops this spell, which must come from where its mage is looking. */
 export function petGuards(w, m, p) {
-  if (m.pet !== 'golem' || m.wait > 0 || -(p.vx * m.fx + p.vz * m.fz) / p.sp < PET.golem.front) return false;
+  if (w.duel || m.pet !== 'golem' || m.wait > 0 || -(p.vx * m.fx + p.vz * m.fz) / p.sp < PET.golem.front) return false;
   m.wait = PET.golem.every;
   w.ev.push({ t: 'guard', id: m.id, by: p.own, x: m.x + m.fx * 1.3, z: m.z + m.fz * 1.3 });
   return true;

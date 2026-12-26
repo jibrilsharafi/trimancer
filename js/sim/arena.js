@@ -12,7 +12,7 @@ export const inside = (w, x, z, g = 0) => {
 export const biome = (x, z, map = 0) => {
   const R = H(x, z),
     a = Math.atan2(z, x) + Math.PI;
-  if (map === 3) return 'M';
+  if (map === 3 || map === 5) return 'M';
   if (map === 4) return R < 11 ? 'M' : 'W';
   return map === 1
     ? Math.max(Math.abs(x), Math.abs(z)) < 49
@@ -140,6 +140,6 @@ export function clear(w, a, b, feet) {
 }
 
 export const ringAt = (w, t) => {
-  const { r0, wait, close } = ARENA[w.map];
-  return Math.max(1, r0 - (Math.max(0, t - wait) * r0) / close);
+  const { r0, wait, close, duel } = ARENA[w.map];
+  return Math.max(duel ? 0 : 1, r0 - (Math.max(0, t - wait) * r0) / close);
 };

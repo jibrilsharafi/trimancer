@@ -1,5 +1,5 @@
 // What is open to play. Every map has its own ladder of difficulties, and a win on a map opens the next one.
-import { ARENA, BY_SIZE } from '../sim/constants.js';
+import { BY_SIZE } from '../sim/constants.js';
 import { save, store } from './save.js';
 
 export const MASTER = 3;
@@ -13,7 +13,7 @@ const isSkill = n => Number.isInteger(n) && n >= 0 && n <= MASTER;
 export const beaten = map => (isSkill(save.beaten?.[map]) ? save.beaten[map] : -1);
 
 const note = (map, skill) => {
-  if (ARENA[map] && isSkill(skill) && skill > beaten(map)) save.beaten = { ...save.beaten, [map]: skill };
+  if (BY_SIZE.includes(map) && isSkill(skill) && skill > beaten(map)) save.beaten = { ...save.beaten, [map]: skill };
 };
 
 /** Wins from before the ladders existed still count. They live in the match history, which only keeps the last 60. */
@@ -25,7 +25,7 @@ export function importWins() {
 
 // Beating a big map opens the smaller ones too
 const reach = () => Math.max(Number(save.mapUnlock) || 0, ...BY_SIZE.map((map, i) => (beaten(map) < 0 ? 0 : i + 1)));
-export const mapUnlocked = map => !!ARENA[map] && (!!save.rageUnlocked || rank(map) <= reach());
+export const mapUnlocked = map => BY_SIZE.includes(map) && (!!save.rageUnlocked || rank(map) <= reach());
 
 /** The hardest difficulty open on a map: one above the hardest you have beaten there. */
 export const skillLimit = map => (save.rageUnlocked ? MASTER : Math.min(MASTER, beaten(map) + 1));
