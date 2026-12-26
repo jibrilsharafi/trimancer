@@ -57,13 +57,12 @@ let taps = 0,
 /** Quick taps on Rage so far. */
 export const rageTaps = () => taps;
 
-/** The secret on the home screen: ten quick taps on "Rage" open everything. */
+/** The secret on the home screen: ten quick taps on "Rage" open everything, ten more go back to what was won. */
 export function tapRage(now) {
-  if (save.rageUnlocked) return false;
-  taps = now - tapped > RAGE_PAUSE ? 1 : taps + 1;
+  taps = now - tapped > RAGE_PAUSE || taps >= RAGE_TAPS ? 1 : taps + 1;
   tapped = now;
   if (taps < RAGE_TAPS) return false;
-  save.rageUnlocked = true;
+  save.rageUnlocked = !save.rageUnlocked;
   store();
   return true;
 }

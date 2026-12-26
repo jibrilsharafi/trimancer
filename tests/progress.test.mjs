@@ -94,8 +94,12 @@ test('ten quick taps on Rage open everything, slow ones never do', () => {
   for (let i = 0; i < 20; i++) assert.equal(tapRage(i * 5000), false);
   for (let i = 0; i < 9; i++) assert.equal(tapRage(200000 + i * 200), false);
   assert.equal(customUnlocked(), false);
+  const before = BY_SIZE.map(mapUnlocked);
   assert.equal(tapRage(201800), true);
   assert.ok(BY_SIZE.every(map => skillUnlocked(map, 3)));
   assert.equal(customUnlocked(), true);
-  assert.equal(tapRage(202000), false);
+  for (let i = 1; i < 10; i++) assert.equal(tapRage(201800 + i * 200), false);
+  assert.equal(tapRage(203800), true); // ten more go back to what was won
+  assert.equal(customUnlocked(), false);
+  assert.deepEqual(BY_SIZE.map(mapUnlocked), before);
 });

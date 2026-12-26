@@ -813,4 +813,5 @@ export default {
   'Courtyard': 'Patio',
   'Frozen Lake': 'Lago helado',
   'You left the match': 'Dejaste la partida',
+  'Back to what you have won.': 'De vuelta a lo que ganaste.',
 };

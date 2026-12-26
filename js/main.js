@@ -212,14 +212,15 @@ function tease(taps) {
 }
 
 $('rage').onclick = () => {
-  const open = tapRage(performance.now());
+  const changed = tapRage(performance.now());
   tease(rageTaps());
-  if (!open) return;
+  if (!changed) return;
   drawMaps();
   $('tag').hidden = true;
   $('rageStatus').hidden = false;
-  $('rageStatus').textContent = t('Everything is open.');
-  beep(220, 880, 0.7, 'sawtooth', 0.08);
+  $('rageStatus').textContent = t(save.rageUnlocked ? 'Everything is open.' : 'Back to what you have won.');
+  if (!save.rageUnlocked) beep(880, 220, 0.7, 'sawtooth', 0.08);
+  else beep(220, 880, 0.7, 'sawtooth', 0.08);
 };
 if (hot && hot.snapshot) hot.snapshot(() => (mode === 'demo' || net || w.over ? {} : { v: 10, mode, w }));
 hot && hot.ready ? hot.ready(boot) : boot(hot && hot.data);

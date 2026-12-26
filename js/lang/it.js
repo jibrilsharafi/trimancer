@@ -892,4 +892,5 @@ export default {
   'Courtyard': 'Cortile',
   'Frozen Lake': 'Lago ghiacciato',
   'You left the match': 'Hai lasciato la partita',
+  'Back to what you have won.': 'Di nuovo solo ciò che hai vinto.',
 };

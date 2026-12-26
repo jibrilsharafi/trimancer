@@ -850,4 +850,5 @@ export default {
   'Courtyard': 'Cour',
   'Frozen Lake': 'Lac gelé',
   'You left the match': 'Tu as quitté le match',
+  'Back to what you have won.': 'Retour à ce que tu as gagné.',
 };
