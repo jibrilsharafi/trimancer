@@ -1,6 +1,26 @@
 # Working on Wizard Rage
 
-Rules for people and coding agents. `README.md` has the commands and the folders.
+Rules for people and coding agents. `README.md` is for players.
+
+## Commands and folders
+
+```sh
+npm ci
+npm start       # game on http://localhost:8471/, balance lab on /lab.html
+npm run lan     # same, open to every device on the Wi-Fi
+npm test
+npm run build   # the whole game in one file, dist/wizard-rage.html
+npm run tree    # redraw the spell tree of the readme
+npm run banner  # redraw the title and the play button of the readme
+```
+
+| Folder | Content |
+| --- | --- |
+| `js/sim` | Rules, bots and maps. No browser code. All balance numbers are in `tuning.js` |
+| `js/render` | 3D scene, three.js |
+| `js/ui` | Menus, controls and guide |
+| `js/net` | Online play over WebRTC. The device that created the game runs the match, PeerJS only introduces the devices |
+| `js/lab` | Balance lab, runs hundreds of bot matches and ranks spells and elements |
 
 ## Before you push
 
