@@ -840,6 +840,21 @@ export default {
   'Win all the other trophies.': 'Hol dir alle anderen Trophäen.',
 
   // What's new
+  'This duel is for two.': 'Zum Duell gehören immer zwei.',
+  'One on one, best of three. Every card works once, so do not spend the best ones first.':
+    'Eins gegen eins, Best of 3. Jede Karte gilt nur einmal, also verpulvere die besten nicht gleich.',
+  'A friend, a stranger or a bot. Losing to the bot stays between you and the bot.':
+    'Freunde, Fremde oder ein Bot. Eine Pleite gegen den Bot bleibt unter euch.',
+  'Five languages': 'Fünf Sprachen',
+  'English, Italian, French, German and Spanish. Change it in Settings.':
+    'Englisch, Italienisch, Französisch, Deutsch und Spanisch. Wechseln kannst du in den Einstellungen.',
+  'Two tunes': 'Zwei Melodien',
+  'A calm one for the menus, one with teeth for the match.': 'Eine ruhige fürs Menü, eine mit Biss fürs Match.',
+  'Nobody cuts your match short': 'Niemand würgt dein Match ab',
+  'The host starts again only when everyone has finished.': 'Der Host startet erst neu, wenn alle fertig sind.',
+  'Safer online play': 'Sicherer online spielen',
+  'A broken message can no longer freeze a game, and nobody can take your place.':
+    'Kaputte Nachrichten frieren kein Spiel mehr ein, und niemand kann deinen Platz klauen.',
   'Bring your friends. Or strangers.': 'Bring Freunde mit. Oder Fremde.',
   'Open a public game or join one, up to 16 people. Say hi with an emoji.':
     'Erstelle ein offenes Spiel oder tritt einem bei, bis zu 16 Leute. Grüß mit einem Emoji.',

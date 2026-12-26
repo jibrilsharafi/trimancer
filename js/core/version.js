@@ -5,6 +5,18 @@ import { t } from './lang.js';
 
 export const CHANGES = [
   {
+    version: '1.2.0',
+    title: t('This duel is for two.'),
+    notes: [
+      ['swords', t('Duel'), t('One on one, best of three. Every card works once, so do not spend the best ones first.')],
+      ['friends', t('Find an opponent'), t('A friend, a stranger or a bot. Losing to the bot stays between you and the bot.')],
+      ['pages', t('Five languages'), t('English, Italian, French, German and Spanish. Change it in Settings.')],
+      ['snd', t('Two tunes'), t('A calm one for the menus, one with teeth for the match.')],
+      ['lock', t('Nobody cuts your match short'), t('The host starts again only when everyone has finished.')],
+      ['guard', t('Safer online play'), t('A broken message can no longer freeze a game, and nobody can take your place.')],
+    ],
+  },
+  {
     version: '1.1.0',
     title: t('Bring your friends. Or strangers.'),
     notes: [
