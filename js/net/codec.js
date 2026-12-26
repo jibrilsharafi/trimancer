@@ -67,8 +67,8 @@ export const pd = n => {
   return s || 'F';
 };
 export const cleanName = s =>
-  String(s == null ? '' : s)
+  (typeof s === 'string' ? s : '')
     .replace(/[^\p{L}\p{N} _.-]/gu, '')
     .trim()
     .slice(0, 12) || 'Mage';
-export const cleanMap = v => (SIM.ARENA[v | 0] ? v | 0 : 0);
+export const cleanMap = v => (SIM.BY_SIZE.includes(v) ? v : 0);

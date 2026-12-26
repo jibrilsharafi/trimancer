@@ -7,18 +7,20 @@
 // Everyone owns a small object of values. Setting some of them sends only those, and the host passes
 // them on. Each guest has two channels: "slow" is reliable and ordered, for names and match starts;
 // "fast" carries inputs and snapshots, where only the latest one matters.
+import { fromGuest } from './clean.js';
+
 // These servers tell each phone its public address. Add a TURN server here to also reach the
 // networks that refuse direct connections (PeerJS's own default ones no longer exist).
 const ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }];
 
-const PREFIX = 'wizard-rage-v5-',
+const PREFIX = 'wizard-rage-v6-',
   HOST = 'host',
   FAST = ['s', 'i'],
-  FROM_GUEST = ['nm', 'el', 'cc', 'pet', 'i'],
   LOOK = 'look', // a connection that only asks what a public game is like
   LOOK_LIMIT = 8000, // PeerJS takes five seconds to say that a game does not exist
   PING = 2000,
   SILENCE = 12000, // drop whoever has been quiet for this long
+  FLOOD = 200, // messages from one guest between two pings: nobody playing sends so many
   OPEN_LIMIT = 15000,
   BACKLOG = 32768; // skip a snapshot rather than queue it behind this many bytes
 
@@ -28,17 +30,19 @@ export const MAX_PEOPLE = 16;
 const fail = code => Object.assign(Error(code), { code });
 const pick = (o, keep) => Object.fromEntries(Object.entries(o || {}).filter(([k]) => keep(k)));
 
-/** Same id after a reload, so a guest who drops out can come back to their mage. */
-function guestId() {
-  const fresh = 'g' + Math.random().toString(36).slice(2, 12);
+const secret = () => [...crypto.getRandomValues(new Uint8Array(16))].map(n => n.toString(16).padStart(2, '0')).join('');
+/** Same after a reload, so a guest who drops out can come back to their mage. */
+function kept(name, fresh) {
   try {
-    const id = sessionStorage.getItem('wizard-rage.guest') || fresh;
-    sessionStorage.setItem('wizard-rage.guest', id);
-    return id;
+    const value = sessionStorage.getItem(name) || fresh;
+    sessionStorage.setItem(name, value);
+    return value;
   } catch {
     return fresh;
   }
 }
+/** Everyone in a game knows the ids. The key goes to the host only, so nobody else can take your place. */
+const guest = () => ({ id: kept('wizard-rage.guest', 'g' + secret().slice(0, 12)), key: kept('wizard-rage.key', secret()) });
 
 /**
  * Opens a game as host, or joins one. Rejects with an error whose code is
@@ -47,9 +51,11 @@ function guestId() {
 export function openRoom(code, host) {
   const { Peer } = globalThis;
   if (!Peer) return Promise.reject(fail('offline'));
-  const my = host ? HOST : guestId(),
+  const self = host ? { id: HOST } : guest(),
+    my = self.id,
     address = PREFIX + code.toLowerCase(),
     values = new Map([[my, {}]]),
+    keys = new Map(), // id -> key, kept for as long as the game is open
     links = new Map(); // id -> { slow, fast, sent, got, out, last, heard }
   let onChange = () => {},
     onEnd = () => {},
@@ -105,8 +111,9 @@ export function openRoom(code, host) {
     link.heard = performance.now();
     if (m.t === 'ping') return;
     if (host) {
+      if (++link.burst > FLOOD) return drop(id, link);
       if (m.t !== 'set') return;
-      const d = pick(m.d, k => FROM_GUEST.includes(k));
+      const d = fromGuest(pick(m.d, k => k !== 'i'));
       merge(id, d);
       others(id).forEach(l => slow(l, { t: 'set', id, d }));
     } else if (m.t === 'all') {
@@ -122,11 +129,11 @@ export function openRoom(code, host) {
     link.heard = performance.now();
     merge(
       id,
-      pick(m.d, k => (host ? k === 'i' : k === 's')),
+      host ? fromGuest(pick(m.d, k => k === 'i')) : pick(m.d, k => k === 's'),
     );
     onChange();
   }
-  const newLink = conn => ({ slow: conn, fast: null, sent: 0, got: 0, out: 0, last: 0, heard: performance.now() });
+  const newLink = conn => ({ slow: conn, fast: null, sent: 0, got: 0, out: 0, last: 0, burst: 0, heard: performance.now() });
   const wire = (id, link, conn, read) => {
     conn.on('data', m => links.get(id) === link && read(id, link, m));
     conn.on('close', () => drop(id, link));
@@ -141,8 +148,9 @@ export function openRoom(code, host) {
       setTimeout(() => conn.close(), card ? 3000 : 0);
       return;
     }
-    const id = String((conn.metadata && conn.metadata.id) || '').slice(0, 20);
-    if (!/^g\w+$/.test(id)) return conn.close();
+    const { id, key } = conn.metadata || {};
+    if (typeof id !== 'string' || !/^g\w{1,19}$/.test(id) || typeof key !== 'string' || !/^\w{16,64}$/.test(key)) return conn.close();
+    if (keys.has(id) && keys.get(id) !== key) return conn.close();
     if (conn.label === 'fast') {
       const link = links.get(id);
       if (!link || link.slow.peer !== conn.peer) return conn.close();
@@ -157,6 +165,8 @@ export function openRoom(code, host) {
         setTimeout(() => conn.close(), 500);
         return;
       }
+      if (keys.has(id) && keys.get(id) !== key) return conn.close();
+      keys.set(id, key);
       const link = newLink(conn);
       links.set(id, link);
       if (old) {
@@ -220,6 +230,7 @@ export function openRoom(code, host) {
           slept = now - tick > PING * 3; // this phone was locked, so silence proves nothing
         tick = now;
         for (const [id, link] of [...links]) {
+          link.burst = 0;
           if (slept) link.heard = now;
           if (now - link.heard > SILENCE) drop(id, link);
           else slow(link, { t: 'ping' });
@@ -242,7 +253,7 @@ export function openRoom(code, host) {
           label: 'slow',
           reliable: true,
           serialization: 'json',
-          metadata: { id: my },
+          metadata: self,
         }),
         link = newLink(conn);
       conn.on('data', m => {
@@ -252,7 +263,7 @@ export function openRoom(code, host) {
           label: 'fast',
           reliable: false,
           serialization: 'json',
-          metadata: { id: my },
+          metadata: self,
         });
         wire(HOST, link, link.fast, onFast);
         settle();

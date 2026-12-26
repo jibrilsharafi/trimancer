@@ -75,13 +75,13 @@ test('host and guests share values, and the host passes them on', async t => {
   t.after(() => [a, b, host].forEach(r => r.leave()));
   const idA = a.peers().find(p => p.sameTab).peer;
   host.presence({ r: 'h', mp: 2 });
-  a.presence({ nm: 'Ada', r: 'h', pet: 'owl', i: [1] });
+  a.presence({ nm: 'Ada', r: 'h', pet: 'owl', i: [1, 2, 300, -40, 1, 0, -1, 0, 7, 0, -1, 0] });
   await settle();
   assert.equal(value(b, 'host').mp, 2);
   assert.equal(value(b, idA).nm, 'Ada');
   assert.equal(value(host, idA).r, 'c', 'a guest cannot claim to be the host');
   assert.equal(value(host, idA).pet, 'owl');
-  assert.deepEqual(value(host, idA).i, [1]);
+  assert.deepEqual(value(host, idA).i, [1, 2, 100, -40, 1, 0, -1, 0, 7, 0, -1, 0], 'and cannot walk faster than anyone');
   assert.equal(value(b, idA).i, undefined, 'inputs go to the host only');
   host.presence({ s: 'snapshot 1' });
   await settle();
@@ -145,4 +145,32 @@ test('public games are found, private ones do not answer', async t => {
   open.leave();
   await until(() => !last[1].length);
   assert.deepEqual(last[1], [], 'and drops the ones that are over');
+});
+
+test('nobody can take the place of another guest', async t => {
+  const host = await openRoom('RANA', true),
+    a = await openRoom('RANA', false);
+  t.after(() => [a, host].forEach(r => r.leave()));
+  const id = a.peers().find(p => p.sameTab).peer,
+    thief = new Peer();
+  await settle();
+  thief.connect('wizard-rage-v6-rana', { label: 'slow', metadata: { id, key: 'f'.repeat(32) } });
+  await settle();
+  a.presence({ nm: 'Ada' });
+  await settle();
+  assert.equal(value(host, id).nm, 'Ada', 'the guest is still there');
+  a.leave();
+  await settle();
+  thief.connect('wizard-rage-v6-rana', { label: 'slow', metadata: { id, key: 'f'.repeat(32) } });
+  await settle();
+  assert.equal(value(host, id), undefined, 'and the place stays theirs after they have gone');
+});
+
+test('a guest who sends too much is sent away', async t => {
+  const host = await openRoom('TANA', true),
+    a = await openRoom('TANA', false);
+  t.after(() => [a, host].forEach(r => r.leave()));
+  for (let i = 0; i < 400; i++) a.presence({ nm: 'Ada' });
+  await until(() => host.peers().length === 1);
+  assert.equal(host.peers().length, 1);
 });
