@@ -9,6 +9,7 @@ const SECTIONS = [
     /^(power|heal|ultCooldown)$/,
     ([k]) => ({ power: 'All spell damage', heal: 'Heart healing', ultCooldown: 'Ultimate cooldown, s' })[k],
   ],
+  ['Help with aiming, degrees', /^aim\./, ([, k]) => ({ keys: 'Keyboard', touch: 'Touch' })[k]],
   ['First element, flight', /^form\./, ([, e, k]) => `${EL[e]} ${PART[k]}`],
   ['Damage, direct hit', /^dmg\.hit\./, ([, , e]) => STEP[0][e]],
   ['Damage, first blast', /^dmg\.burst\./, ([, , e]) => STEP[0][e]],
