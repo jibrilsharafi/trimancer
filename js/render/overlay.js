@@ -92,14 +92,17 @@ export function overlay(dt, W, H) {
     const mine = m === p,
       b = mine ? 78 : 56,
       t = mine ? 17 : 14,
-      hp = Math.max(1, Math.ceil(m.hp));
+      hp = Math.max(1, Math.ceil(m.hp)),
+      sh = m.sh > 1 ? Math.round(m.sh) : 0,
+      part = b / Math.max(m.max, m.hp + sh), // a shield over full health makes room for itself
+      green = part * Math.max(0, m.hp);
     fx.fillStyle = '#07191de0';
     fx.fillRect(x - b / 2 - 2, y - t + 8, b + 4, t + 4);
     fx.fillStyle = mine ? '#2fa866' : '#d43f78';
-    fx.fillRect(x - b / 2, y - t + 10, b * Math.max(0, m.hp / m.max), t);
-    if (m.sh > 1) {
-      fx.fillStyle = '#f2e3b8';
-      fx.fillRect(x - b / 2, y - t + 6, b * Math.min(1, m.sh / 78), 4);
+    fx.fillRect(x - b / 2, y - t + 10, green, t);
+    if (sh) {
+      fx.fillStyle = '#c98f2b';
+      fx.fillRect(x - b / 2 + green, y - t + 10, part * sh, t);
     }
     if (mine && m.heat > 0) {
       fx.fillStyle = '#ff8a3a';
@@ -109,7 +112,7 @@ export function overlay(dt, W, H) {
     fx.lineWidth = 3;
     fx.strokeStyle = '#07191d';
     fx.fillStyle = '#fff3d9';
-    const n = mine ? `${hp}/${m.max}` : hp;
+    const n = sh ? `${hp} +${sh}` : mine ? `${hp}/${m.max}` : hp;
     fx.strokeText(n, x, y + (mine ? 6.5 : 7));
     fx.fillText(n, x, y + (mine ? 6.5 : 7));
     if (!mine) {
