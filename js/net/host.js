@@ -1,11 +1,14 @@
 // Host side: reads the guests' input and packs the world into snapshots.
-import { net, w } from '../core/state.js';
+import { mode, net, w } from '../core/state.js';
 import { BK, ELS, EVS, KEYS, PK, e1, e2, ex, pc } from './codec.js';
 import { SAY } from '../core/content.js';
 import { seen } from './room.js';
 
 /** A guest nobody has heard of for three seconds. */
 export const away = i => net.gone[i] > 180;
+/** The guests still alive in the match: until they finish, the host cannot start another or close the game. */
+export const stillPlaying = () =>
+  mode === 'match' && !w.over && net?.host && net.gid ? w.mages.filter((m, i) => i && i < net.ids.length && m.alive && !away(i)) : [];
 
 export function hostInputs(own) {
   const o = { 0: own },

@@ -302,3 +302,9 @@
     margin: 0;
   }
 }
+#lobEye {
+  margin: 0 0 10px;
+}
+#lobBack:disabled {
+  opacity: 0.4;
+}

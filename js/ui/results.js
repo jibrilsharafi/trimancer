@@ -117,12 +117,13 @@ export function showDeath() {
   setEnded(true);
   hideTip();
   drop();
-  $('deadJoke').textContent = deathLine(k?.picks, death?.by === p.id);
+  const quit = death?.by === -2;
+  $('deadJoke').textContent = quit ? '' : deathLine(k?.picks, death?.by === p.id);
   by.textContent = k
     ? `${t('{name} got you, level {level} with {hp} health left', { name: k.name, level: k.lvl, hp: k.hp })} `
     : death && death.by === p.id
       ? t('Your own explosion got you')
-      : t('The storm got you');
+      : quit ? t('You left the match') : t('The storm got you');
   if (k) {
     const s = document.createElement('span');
     s.innerHTML = [...k.picks].map(ic).join('');
@@ -152,7 +153,6 @@ export function showDeath() {
     ul.append(li);
   }
   drawGo('deadGo');
-  $('deadEye').hidden = !net; // nobody you know is left in a match with bots only
   drawShare('deadShare', p, T);
   show('dead');
 }
@@ -177,22 +177,35 @@ export function finishMatch() {
   if (won) beep(520, 1040, 0.6, 'triangle', 0.1);
 }
 
+/** With friends the way out is the lobby, so the group stays together. */
+function goOn() {
+  if (!net) return demo();
+  show('lobby');
+  setLobKey('');
+  renderLobby();
+}
+let watchFrom = 'dead';
+/** Watches the mages still alive, from the screen after death or from the lobby. */
+export function openWatch(from) {
+  if (w.over) return;
+  watchFrom = from;
+  drawWatch();
+  show('watch');
+}
+/** When the match ends there is nobody else to watch, and the only way is the lobby. */
+export function drawWatch() {
+  for (const b of $('watch').querySelectorAll('[data-watch]')) b.hidden = w.over;
+  $('watch').classList.toggle('over', w.over);
+  face($('watchX'), 'arrow', w.over || watchFrom === 'lobby' ? t('Back to lobby') : t('Back'));
+}
+
 export function initResults() {
-  // With friends the way out is the lobby, so the group stays together
-  $('deadGo').onclick = $('endGo').onclick = () => {
-    if (!net) return demo();
-    show('lobby');
-    setLobKey('');
-    renderLobby();
-  };
-  $('deadEye').onclick = () => {
-    if (w.over) return;
-    show('watch');
-  };
-  $('watchX').onclick = () => show('dead');
+  $('deadGo').onclick = $('endGo').onclick = goOn;
+  $('deadEye').onclick = () => openWatch('dead');
+  $('watchX').onclick = () => (w.over || watchFrom === 'lobby' ? goOn() : show('dead'));
   for (const b of $('watch').querySelectorAll('[data-watch]')) b.onclick = () => watchNext(+b.dataset.watch);
   addEventListener('keydown', e => {
-    if ($('watch').hidden || !/^Arrow(Left|Right)$/.test(e.code)) return;
+    if ($('watch').hidden || w.over || !/^Arrow(Left|Right)$/.test(e.code)) return;
     watchNext(e.code === 'ArrowLeft' ? -1 : 1);
   });
 }

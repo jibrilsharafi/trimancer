@@ -43,7 +43,7 @@ import { initInput, input } from './ui/input.js';
 import { initLanguage } from './ui/language.js';
 import { drawMaps, initMaps } from './ui/maps.js';
 import { askPick, initPicks, setShown } from './ui/picks.js';
-import { finishMatch, initResults, showDeath } from './ui/results.js';
+import { drawWatch, finishMatch, initResults, showDeath } from './ui/results.js';
 import { initProfile } from './ui/profile.js';
 import { initTrophies } from './ui/trophies.js';
 import { coach, initTutorial } from './ui/tutorial.js';
@@ -97,9 +97,12 @@ function frame(ms) {
           : w.over
             ? t('{name} won the match', { name: label(k) })
             : t('{name}, level {level}. {n} alive', { name: label(k), level: k.lvl, n });
-      if ($('watchT').textContent !== text) $('watchT').textContent = text;
+      if ($('watchT').textContent !== text) {
+        $('watchT').textContent = text;
+        drawWatch();
+      }
     }
-    $('deadEye').disabled = w.over;
+    $('deadEye').hidden = !net || w.over; // nobody you know is left in a match with bots only
   } else if (w.over) {
     setWait(wait + dt);
     if (wait > 3) {

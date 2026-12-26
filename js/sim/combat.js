@@ -83,6 +83,11 @@ export function hurt(w, m, d, by, dot) {
     }
     return;
   }
+  fall(w, m, by);
+}
+
+/** The end of a mage. By a mage, by the storm (-1), or because the player left (-2). */
+export function fall(w, m, by) {
   w.ev.push({ t: 'die', x: m.x, z: m.z, id: m.id, by });
   if (m.dummy) {
     m.hp = m.max;

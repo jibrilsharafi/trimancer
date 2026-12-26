@@ -10,6 +10,7 @@ import { save } from '../core/save.js';
 import { mode, net, setMeId, setNet, w } from '../core/state.js';
 import { cleanMap, cleanName } from './codec.js';
 import { readSnap } from './guest.js';
+import { stillPlaying } from './host.js';
 import { hostStart, joinMatch } from './match.js';
 import { MAX_PEOPLE, openRoom, watchGames } from './link.js';
 import { myPeer, seen } from './room.js';
@@ -21,6 +22,7 @@ import { demo } from '../ui/flow.js';
 import { drawMaps, mapNow, onLocked } from '../ui/maps.js';
 import { beforeMatch } from '../ui/tutorial.js';
 import { myPet } from '../ui/pets.js';
+import { openWatch } from '../ui/results.js';
 import { shareButton, trio } from '../ui/widgets.js';
 
 const lobMsg = text => {
@@ -279,6 +281,7 @@ export function renderLobby() {
   if (on) face($('lobBack'), 'leave', t('Leave game'));
   else face($('lobBack'), 'house', t('Home'));
   if (!on) {
+    $('lobBack').disabled = false;
     $('findBox').hidden = $('friendT').hidden = $('mkRoom').hidden = invited;
     $('lobHow').hidden = !invited;
     if (!$('lobby').hidden) lookForGames();
@@ -289,12 +292,14 @@ export function renderLobby() {
   }
   const ps = seen().filter(p => p.sameTab || p.presence.r),
     h = net.host || !!net.hp,
-    busy = mode === 'match' && !w.over;
+    busy = mode === 'match' && !w.over,
+    playing = net.host ? stillPlaying() : [];
   const k = JSON.stringify([
     ps.map(p => [p.peer, p.presence.nm, p.presence.el, p.presence.r, p.presence.cc]),
     net.el,
     h,
     busy,
+    playing.map(m => m.id),
     hostBusy(),
     mapNow(),
     net.custom?.name,
@@ -353,9 +358,16 @@ export function renderLobby() {
   }
   if (alone) face($('goNet'), 'friends', t(open ? 'Waiting for players' : 'Waiting for friends'));
   else face($('goNet'), 'start', t(busy ? 'Start new match' : 'Start match'));
-  $('goNet').disabled = alone || (net.host && (onLocked('lobby') || (ownChosen() && !net.custom)));
+  if (playing.length) face($('goNet'), 'start', t('Match running'));
+  $('lobBack').disabled = !!playing.length;
+  $('lobEye').hidden = !busy;
+  $('goNet').disabled = alone || !!playing.length || (net.host && (onLocked('lobby') || (ownChosen() && !net.custom)));
   $('lobWait').textContent = net.host
-    ? alone
+    ? playing.length
+      ? playing.length > 1
+        ? t('{n} players are still in the match. You can start again when they finish.', { n: playing.length })
+        : t('{name} is still in the match. You can start again when it ends for them.', { name: playing[0].name })
+    : alone
       ? open
         ? t('You can start when at least one player joins. Keep this page open so others can find you.')
         : t('You can start when a friend joins. They open your link, or tap Play online and type {code}.', { code: net.code })
@@ -435,6 +447,7 @@ export function initLobby() {
     demo();
   };
   $('goNet').onclick = hostStart;
+  $('lobEye').onclick = () => openWatch('lobby');
   trio('elTrio', 0, setEl);
 }
 

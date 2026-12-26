@@ -484,6 +484,8 @@ export default {
   '+{n} bots': '+{n} bots',
   'Start new match': 'Relancer un match',
   'Start match': 'Lancer le match',
+  '{n} players are still in the match. You can start again when they finish.': '{n} joueurs sont encore dans le match. Tu pourras relancer quand ils auront fini.',
+  '{name} is still in the match. You can start again when it ends for them.': '{name} est encore dans le match. Tu pourras relancer quand ce sera fini de son côté.',
   'You can start when at least one player joins. Keep this page open so others can find you.': "Tu peux lancer dès qu'une personne te rejoint. Garde cette page ouverte pour qu'on te trouve.",
   'You can start when a friend joins. They open your link, or tap Play online and type {code}.': "Tu peux lancer dès qu'un ami te rejoint. Il ouvre ton lien, ou touche « En ligne » et tape {code}.",
   'Start when you want, bots take the other places. Keep this page open, it runs the match.': "Lance quand tu veux, des bots prennent les places libres. Garde cette page ouverte, c'est elle qui fait tourner le match.",
@@ -847,4 +849,5 @@ export default {
   'Lava Isles': 'Îles de lave',
   'Courtyard': 'Cour',
   'Frozen Lake': 'Lac gelé',
+  'You left the match': 'Tu as quitté le match',
 };

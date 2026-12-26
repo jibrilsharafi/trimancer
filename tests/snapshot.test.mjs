@@ -171,3 +171,23 @@ test('a duel arrives with both hands, the storm and the winner', () => {
   assert.deepEqual(guest.mages.map(m => m.picks), host.mages.map(m => m.picks));
   assert.equal(guest.mages[0].max, 1500);
 });
+
+test('the host waits for the guests still in the match', async () => {
+  const { stillPlaying } = await import('../js/net/host.js'),
+    { setMode } = await import('../js/core/state.js'),
+    host = SIM.create({ seed: 3, map: 0, humans: ['F', 'W', 'E'] });
+  setWorld(host);
+  setNet({ host: true, gid: 5, ids: ['host', 'g1', 'g2'], gone: {} });
+  assert.equal(stillPlaying().length, 0); // on the home screen
+  setMode('match');
+  host.mages[0].alive = false;
+  assert.deepEqual(stillPlaying().map(m => m.id), [1, 2]);
+  lose(1);
+  assert.deepEqual(stillPlaying().map(m => m.id), [2]);
+  host.mages[2].alive = false;
+  assert.equal(stillPlaying().length, 0); // only bots are left
+  setMode('demo');
+  function lose(i) {
+    setNet({ host: true, gid: 5, ids: ['host', 'g1', 'g2'], gone: { [i]: 200 } });
+  }
+});

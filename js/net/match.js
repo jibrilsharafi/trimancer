@@ -10,6 +10,7 @@ import { cleanCustom, CUSTOM_BASE } from '../sim/custom.js';
 import { cleanPet } from '../sim/pets.js';
 import { played } from '../ui/news.js';
 import { myPet } from '../ui/pets.js';
+import { stillPlaying } from './host.js';
 import { MAX_PEOPLE } from './link.js';
 import { myPeer, seen } from './room.js';
 import { buildWorld } from '../render/world.js';
@@ -52,7 +53,7 @@ export function hostStart() {
     cl = seen()
       .filter(p => !p.sameTab && p.presence.r === 'c')
       .slice(0, MAX_PEOPLE - 1);
-  if (!cl.length) return; // nobody to play with yet
+  if (!cl.length || stillPlaying().length) return; // nobody to play with yet, or somebody has not finished
   const sd = (Math.random() * 1e6) | 0,
     ps = [
       [me0, net.nm, net.el, country(), myPet()],

@@ -5,6 +5,7 @@ import { $, esc, face, ic } from '../core/dom.js';
 import { decimals, t } from '../core/lang.js';
 import { me, net, w } from '../core/state.js';
 import { ultIcon } from '../core/ult-icons.js';
+import { stillPlaying } from '../net/host.js';
 import { sayEmoji } from '../net/sync.js';
 import { duelLine } from './duel.js';
 import { demo } from './flow.js';
@@ -131,6 +132,11 @@ export function initHud() {
   $('gear').onclick = () => menu($('opts').hidden ? 'opts' : '');
   $('quit').onclick = () => {
     if (w.practice && !w.lesson) return openBook();
+    // This device runs the match: the host's mage falls, and the others play on
+    if (!w.duel && stillPlaying().length) {
+      if (me().alive) SIM.fall(w, me(), -2);
+      return menu('');
+    }
     stopTutorial();
     demo();
   };
