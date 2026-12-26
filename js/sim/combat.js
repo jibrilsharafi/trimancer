@@ -135,7 +135,7 @@ export function status(w, m, el, own, wild) {
   if (el === 'W') {
     if (m.burn > 0) {
       m.burn = m.wild = 0;
-      w.ev.push({ t: 'steam', x: m.x, z: m.z, id: m.id });
+      w.ev.push({ t: 'steam', x: m.x, z: m.z, id: m.id, by: own });
       w.zones.push({
         t: 's',
         k: 'steam',
@@ -158,12 +158,12 @@ export function status(w, m, el, own, wild) {
   if (el === 'E') {
     if (m.frz > 0) {
       m.frz = m.stun = 0;
-      w.ev.push({ t: 'crack', x: m.x, z: m.z, id: m.id });
+      w.ev.push({ t: 'crack', x: m.x, z: m.z, id: m.id, by: own });
       hurt(w, m, 45 * both(w.mages[own], 'W', 'E'), own);
     } // rock on ice: shatter
     else if (m.burn > 0) {
       m.burn = m.wild = 0;
-      w.ev.push({ t: 'magma', x: m.x, z: m.z, id: m.id }); // rock on fire: the ground melts
+      w.ev.push({ t: 'magma', x: m.x, z: m.z, id: m.id, by: own }); // rock on fire: the ground melts
       w.zones.push(
         {
           t: 's',
