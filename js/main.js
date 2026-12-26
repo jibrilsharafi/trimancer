@@ -3,7 +3,7 @@ import * as SIM from './sim/index.js';
 import { beep, initAudio } from './core/audio.js';
 import { $, show, initIcons } from './core/dom.js';
 import { label } from './core/label.js';
-import { ownChosen, selectedMap, tapRage } from './core/progress.js';
+import { ownChosen, rageTaps, selectedMap, tapRage } from './core/progress.js';
 import {
   ended,
   me,
@@ -174,12 +174,31 @@ initProfile();
 initCustom();
 initWake();
 initNews();
+/** Rage takes every tap a little worse, so that someone gets curious. */
+function tease(taps) {
+  const small = 1 - taps * 0.035,
+    turn = taps * 1.1;
+  $('rage').animate(
+    [
+      { transform: `scale(${small - 0.08})` },
+      { transform: `scale(${small}) rotate(${-turn}deg)` },
+      { transform: `scale(${small}) rotate(${turn}deg)` },
+      { transform: `scale(${small}) rotate(${-turn / 2}deg)` },
+      { transform: 'none' },
+    ],
+    { duration: 220 + taps * 45, easing: 'ease-out' },
+  );
+  if (taps) beep(170 + taps * 28, 120 + taps * 34, 0.09, 'triangle', 0.05);
+}
+
 $('rage').onclick = () => {
-  if (!tapRage(performance.now())) return;
+  const open = tapRage(performance.now());
+  tease(rageTaps());
+  if (!open) return;
   drawMaps();
   $('tag').hidden = true;
   $('rageStatus').hidden = false;
-  $('rageStatus').textContent = 'Everything is open, and you can skip the tutorial.';
+  $('rageStatus').textContent = 'Everything is open.';
   beep(220, 880, 0.7, 'sawtooth', 0.08);
 };
 if (hot && hot.snapshot) hot.snapshot(() => (mode === 'demo' || net || w.over ? {} : { v: 10, mode, w }));

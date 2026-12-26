@@ -54,6 +54,9 @@ export function recordWin(map, skill) {
 let taps = 0,
   tapped = -Infinity;
 
+/** Quick taps on Rage so far. */
+export const rageTaps = () => taps;
+
 /** The secret on the home screen: ten quick taps on "Rage" open everything. */
 export function tapRage(now) {
   if (save.rageUnlocked) return false;

@@ -8,7 +8,8 @@ let online = ''; // a newer version, when there is one
 
 function draw() {
   $('news').hidden = !online && save.version === VERSION;
-  if (online) face($('news'), 'again', `Reload for version ${online}`);
+  $('news').classList.toggle('newer', !!online);
+  if (online) $('news').innerHTML = `${ic('mark')}<span>Reload for version ${online}</span>${ic('mark')}`;
   else face($('news'), 'mark', `What's new in ${VERSION}`);
 }
 

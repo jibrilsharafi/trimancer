@@ -204,7 +204,7 @@ function hint(d, custom, locked) {
   if (net) return 'Only solo wins open new maps and difficulties.';
   if (limit < MASTER) return `Win on ${SKILL[limit]} here to open ${SKILL[limit + 1]}.`;
   if (!customUnlocked()) return 'Win on Master to build your own arena.';
-  return beaten(map) === MASTER ? `You mastered ${MAPS[map]}.` : 'Every difficulty is open here.';
+  return beaten(map) === MASTER ? `You mastered ${MAPS[map]}.` : '';
 }
 
 export function drawSkills() {

@@ -47,7 +47,7 @@ The same action always has the same words, icon and style.
 | Share | Share result, Share invite link | `share` |
 | Start playing | Play, Start match, Try... | `start` |
 | Read the changes | What's new | `mark` |
-| Load a newer version | Reload for version... | `again` |
+| Load a newer version | Reload for version... | `mark`, on both sides |
 | Delete or clear | Reset game, Clear | `bin` |
 
 - `Done`, `Close` and `OK` are not used: say where the button goes.
