@@ -34,6 +34,7 @@ import { fit, pace, resize } from './render/viewport.js';
 import { buildWorld } from './render/world.js';
 import { demo, initHome, play, practice } from './ui/flow.js';
 import { arena, initCustom } from './ui/custom.js';
+import { duelPaused, duelStep, initDuel } from './ui/duel.js';
 import { initFullscreen } from './ui/fullscreen.js';
 import { initGuide } from './ui/guide.js';
 import { hud, initHud } from './ui/hud.js';
@@ -64,8 +65,8 @@ function frame(ms) {
     setShown('');
   }
   if ($('book').hidden) {
-    if (w.booth) {
-      // Only a mage standing for the account screen
+    if (w.booth || duelPaused()) {
+      // Only a mage standing for the account screen, or a field behind the cards of a duel
     } else if (net && mode === 'match') {
       const o = input();
       netStep(o, dt);
@@ -78,13 +79,13 @@ function frame(ms) {
       }
     }
     if (w.lesson) coach(dt);
-    if (p && mode === 'match') watchMatch(w, p, dt);
+    if (p && mode === 'match' && !w.duel) watchMatch(w, p, dt);
     events();
     render(dt, ms / 1000);
   }
   if (p) {
     if (!$('hud').hidden) hud();
-    if (mode === 'match' && (!p.alive || w.over) && !ended && w.mages[meId].place) {
+    if (mode === 'match' && !w.duel && (!p.alive || w.over) && !ended && w.mages[meId].place) {
       setWait(wait + dt);
       if (wait > 1.3) p.place === 1 || w.practice ? finishMatch() : showDeath();
     }
@@ -111,6 +112,7 @@ function frame(ms) {
     netWatch();
     if (net && !$('lobby').hidden) renderLobby();
   }
+  duelStep(dt);
   if (tipT > 0 && (setTipT(tipT - dt) <= 0 || !p || !p.alive)) hideTip();
   if (toastT > 0 && setToastT(toastT - dt) <= 0) $('toast').style.opacity = 0;
   music({ ...moodOf(w, me(), mode), muted: !!save.mute, hidden: document.hidden });
@@ -182,6 +184,7 @@ initResults();
 initGuide();
 initTrophies();
 initLobby();
+initDuel();
 initTutorial();
 initProfile();
 initLanguage();

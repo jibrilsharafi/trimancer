@@ -33,3 +33,13 @@ test('a guest cannot stop the match of the host', () => {
     assert.ok(Number.isFinite(w.mages[1].x) && Number.isFinite(w.mages[1].z));
   }
 });
+
+test('a duel told by a stranger is checked too', async () => {
+  const { cleanDuel } = await import('../js/net/clean.js');
+  assert.equal(cleanDuel({ phase: 'cheat' }), null);
+  assert.equal(cleanDuel({ phase: 'show', hands: ['FWEF', '<b>'] }), null);
+  const d = cleanDuel({ id: 5, phase: 'pick', round: 99, wins: [7, -1], used: [['FFFF', 4], 'x'], left: 1e9 });
+  assert.deepEqual([d.round, d.wins, d.used, d.left], [3, [2, 0], [['FFFF'], []], 30]);
+  assert.deepEqual(fromGuest({ hand: [5, 1, 'FWEF'], again: 5 }), { hand: [5, 1, 'FWEF'], again: 5 });
+  assert.equal(fromGuest({ hand: [5, 1, 'XXXX'] }).hand, null);
+});

@@ -48,7 +48,7 @@ const guest = () => ({ id: kept('wizard-rage.guest', 'g' + secret().slice(0, 12)
  * Opens a game as host, or joins one. Rejects with an error whose code is
  * "offline", "taken", "none", "full" or "blocked".
  */
-export function openRoom(code, host) {
+export function openRoom(code, host, people = MAX_PEOPLE) {
   const { Peer } = globalThis;
   if (!Peer) return Promise.reject(fail('offline'));
   const self = host ? { id: HOST } : guest(),
@@ -160,7 +160,7 @@ export function openRoom(code, host) {
     }
     conn.on('open', () => {
       const old = links.get(id);
-      if (!old && links.size >= MAX_PEOPLE - 1) {
+      if (!old && links.size >= people - 1) {
         conn.send({ t: 'full' });
         setTimeout(() => conn.close(), 500);
         return;

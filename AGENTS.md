@@ -43,7 +43,7 @@ The same action always has the same words, icon and style.
 | --- | --- | --- |
 | Go to the home screen | Home | `house` |
 | Go to another screen | Back, or Back to guide, Back to lobby | `arrow` |
-| Quit something that is running | Leave match, Leave tutorial, Leave game | `leave` |
+| Quit something that is running | Leave match, Leave duel, Leave tutorial, Leave game | `leave` |
 | Share | Share result, Share invite link | `share` |
 | Start playing | Play, Start match, Try... | `start` |
 | Read the changes | What's new | `mark` |
@@ -62,7 +62,7 @@ The same action always has the same words, icon and style.
 ## Languages
 
 - Write every text in English inside `t('...')` from `js/core/lang.js`. The English text is the key of `js/lang/it.js`, `fr.js`, `de.js` and `es.js`. Texts in `index.html` need no `t`.
-- One key is a whole sentence. Values have a name: `t('{name} got you', { name })`. One and many are two keys.
+- One key is a whole sentence. Values have a name: `t('{name} left the duel', { name })`. One and many are two keys.
 - What is saved or sent to other devices stays in English, and is translated only on the screen.
 - `node tools/texts.mjs` lists what each language is missing. `npm test` fails until it is all there.
 - Translate the meaning and keep it as short as the English, or it does not fit on a phone.
@@ -78,7 +78,9 @@ The same action always has the same words, icon and style.
 
 | Say | For | Not |
 | --- | --- | --- |
-| match | One fight, from start to last mage | run, round |
+| match | One fight, from start to last mage | run |
+| duel | One against one, best of three | |
+| round | One fight of a duel | |
 | game | Wizard Rage, or what friends join with a code | room |
 | map | The five maps | arena |
 | arena | Only the map a player draws | |

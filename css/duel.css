@@ -1,0 +1,355 @@
+/* The duel: how it works, the cards, both hands and the result. */
+#duel .in {
+  display: flex;
+  flex-direction: column;
+}
+#duel header {
+  margin-bottom: 6px;
+}
+#duelBody > .big {
+  margin: 14px 0 0;
+}
+#duelBody > .wide {
+  margin-top: 10px;
+}
+.score {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 14px;
+  align-items: center;
+  font-size: 19px;
+  font-weight: 800;
+}
+.score span:first-child {
+  text-align: right;
+}
+.score span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.score b {
+  padding: 2px 14px;
+  border-radius: 12px;
+  background: var(--sky);
+  color: var(--gold);
+  font-size: 28px;
+}
+#duel .say {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 10px 0;
+  text-align: center;
+  font-size: 18px;
+}
+#duelTime {
+  min-width: 42px;
+  border-radius: 21px;
+  background: var(--sky);
+  text-align: center;
+}
+#duelTime.late {
+  background: #c8323c;
+}
+.deck {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.deck > div {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.deck h4 {
+  margin: 0;
+  overflow: hidden;
+  color: var(--dim);
+  font-size: 15px;
+  text-align: center;
+  text-overflow: ellipsis;
+}
+.deck button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 88px;
+  padding: 6px 2px;
+  border-radius: 14px;
+  background: var(--sky);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.deck .i {
+  width: 30px;
+  height: 30px;
+}
+.deck [aria-pressed='true'] {
+  color: #14110c;
+}
+.deck [aria-pressed='true'] .i {
+  --c: #14110c;
+}
+.deck .F[aria-pressed='true'] {
+  background: var(--F);
+}
+.deck .W[aria-pressed='true'] {
+  background: var(--W);
+}
+.deck .E[aria-pressed='true'] {
+  background: var(--E);
+}
+.deck button:disabled {
+  opacity: 0.35;
+}
+.deck.done [aria-pressed='true'] {
+  opacity: 1;
+}
+.deck em {
+  font-size: 13px;
+  font-style: normal;
+}
+#duel .made {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 8px 0;
+  text-align: center;
+}
+#duel .made svg,
+.versus svg {
+  width: 30px;
+  height: 30px;
+}
+#duel .row {
+  grid-template-columns: 1fr auto;
+  margin: 0;
+}
+#duel .row .big {
+  margin: 0;
+}
+#duel .coming {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 3px;
+  margin: 14px 0;
+  font-size: 19px;
+  font-weight: 700;
+}
+#duel .coming .i {
+  margin-right: 8px;
+}
+.theirs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-top: 14px;
+  justify-items: center;
+}
+.theirs p {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--dim);
+  font-size: 16px;
+}
+.theirs s {
+  opacity: 0.18;
+}
+#duel .ics {
+  display: inline-flex;
+  gap: 4px;
+}
+#duel .cap {
+  margin: 20px 0 0;
+  text-align: center;
+}
+#duel .code {
+  display: block;
+  color: var(--gold);
+  font-size: 64px;
+  line-height: 1.1;
+  letter-spacing: 0.12em;
+  text-align: center;
+}
+.versus {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 8px;
+  align-items: center;
+}
+.versus > i .i {
+  --c: var(--gold);
+}
+.versus article {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  align-content: start;
+  height: 100%;
+  padding: 16px 8px;
+  border-radius: 16px;
+  background: var(--sky);
+  text-align: center;
+}
+.versus h3 {
+  margin: 0;
+}
+.versus article > b {
+  font-size: 21px;
+  line-height: 1.15;
+}
+.versus article > span:last-child {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  color: var(--dim);
+  font-weight: 700;
+}
+#duel .versus .ics .i {
+  width: 28px;
+  height: 28px;
+}
+#duel .result {
+  margin: 6px 0 12px;
+  text-align: center;
+}
+.rounds {
+  display: grid;
+  gap: 6px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.rounds li {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 2px 10px;
+  align-items: center;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--sky);
+  font-weight: 700;
+}
+.rounds li > .i {
+  grid-column: 2;
+  grid-row: 1 / 3;
+}
+.rounds .ics:first-child {
+  grid-area: 2 / 1;
+}
+.rounds .ics:last-child {
+  grid-area: 2 / 3;
+}
+.rounds li > span:nth-child(2) {
+  grid-area: 1 / 1;
+}
+.rounds li > span:nth-child(4) {
+  grid-area: 1 / 3;
+}
+.rounds li > :nth-child(-n + 2) {
+  justify-self: end;
+  text-align: right;
+}
+.rounds li:not(.won) > .i {
+  --c: #ff8a70;
+}
+.rounds li.won > .i {
+  --c: #6fdc8c;
+}
+#duel .over .note {
+  text-align: center;
+}
+/* A phone on its side: the cards are lower and wider */
+@media (max-height: 520px) and (orientation: landscape) {
+  #duel .in {
+    width: min(100%, 760px);
+  }
+  #duel header h2 {
+    font-size: 28px;
+  }
+  .deck button {
+    flex-direction: row;
+    min-height: 44px;
+    padding: 4px 6px;
+  }
+  .deck .i {
+    width: 22px;
+    height: 22px;
+  }
+  #duel :is(.say, .made) {
+    min-height: 0;
+    margin: 6px 0;
+  }
+  /* The clock runs, so all the cards and the button are in sight at once */
+  #duel:has(.pick) .in {
+    position: relative;
+    padding-top: 0;
+  }
+  #duel:has(.pick) header {
+    position: absolute;
+    right: 0;
+    margin: 0;
+  }
+  #duel:has(.pick) h2 {
+    display: none;
+  }
+  #duelBody.pick {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+  }
+  .pick .score {
+    min-height: 50px;
+    gap: 8px;
+    font-size: 16px;
+  }
+  .pick .score b {
+    font-size: 22px;
+  }
+  #duel .pick .say {
+    margin: 0;
+    font-size: 16px;
+  }
+  .pick .deck {
+    flex: 1 0 100%;
+  }
+  #duel .pick :is(.made, .row, .coming) {
+    flex: 1 1 40%;
+    margin: 0;
+  }
+  .pick .theirs {
+    flex: 1 0 100%;
+    margin: 0;
+  }
+}
+#home #toDuel,
+#home #toBook {
+  padding: 8px 14px;
+}
+/* The icon above the word leaves room for the big button in every language */
+@media (max-width: 520px) and (orientation: portrait) {
+  #home #toDuel,
+  #home #toBook {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-width: 66px;
+    padding: 8px 10px;
+  }
+  #home #toLobby {
+    padding: 8px 12px;
+  }
+}

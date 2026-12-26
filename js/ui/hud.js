@@ -6,6 +6,7 @@ import { decimals, t } from '../core/lang.js';
 import { me, net, w } from '../core/state.js';
 import { ultIcon } from '../core/ult-icons.js';
 import { sayEmoji } from '../net/sync.js';
+import { duelLine } from './duel.js';
 import { demo } from './flow.js';
 import { stopTutorial } from './tutorial.js';
 import { openBook } from './guide.js';
@@ -52,12 +53,13 @@ export function hud(force) {
   $('alive').hidden = w.practice || !!w.lesson;
   $('alive').textContent = w.practice
     ? ''
+    : w.duel ? `${duelLine()}${ping ? ` · ${ping} ms` : ''}`
     : `${t('{n} alive', { n: left })}${p.kills ? ` · ${kills}` : ''}${ping ? ` · ${ping} ms` : ''}`;
   $('lv').textContent = `${t('Lv {n}', { n: p.lvl })} ▾`;
-  face($('quit'), w.practice && !w.lesson ? 'arrow' : 'leave', w.lesson ? t('Leave tutorial') : w.practice ? t('Back to guide') : t('Leave match'));
+  face($('quit'), w.practice && !w.lesson ? 'arrow' : 'leave', w.lesson ? t('Leave tutorial') : w.practice ? t('Back to guide') : t(w.duel ? 'Leave duel' : 'Leave match'));
   $('facts').innerHTML = w.practice || w.lesson
     ? `<b>${t(w.lesson ? 'Tutorial' : 'Practice')}</b>`
-    : `<b>${esc(w.custom ? w.custom.name : MAPS[w.map])}, ${net ? t('online') : SKILL[w.skill]}</b><span>${t('{n} of {all} alive', { n: left, all: w.mages.length })}, ${mmss(w.t)}</span><span>${kills}, ${t('{n} damage', { n: Math.round(p.dealt) })}</span>`;
+    : `<b>${w.duel ? t('Duel') : esc(w.custom ? w.custom.name : MAPS[w.map])}, ${net ? t('online') : SKILL[w.skill]}</b><span>${t('{n} of {all} alive', { n: left, all: w.mages.length })}, ${mmss(w.t)}</span><span>${kills}, ${t('{n} damage', { n: Math.round(p.dealt) })}</span>`;
   $('lv').style.setProperty('--x', (w.practice && !w.lesson ? 100 : (p.xp / SIM.need(p.lvl)) * 100) + '%');
   $('ics').innerHTML = [...p.picks.slice(0, 3)].map(ic).join('');
   $('ups').innerHTML =

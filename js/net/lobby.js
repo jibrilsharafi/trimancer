@@ -16,6 +16,7 @@ import { myPeer, seen } from './room.js';
 import { keepAwake } from './wake.js';
 import { CUSTOM_BASE } from '../sim/custom.js';
 import { myArena } from '../ui/custom.js';
+import { duelLost, dueling, duelMsg, followDuel, hostWait } from '../ui/duel.js';
 import { demo } from '../ui/flow.js';
 import { drawMaps, mapNow, onLocked } from '../ui/maps.js';
 import { beforeMatch } from '../ui/tutorial.js';
@@ -24,6 +25,7 @@ import { shareButton, trio } from '../ui/widgets.js';
 
 const lobMsg = text => {
   $('lobMsg').textContent = text || '';
+  duelMsg(text);
 };
 
 const TROUBLE = {
@@ -57,7 +59,29 @@ const newCode = () => {
    Each has a letter that newCode() never uses, so a private game cannot end up here. */
 export const PUBLIC = ['MAGO', 'GUFO', 'LAGO', 'MEGA', 'YOGA', 'KIWI', 'YETI', 'ZERO', 'HULA', 'JUDO', 'KOLA', 'ZETA'];
 
-async function open(code, anyone) {
+/* Who looks for an opponent opens the first of these that is free, or joins whoever is already waiting there.
+   PeerJS gives a code to one device only, so two people who look at the same moment always meet. */
+export const DUELS = ['WAND', 'KING', 'HERO', 'GARA', 'GELO', 'YARD', 'QUIZ', 'JOLT'];
+
+async function findDuel(going) {
+  for (const c of DUELS) {
+    try {
+      return [c, await openRoom(c, true, 2)];
+    } catch (e) {
+      if (e.code !== 'taken') throw e;
+    }
+    if (!going()) break;
+    try {
+      return [c, await openRoom(c, false)];
+    } catch (e) {
+      if (e.code === 'offline') throw e; // the others are full, or have just closed
+    }
+    if (!going()) break;
+  }
+  throw Object.assign(Error('busy'), { code: 'busy' });
+}
+
+async function open(code, anyone, people) {
   if (code) return [code, await openRoom(code, false)];
   if (anyone) {
     for (const c of PUBLIC)
@@ -71,7 +95,7 @@ async function open(code, anyone) {
   for (let i = 0; ; i++) {
     const c = newCode();
     try {
-      return [c, await openRoom(c, true)];
+      return [c, await openRoom(c, true, people)];
     } catch (e) {
       if (e.code !== 'taken' || i > 4) throw e;
     }
@@ -89,15 +113,15 @@ const card = () => ({
 });
 
 /** Joins the game with this code, or creates one when there is no code. */
-async function enter(joining, anyone = false) {
+async function enter(joining, anyone = false, duel = false) {
   stopLooking();
   const nm = cleanName(save.nick),
-    mine = ++attempt,
-    host = !joining;
+    mine = ++attempt;
   lobMsg(t('Connecting...'));
   $('mkOpen').disabled = $('mkRoom').disabled = $('joinRoom').disabled = true;
   try {
-    const [code, rm] = await open(joining, anyone);
+    const [code, rm] = await (duel && anyone ? findDuel(() => mine === attempt) : open(joining, anyone, duel ? 2 : undefined)),
+      host = rm.peers().some(p => p.sameTab && p.peer === 'host');
     if (mine !== attempt) {
       rm.leave();
       return;
@@ -131,9 +155,10 @@ async function enter(joining, anyone = false) {
     });
     keepAwake(true);
     lobMsg('');
-    if (anyone) rm.card = () => net && card();
+    if (anyone && !duel) rm.card = () => net && card();
     rm.presence({ r: host ? 'h' : 'c', nm, el: 'F', cc: country(), pet: myPet() });
-    pickArena();
+    if (duel && host) hostWait(code, anyone);
+    else pickArena();
     rm.onPeers(onPeers, () => dropNet(t('The connection to the host ended.')));
     renderLobby();
   } catch (e) {
@@ -207,7 +232,9 @@ export function leaveNet() {
 }
 
 export function dropNet(msg) {
+  const handled = duelLost();
   leaveNet();
+  if (handled) return;
   demo();
   show('lobby');
   renderLobby();
@@ -221,6 +248,8 @@ function onPeers() {
     if (h) {
       net.hp = h.peer;
       net.mp = cleanMap(h.presence.mp);
+      const { du } = h.presence;
+      if (du && du !== net.du) followDuel((net.du = du));
       net.customName = typeof h.presence.customName === 'string' ? h.presence.customName.slice(0, 24) : '';
       const g = h.presence.g;
       if (g && g.id && g.id !== net.gid && Array.isArray(g.ps)) {
@@ -237,7 +266,7 @@ function onPeers() {
       }
     }
   }
-  if (!$('lobby').hidden) renderLobby();
+  if (!$('lobby').hidden && !dueling()) renderLobby();
 }
 
 let lobKey = '';
@@ -373,9 +402,11 @@ function openLobby() {
   lobMsg('');
 }
 
-const inviteLink = () => `${location.origin}${location.pathname}#join=${net.code}`;
+export const inviteLink = () => `${location.origin}${location.pathname}#join=${net.code}`;
+/** Opens a duel for a friend, or finds anyone who wants one. */
+export const enterDuel = anyone => enter('', anyone, true);
 /** The player gave up waiting for the connection. */
-function stopEntering() {
+export function stopEntering() {
   attempt++;
   stopLooking();
   $('mkOpen').disabled = $('mkRoom').disabled = $('joinRoom').disabled = false;

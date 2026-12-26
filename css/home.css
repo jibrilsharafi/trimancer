@@ -154,7 +154,7 @@
   font-size: 16px;
 }
 #home .home-actions {
-  grid-template-columns: 1fr auto;
+  grid-template-columns: 1fr auto auto;
   margin-top: 0;
 }
 #home .home-actions .plain {

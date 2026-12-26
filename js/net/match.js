@@ -25,10 +25,13 @@ function begin(g, ps, id) {
   fresh();
   const custom = cleanCustom(g.custom);
   const skill = Number.isInteger(g.skill) && g.skill >= 0 && g.skill <= 3 ? g.skill : 1;
-  setWorld(SIM.create({
-    seed: g.sd | 0, humans: ps.map(p => p[2]), map: cleanMap(g.mp), skill, custom,
-    pets: ps.map(p => p[4]),
-  }));
+  const seed = g.sd | 0,
+    pets = ps.map(p => p[4]);
+  setWorld(
+    g.duel
+      ? SIM.createDuel({ seed, hands: ps.map(p => p[2]), humans: 2, pets })
+      : SIM.create({ seed, humans: ps.map(p => p[2]), map: cleanMap(g.mp), skill, custom, pets }),
+  );
   ps.forEach((p, i) => {
     w.mages[i].name = cleanName(p[1]);
     w.mages[i].human = true;
@@ -55,16 +58,7 @@ export function hostStart() {
       [me0, net.nm, net.el, country(), myPet()],
       ...cl.map(p => [p.peer, cleanName(p.presence.nm), cleanElement(p.presence.el), cleanCountry(p.presence.cc), cleanPet(p.presence.pet)]),
     ];
-  Object.assign(net, {
-    gid: 1 + ((Math.random() * 8e8) | 0),
-    ids: ps.map(p => p[0]),
-    ack: {},
-    gone: {},
-    lines: [],
-    look: {},
-    said: {},
-    saidAt: {},
-  });
+  fresher(ps);
   const g = {
     id: net.gid, sd, ps, skill: net.custom ? customSkill() : selectedSkill(),
     mp: net.custom ? CUSTOM_BASE : selectedMap(), custom: net.custom,
@@ -75,10 +69,39 @@ export function hostStart() {
   played();
 }
 
+/** One round of a duel: the hands take the place of the first element. */
+export function hostDuel(hands) {
+  const p = seen().find(p => !p.sameTab && p.presence.r === 'c');
+  if (!p) return;
+  const ps = [
+    [myPeer(), net.nm, hands[0], country(), myPet()],
+    [p.peer, cleanName(p.presence.nm), hands[1], cleanCountry(p.presence.cc), cleanPet(p.presence.pet)],
+  ];
+  fresher(ps);
+  const g = { id: net.gid, sd: (Math.random() * 1e6) | 0, ps, duel: true };
+  begin(g, ps, 0);
+  net.rm.presence({ g, s: null });
+  played();
+}
+
+/** Forgets the match before this one. */
+const fresher = ps =>
+  Object.assign(net, {
+    gid: 1 + ((Math.random() * 8e8) | 0),
+    ids: ps.map(p => p[0]),
+    ack: {},
+    gone: {},
+    lines: [],
+    look: {},
+    said: {},
+    saidAt: {},
+  });
+
 export function joinMatch(g, i) {
   const ps = g.ps
     .slice(0, MAX_PEOPLE)
-    .map(q => [q[0], cleanName(q[1]), cleanElement(q[2]), q[3], cleanPet(q[4])]);
+    .map(q => [q[0], cleanName(q[1]), g.duel ? (SIM.legalHand(q[2], []) ? q[2] : 'FWEF') : cleanElement(q[2]), q[3], cleanPet(q[4])]);
+  if (g.duel && ps.length !== 2) return;
   Object.assign(net, {
     gid: g.id,
     n: 0,
@@ -98,6 +121,6 @@ export function joinMatch(g, i) {
     m.tx = m.x;
     m.tz = m.z;
   }
-  toast(walkTip());
+  if (!g.duel) toast(walkTip());
   played();
 }

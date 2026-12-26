@@ -34,11 +34,11 @@ function match(q) {
   const mage = { picks: q.pk },
     ups = Object.entries(q.up || {}),
     ultimate = q.pk.length > 3 && SIM.ULT[SIM.recipe(q.pk)];
-  return `<details class="match${q.pl === 1 ? ' first' : ''}"><summary><b>${ordinal(q.pl)}</b><span class="picks">${[...q.pk].map(ic).join('')}</span><span>${t('Lv {n}', { n: q.lv })}</span><time>${clock(q.at)}</time></summary>
-<div class="inside"><div class="pills">${pill('atlas', esc(q.custom || MAPS[q.mp] || ''))}${q.sk < 0 ? pill('friends', t('Online')) : pill('rise', SKILL[q.sk])}${pill('mage', rivals(q))}</div>${tiles([
-    [q.k, t(q.k === 1 ? 'kill' : 'kills')],
+  return `<details class="match${q.pl === 1 ? ' first' : ''}"><summary><b>${q.duel ? `${q.duel[0]} : ${q.duel[1]}` : ordinal(q.pl)}</b><span class="picks">${[...q.pk].map(ic).join('')}</span><span>${t('Lv {n}', { n: q.lv })}</span><time>${clock(q.at)}</time></summary>
+<div class="inside"><div class="pills">${q.duel ? pill('swords', t('Duel')) : pill('atlas', esc(q.custom || MAPS[q.mp] || ''))}${q.sk < 0 ? pill('friends', t('Online')) : pill('rise', SKILL[q.sk])}${pill('mage', q.duel && q.foe ? esc(q.foe) : rivals(q))}</div>${tiles([
+    q.duel ? [q.k, t(q.k === 1 ? 'round won' : 'rounds won')] : [q.k, t(q.k === 1 ? 'kill' : 'kills')],
     [number(Math.round(q.dd)), t('damage')],
-    [mmss(q.t), t('survived')],
+    [mmss(q.t), t(q.duel ? 'of fighting' : 'survived')],
   ])}<dl>${[
     [t('Spell'), t(SIM.NAMES[q.pk.slice(0, 3)] || 'Unfinished')],
     ultimate && [t('Ultimate'), t(ultimate)],
@@ -55,18 +55,20 @@ export function history() {
   const runs = save.runs;
   if (!runs.length) return `<p>${t('No matches yet. Every match you finish shows up here, saved on this device only.')}</p>`;
   const c = tally(),
-    best = key => Math.max(...runs.map(q => q[key])),
-    played = Math.max(c.matches, runs.length);
+    matches = runs.filter(q => !q.duel),
+    best = key => Math.max(0, ...matches.map(q => q[key])),
+    played = Math.max(c.matches, matches.length);
   let day = '';
   return (
     tiles([
       [number(played), t(played === 1 ? 'match' : 'matches')],
       [number(save.wins), t(save.wins === 1 ? 'win' : 'wins')],
-      [`${Math.round((save.wins / played) * 100)}%`, t('win rate')],
+      [`${Math.round((save.wins / (played || 1)) * 100)}%`, t('win rate')],
       [number(Math.max(c.bestKills, best('k'))), t('most kills')],
       [number(Math.round(Math.max(c.bestDamage, best('dd')))), t('most damage')],
       [Math.max(c.bestLevel, best('lv')), t('highest level')],
     ]) +
+    (c.duels ? `<div class="pills">${pill('swords', t('{won} of {all} duels won', { won: c.duelWins, all: c.duels }))}</div>` : '') +
     runs
       .map(q => {
         const name = dayName(q.at),

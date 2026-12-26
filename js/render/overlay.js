@@ -48,7 +48,7 @@ function arrows(p, pt, below) {
     fx.fillText(text, x + Math.cos(a) * (far + 28), y + Math.sin(a) * (far + 26) + 5);
   };
   // Where the tutorial wants you, or where the owl sees the nearest enemy
-  const target = w.goal || (p.pet === 'owl' && SIM.nearestFoe(w, p));
+  const target = w.goal || ((p.pet === 'owl' || w.duel) && SIM.nearestFoe(w, p));
   if (target) {
     const dx = target.x - p.x,
       dz = target.z - p.z,

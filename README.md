@@ -34,6 +34,10 @@ Win to open the next map and a harder difficulty, from Easy to Master.
 
 Choose your name, robe, hat and beard. The **owl** points to the nearest enemy, the **elf** shoots arrows, the **wisp** heals you and the **golem** blocks spells.
 
+## Duel
+
+One on one, best of three. You both build a mage in secret, then see the other hand and fight. Every card works once per duel, so keep some good ones. Against a bot, a friend or whoever is looking for an opponent.
+
 ## Play online
 
 Tap **Play online** and create a private game for your friends, or a public one that anyone can join. Up to 16 people, everyone against everyone, and bots fill the map.

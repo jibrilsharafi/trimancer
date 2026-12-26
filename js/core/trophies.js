@@ -7,7 +7,7 @@ const HARD = 2;
 /** What the counters hold before the first match. */
 const EMPTY = {
   matches: 0, losses: 0, kills: 0, pads: 0, shrines: 0, gems: 0, hearts: 0, meters: 0, guards: 0,
-  bestKills: 0, bestDamage: 0, bestLevel: 0, bestBush: 0, ults: [], reactions: [], elements: [], pets: [], done: [],
+  bestKills: 0, bestDamage: 0, bestLevel: 0, bestBush: 0, duels: 0, duelWins: 0, ults: [], reactions: [], elements: [], pets: [], done: [],
 };
 const fill = () => (save.tally = { ...structuredClone(EMPTY), ...save.tally });
 export const tally = () => (save.tally?.done ? save.tally : fill());

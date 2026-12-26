@@ -9,6 +9,7 @@ import { leaveNet } from '../net/lobby.js';
 import { buildWorld } from '../render/world.js';
 import { hud } from './hud.js';
 import { arena, myArena } from './custom.js';
+import { endDuel } from './duel.js';
 import { drop, walkTip } from './input.js';
 import { drawMaps } from './maps.js';
 import { played } from './news.js';
@@ -18,6 +19,7 @@ import { start, toast, trio } from './widgets.js';
 
 export function demo() {
   store(); // what you picked up counts, even when you leave before the end
+  endDuel();
   leaveNet();
   setMeId(0);
   setMode('demo');
