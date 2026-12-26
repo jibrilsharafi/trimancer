@@ -26,6 +26,7 @@ export function hostInputs(own) {
         fire: !!v[4],
         ult: !!v[5],
         pick: v[6] === m.n ? v[7] | 0 : null,
+        device: v[9] ? 'keys' : 'touch',
       };
     } else o[i] = { x: 0, z: 0 };
   });

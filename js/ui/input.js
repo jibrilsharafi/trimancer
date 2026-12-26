@@ -47,6 +47,8 @@ export const refreshControls = () => {
   $('ult').title = `Cast ultimate (${keyName(ultKey())})`;
 };
 let castId = null;
+/** What the player walks with, "keys" or "touch". Keys get more help with aiming. */
+export let device = 'touch';
 /* One hand: the thumb that walks also casts. While it is up for a tap the mage walks on. */
 const COAST = 250; // milliseconds of walking after the thumb lifts
 const TAP = 220; // a touch shorter than this is a tap
@@ -95,12 +97,14 @@ export function input() {
     x *= q;
     z *= q;
   }
+  if (stick.on) device = 'touch';
+  else if (x || z) device = coast ? 'touch' : 'keys';
   const p = me(),
     fire = castOn || !!keys[castKey()] || castAsk;
   if (p.cd <= 0 || p.cd > 0.35) setCastAsk(false); // a tap just before ready still counts
   if (p.ucd > 0) setUltAsk(0);
   else if (ultAsk > 0) setUltAsk(ultAsk - 0.017);
-  const o = { x, z, fire, ult: ultAsk > 0, pick: pickAsk };
+  const o = { x, z, fire, ult: ultAsk > 0, pick: pickAsk, device };
   setPickAsk(null);
   return o;
 }

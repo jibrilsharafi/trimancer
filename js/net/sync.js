@@ -44,6 +44,7 @@ export function netStep(own, dt) {
         net.pend ? net.pend[0] : -1,
         net.pend ? net.pend[1] : 0,
         net.lastEv,
+        own.device === 'keys' ? 1 : 0,
       ],
     });
   }
