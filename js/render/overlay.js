@@ -7,7 +7,7 @@ import { rank } from './gear.js';
 import { R3 } from './scene.js';
 import { drawTimers, timers } from './timers.js';
 import { fx } from './viewport.js';
-import { padHome } from '../ui/input.js';
+import { device, padHome } from '../ui/input.js';
 
 /** The arrows around your mage. They come after every name and health bar, and go around your own. */
 function arrows(p, pt, below) {
@@ -55,7 +55,7 @@ function arrows(p, pt, below) {
     // An enemy this close is in plain sight, and the arrow would cover its name
     if (w.goal || d > 8) draw(dx / d, dz / d, 1.6 * unit + 34, 1, w.goal ? '#ffe08a' : '#ff5c8a', `${Math.round(d)} m`);
   }
-  draw(p.fx, p.fz, 1.6 * unit, 0.8, '#ffe08a'); // where you look and cast
+  draw(...SIM.aim(w, p, device), 1.6 * unit, 0.8, '#ffe08a'); // where a spell would fly
 }
 
 export function overlay(dt, W, H) {
