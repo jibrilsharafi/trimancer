@@ -4,6 +4,7 @@ import * as SIM from '../sim/index.js';
 import { beep } from '../core/audio.js';
 import { MAPS, SKILL, upIcon, upName } from '../core/content.js';
 import { $, face, ic, show } from '../core/dom.js';
+import { t } from '../core/lang.js';
 import { crowd, humansIn, ordinal } from '../core/place.js';
 import { deathLine, winLine } from '../core/quips.js';
 import { recordWin } from '../core/progress.js';
@@ -51,29 +52,35 @@ function addRun(p, T, by) {
   return first
     ? ''
     : p.place < bp
-      ? 'Your best placement yet'
+      ? t('Your best placement yet')
       : p.kills > bk
-        ? 'Your most kills yet'
+        ? t('Your most kills yet')
         : p.dealt > bd
-          ? 'Your most damage yet'
+          ? t('Your most damage yet')
           : '';
 }
 
 function report(p, T, note) {
   const s = p.picks.slice(0, 3),
-    full = s.length > 2;
+    left = 3 - s.length,
+    level =
+      p.picks.length > 3
+        ? t('Level {n}, ultimate {name}', { n: p.lvl, name: t(SIM.ULT[SIM.recipe(p.picks)]) })
+        : left
+          ? t(left === 1 ? 'Level {n}, {left} more element to complete it' : 'Level {n}, {left} more elements to complete it', { n: p.lvl, left })
+          : t('Level {n}', { n: p.lvl });
   return (
     trophyLines(p.got || []) +
     (note ? `<p class="best">${note}</p>` : '') +
     `<div class="st">${[
       [ordinal(p.place), crowd(w.mages.length, humansIn(w))],
-      [mmss(T), 'survived'],
-      [p.kills, p.kills === 1 ? 'kill' : 'kills'],
-      [Math.round(p.dealt), 'damage'],
+      [mmss(T), t('survived')],
+      [p.kills, t(p.kills === 1 ? 'kill' : 'kills')],
+      [Math.round(p.dealt), t('damage')],
     ]
       .map(([a, b]) => `<div><b>${a}</b>${b}</div>`)
       .join('')}</div>
-  <div class="bd"><span class="ics">${[...p.picks].map(ic).join('')}</span><span><b>${spellName(p)}</b>Level ${p.lvl}${p.picks.length > 3 ? `, ultimate ${SIM.ULT[SIM.recipe(p.picks)]}` : full ? '' : `, ${3 - s.length} more element${s.length === 2 ? '' : 's'} to complete it`}</span></div>` +
+  <div class="bd"><span class="ics">${[...p.picks].map(ic).join('')}</span><span><b>${spellName(p)}</b>${level}</span></div>` +
     (Object.keys(p.up).length
       ? `<div class="uc">${Object.keys(p.up)
           .map(k => `<span>${ic(upIcon(p, k))}${upName(p, k)[0]} ${p.up[k]}</span>`)
@@ -85,21 +92,21 @@ function report(p, T, note) {
 /** What a win has just opened, one line each. */
 function unlocks(got) {
   return [
-    got.map !== null && `${MAPS[got.map]} is open.`,
-    got.skill !== null && `${SKILL[got.skill]} is open on ${MAPS[w.map]}.`,
-    got.custom && 'You can build your own arena, it is after the last map.',
+    got.map !== null && t('{map} is open.', { map: MAPS[got.map] }),
+    got.skill !== null && t('{skill} is open on {map}.', { skill: SKILL[got.skill], map: MAPS[w.map] }),
+    got.custom && t('You can build your own arena, it is after the last map.'),
   ]
     .filter(Boolean)
     .map(line => `<p class="opened">${ic('check')}${line}</p>`)
     .join('');
 }
 
-const drawGo = id => (net ? face($(id), 'arrow', 'Back to lobby') : face($(id), 'house', 'Home'));
+const drawGo = id => (net ? face($(id), 'arrow', t('Back to lobby')) : face($(id), 'house', t('Home')));
 
 function drawShare(id, p, T) {
   $(id).hidden = !!w.practice;
   const text = shareText(w, p, T, !!net);
-  shareButton($(id), 'Share result', () => ({ text }));
+  shareButton($(id), t('Share result'), () => ({ text }));
 }
 
 export function showDeath() {
@@ -112,10 +119,10 @@ export function showDeath() {
   drop();
   $('deadJoke').textContent = deathLine(k?.picks, death?.by === p.id);
   by.textContent = k
-    ? `${k.name} got you, level ${k.lvl} with ${k.hp} health left `
+    ? `${t('{name} got you, level {level} with {hp} health left', { name: k.name, level: k.lvl, hp: k.hp })} `
     : death && death.by === p.id
-      ? 'Your own explosion got you'
-      : 'The storm got you';
+      ? t('Your own explosion got you')
+      : t('The storm got you');
   if (k) {
     const s = document.createElement('span');
     s.innerHTML = [...k.picks].map(ic).join('');
@@ -137,7 +144,7 @@ export function showDeath() {
       i = document.createElement('i'),
       d = document.createElement('span'),
       m = w.mages[id];
-    n.textContent = +id === p.id ? 'Yourself' : m ? label(m) : 'Storm, lava';
+    n.textContent = +id === p.id ? t('Yourself') : m ? label(m) : t('Storm, lava');
     i.style.width = (v / mx) * 100 + '%';
     b.append(i);
     d.textContent = Math.round(v);
@@ -158,7 +165,7 @@ export function finishMatch() {
     save.wins++;
     if (!net && !w.custom) news = unlocks(recordWin(w.map, w.skill));
   }
-  $('endT').textContent = won ? 'You won!' : `You placed ${ordinal(p.place)}`;
+  $('endT').textContent = won ? t('You won!') : t('You placed {place}', { place: ordinal(p.place) });
   $('endJoke').textContent = won ? winLine() : '';
   $('endD').innerHTML = news + report(p, death ? death.at : w.t, won ? addRun(p, w.t, '') : '');
   drawGo('endGo');

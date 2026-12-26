@@ -3,6 +3,7 @@ import { label } from '../core/label.js';
 import * as SIM from '../sim/index.js';
 import { beep } from '../core/audio.js';
 import { HEX, SAY } from '../core/content.js';
+import { t } from '../core/lang.js';
 import { killLine } from '../core/quips.js';
 import { floats, hits, me, mode, setDeath, setWatch, w } from '../core/state.js';
 import { burst, flash, mark, ringFx, shake, spike, spikeRing } from './effects.js';
@@ -55,9 +56,9 @@ export function events() {
     }
     if (e.t === 'die' && p && e.by === p.id && e.id !== p.id && !w.practice)
       toast(killLine(label(w.mages[e.id]), p.picks));
-    if (e.t === 'xp' && mineE) floats.push({ x: e.x, z: e.z - 1, d: `+${e.d} XP`, l: 1.5, c: '#ffe08a' });
-    if (e.t === 'shrine' && mineE) toast('Shrine captured: +20 XP');
-    if (e.t === 'ult' && mineE) toast(SIM.ULT[e.k] + '!');
+    if (e.t === 'xp' && mineE) floats.push({ x: e.x, z: e.z - 1, d: t('+{n} XP', { n: e.d }), l: 1.5, c: '#ffe08a' });
+    if (e.t === 'shrine' && mineE) toast(t('Shrine captured: +20 XP'));
+    if (e.t === 'ult' && mineE) toast(t('{name}!', { name: t(SIM.ULT[e.k]) }));
     if (far) continue;
     if (e.t === 'ult') {
       const c = HEX[e.k[1]];
@@ -68,7 +69,7 @@ export function events() {
       burst(e.x, 1.2, e.z, 26, c, 12, 0.34, 0.9, 1.2);
       shake(e, 0.35);
       beep(90, 720, 0.6, 'sawtooth', 0.09);
-      if (!mineE && mode !== 'demo') floats.push({ x: e.x, z: e.z, d: SIM.ULT[e.k], l: 1.6, c: '#ffe08a' });
+      if (!mineE && mode !== 'demo') floats.push({ x: e.x, z: e.z, d: t(SIM.ULT[e.k]), l: 1.6, c: '#ffe08a' });
     }
     if (e.t === 'cast') {
       const cx = e.x + Math.cos(e.a) * 1.1,
@@ -150,22 +151,22 @@ export function events() {
         ringFx(e.x, e.z, b, 0xffffff);
       }
     }
-    if (e.t === 'steam' && p && !far) floats.push({ x: e.x, z: e.z, d: 'Steam!', l: 1 });
+    if (e.t === 'steam' && p && !far) floats.push({ x: e.x, z: e.z, d: t('Steam!'), l: 1 });
     if (e.t === 'crack') {
       burst(e.x, 1.2, e.z, 20, 0xdff6ff, 11, 0.32, 0.7);
       flash(e.x, 1.2, e.z, 6, 0xffffff, 0.2);
-      if (p) floats.push({ x: e.x, z: e.z, d: 'Shatter!', l: 1 });
+      if (p) floats.push({ x: e.x, z: e.z, d: t('Shatter!'), l: 1 });
       beep(1800, 300, 0.2, 'square', 0.04);
     }
     if (e.t === 'magma') {
       burst(e.x, 0.8, e.z, 18, 0xff8a3a, 8, 0.36, 0.7, 1.1);
       flash(e.x, 1, e.z, 6, 0xff7a3a, 0.25);
-      if (p) floats.push({ x: e.x, z: e.z, d: 'Magma!', l: 1 });
+      if (p) floats.push({ x: e.x, z: e.z, d: t('Magma!'), l: 1 });
     }
     if (e.t === 'mist') {
       burst(e.x, 1, e.z, 30, 0xdff3fa, 6, 0.6, 1.1, 0.8);
       ringFx(e.x, e.z, 4, 0xdff3fa);
-      if (mineE) toast('You vanish in the mist');
+      if (mineE) toast(t('You vanish in the mist'));
     }
     if (e.t === 'break') {
       burst(e.x, 1, e.z, 16, e.k === 2 ? 0xff7a2e : e.k ? 0x9a8a78 : 0x3d8a62, 8, 0.34, 0.7);
@@ -200,7 +201,7 @@ export function events() {
       ringFx(e.x, e.z, 2.2, 0x9be8ff);
       flash(e.x, 1.2, e.z, 6, 0x9be8ff, 0.3);
       burst(e.x, 1.2, e.z, 14, 0xdff6ff, 8, 0.24, 0.5);
-      if (p) floats.push({ x: e.x, z: e.z, d: 'Blocked!', l: 1, c: '#9be8ff' });
+      if (p) floats.push({ x: e.x, z: e.z, d: t('Blocked!'), l: 1, c: '#9be8ff' });
       if (mineE) beep(700, 1400, 0.18, 'triangle', 0.08);
     }
     if (e.t === 'gem' && mineE) beep(880, 1320, 0.07, 'sine', 0.035);

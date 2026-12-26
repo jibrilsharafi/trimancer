@@ -2,6 +2,7 @@
 import * as SIM from '../sim/index.js';
 import { $ } from '../core/dom.js';
 import { label } from '../core/label.js';
+import { t } from '../core/lang.js';
 import { floats, me, stick, w } from '../core/state.js';
 import { rank } from './gear.js';
 import { R3 } from './scene.js';
@@ -91,18 +92,18 @@ export function overlay(dt, W, H) {
     if (x < -40 || x > W + 40 || y < -20 || y > H + 20) return;
     const mine = m === p,
       b = mine ? 78 : 56,
-      t = mine ? 17 : 14,
+      tall = mine ? 17 : 14,
       hp = Math.max(1, Math.ceil(m.hp)),
       sh = m.sh > 1 ? Math.round(m.sh) : 0,
       part = b / Math.max(m.max, m.hp + sh), // a shield over full health makes room for itself
       green = part * Math.max(0, m.hp);
     fx.fillStyle = '#07191de0';
-    fx.fillRect(x - b / 2 - 2, y - t + 8, b + 4, t + 4);
+    fx.fillRect(x - b / 2 - 2, y - tall + 8, b + 4, tall + 4);
     fx.fillStyle = mine ? '#2fa866' : '#d43f78';
-    fx.fillRect(x - b / 2, y - t + 10, green, t);
+    fx.fillRect(x - b / 2, y - tall + 10, green, tall);
     if (sh) {
       fx.fillStyle = '#c98f2b';
-      fx.fillRect(x - b / 2 + green, y - t + 10, part * sh, t);
+      fx.fillRect(x - b / 2 + green, y - tall + 10, part * sh, tall);
     }
     if (mine && m.heat > 0) {
       fx.fillStyle = '#ff8a3a';
@@ -118,7 +119,7 @@ export function overlay(dt, W, H) {
     if (!mine) {
       fx.font = '700 13px "Alegreya Sans",sans-serif';
       fx.fillStyle = m.human ? '#8fe3ff' : rank(m.lvl) > 1 ? '#ffd35a' : '#fff3d9';
-      const s = m.dummy ? m.name : `${label(m)} · Lv ${m.lvl}`;
+      const s = m.dummy ? t('Dummy') : `${label(m)} · ${t('Lv {n}', { n: m.lvl })}`;
       fx.strokeText(s, x, y - 10);
       fx.fillText(s, x, y - 10);
     }
@@ -146,8 +147,8 @@ export function overlay(dt, W, H) {
     fx.lineWidth = 4;
     fx.strokeStyle = '#07191d';
     fx.fillStyle = '#b8f5b0';
-    fx.strokeText('Hidden', px, y);
-    fx.fillText('Hidden', px, y);
+    fx.strokeText(t('Hidden'), px, y);
+    fx.fillText(t('Hidden'), px, y);
   }
   for (let i = floats.length; i--;) {
     const q = floats[i];
@@ -171,7 +172,7 @@ export function overlay(dt, W, H) {
     fx.fillRect(0, 0, W, H);
     fx.font = '800 22px "Alegreya Sans",sans-serif';
     fx.fillStyle = '#fff3d9';
-    fx.fillText('In the storm! Follow the arrow', W / 2, H * 0.36);
+    fx.fillText(t('In the storm! Follow the arrow'), W / 2, H * 0.36);
     const q = SIM.inward(w, p.x, p.z),
       a = Math.atan2(q.z, q.x);
     fx.save();

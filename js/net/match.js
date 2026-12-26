@@ -4,6 +4,7 @@ import { cleanCountry, country } from '../core/country.js';
 import { show } from '../core/dom.js';
 import { customSkill, selectedMap, selectedSkill } from '../core/progress.js';
 import { floats, fresh, net, setMeId, setMode, setPickAsk, setWait, setWorld, w } from '../core/state.js';
+import { cleanElement } from './clean.js';
 import { cleanMap, cleanName } from './codec.js';
 import { cleanCustom, CUSTOM_BASE } from '../sim/custom.js';
 import { cleanPet } from '../sim/pets.js';
@@ -47,13 +48,12 @@ export function hostStart() {
   const me0 = myPeer(),
     cl = seen()
       .filter(p => !p.sameTab && p.presence.r === 'c')
-      .slice(0, MAX_PEOPLE - 1),
-    el = p => (['F', 'W', 'E'].includes(p.presence.el) ? p.presence.el : 'F');
+      .slice(0, MAX_PEOPLE - 1);
   if (!cl.length) return; // nobody to play with yet
   const sd = (Math.random() * 1e6) | 0,
     ps = [
       [me0, net.nm, net.el, country(), myPet()],
-      ...cl.map(p => [p.peer, cleanName(p.presence.nm), el(p), cleanCountry(p.presence.cc), cleanPet(p.presence.pet)]),
+      ...cl.map(p => [p.peer, cleanName(p.presence.nm), cleanElement(p.presence.el), cleanCountry(p.presence.cc), cleanPet(p.presence.pet)]),
     ];
   Object.assign(net, {
     gid: 1 + ((Math.random() * 8e8) | 0),
@@ -78,7 +78,7 @@ export function hostStart() {
 export function joinMatch(g, i) {
   const ps = g.ps
     .slice(0, MAX_PEOPLE)
-    .map(q => [String(q[0]), cleanName(q[1]), ['F', 'W', 'E'].includes(q[2]) ? q[2] : 'F', q[3], cleanPet(q[4])]);
+    .map(q => [q[0], cleanName(q[1]), cleanElement(q[2]), q[3], cleanPet(q[4])]);
   Object.assign(net, {
     gid: g.id,
     n: 0,

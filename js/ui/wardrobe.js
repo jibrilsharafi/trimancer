@@ -2,6 +2,7 @@
 import * as SIM from '../sim/index.js';
 import { BEARD_COLORS, BEARDS, HATS, PETS, ROBES } from '../core/content.js';
 import { $, ic, show } from '../core/dom.js';
+import { t } from '../core/lang.js';
 import { save, store } from '../core/save.js';
 import { meId, seed, setMeId, setMode, setWorld, w } from '../core/state.js';
 import { TROPHY_TEXT } from '../core/trophy-content.js';
@@ -35,16 +36,18 @@ const wearing = () => {
 
 /* What each tab offers. A choice shows a color or a picture. */
 const KINDS = {
-  robe: { values: numbers(ROBES), name: v => `${ROBES[v][0]} robe`, color: v => ROBES[v][1] },
-  hat: { values: numbers(HATS), name: v => `${HATS[v]} hat`, picture: v => hatPicture(v, wearing().robe) },
-  beardColor: { values: numbers(BEARD_COLORS), name: v => `${BEARD_COLORS[v][0]} beard`, color: v => BEARD_COLORS[v][1] },
+  robe: { values: numbers(ROBES), name: v => t('{name} robe', { name: ROBES[v][0] }), color: v => ROBES[v][1] },
+  hat: { values: numbers(HATS), name: v => t('{name} hat', { name: HATS[v] }), picture: v => hatPicture(v, wearing().robe) },
+  beardColor: { values: numbers(BEARD_COLORS), name: v => t('{name} beard', { name: BEARD_COLORS[v][0] }), color: v => BEARD_COLORS[v][1] },
   beard: {
     values: numbers(BEARDS),
-    name: v => (v ? `${BEARDS[v][0]} beard` : 'No beard'),
+    name: v => (v ? t('{name} beard', { name: BEARDS[v][0] }) : t('No beard')),
     picture: v => beardPicture(v, wearing().beardColor, wearing().robe),
   },
-  pet: { values: Object.keys(PETS), name: v => PETS[v]?.[0] ?? 'No pet yet', picture: petPicture },
+  pet: { values: Object.keys(PETS), name: v => PETS[v]?.[0] ?? t('No pet yet'), picture: petPicture },
 };
+/* What a screen reader calls each group. */
+const GROUP = { robe: t('robe'), hat: t('hat'), beardColor: t('Beard color'), beard: t('beard'), pet: t('pet') };
 const PARTS = { robe: ['robe'], hat: ['hat'], beard: ['beardColor', 'beard'], pet: ['pet'] };
 
 /** Shows your mage alone on the grass, with what it wears or tries on. */
@@ -109,7 +112,7 @@ function drawNote(kind) {
     name = `<b>${KINDS[kind].name(value)}</b>`;
   if (trying) {
     const [trophy, how] = TROPHY_TEXT[opener(kind, value)];
-    $('lookNote').innerHTML = `${ic('lock')}<span>${name}. ${how}<br><small>Trophy: ${trophy}</small></span>`;
+    $('lookNote').innerHTML = `${ic('lock')}<span>${name}. ${how}<br><small>${t('Trophy: {name}', { name: trophy })}</small></span>`;
   } else $('lookNote').innerHTML = `<span>${name}${kind === 'pet' && !value ? `<br><small>${TROPHY_TEXT[opener('pet', 'owl')][1]}</small>` : ''}</span>`;
   $('petNote').textContent = (part === 'pet' && PETS[value]?.[1]) || '';
 }
@@ -119,7 +122,7 @@ function choice(kind, value) {
     open = isOpen(kind, value),
     worn = (kind === 'pet' ? myPet() : myLook()[kind]) === value,
     tried = trying?.kind === kind && trying.value === value;
-  return `<button data-kind="${kind}" data-v="${value}" class="${open ? '' : 'locked'}${tried ? ' tried' : ''}" aria-pressed="${worn}" aria-label="${name(value)}${open ? '' : ', locked'}"${
+  return `<button data-kind="${kind}" data-v="${value}" class="${open ? '' : 'locked'}${tried ? ' tried' : ''}" aria-pressed="${worn}" aria-label="${open ? name(value) : t('{name}, locked', { name: name(value) })}"${
     color ? ` style="--c:${css(color(value))}"` : ''
   }>${picture ? `<img src="${picture(value)}" alt="">` : ''}${open ? '' : ic('lock')}</button>`;
 }
@@ -129,7 +132,7 @@ function draw(kind = PARTS[part].at(-1)) {
   $('looks').innerHTML = PARTS[part]
     .map(
       k =>
-        `<div class="${KINDS[k].color ? 'swatches' : 'pictures'} ${k}" role="group" aria-label="${k === 'beardColor' ? 'Beard color' : part}">${KINDS[k].values
+        `<div class="${KINDS[k].color ? 'swatches' : 'pictures'} ${k}" role="group" aria-label="${GROUP[k]}">${KINDS[k].values
           .map(v => choice(k, v))
           .join('')}</div>`,
     )

@@ -3,6 +3,7 @@ import * as SIM from './sim/index.js';
 import { beep, initAudio } from './core/audio.js';
 import { $, show, initIcons } from './core/dom.js';
 import { label } from './core/label.js';
+import { t, translatePage } from './core/lang.js';
 import { moodOf, music } from './core/music.js';
 import { ownChosen, rageTaps, selectedMap, tapRage } from './core/progress.js';
 import {
@@ -38,6 +39,7 @@ import { initGuide } from './ui/guide.js';
 import { hud, initHud } from './ui/hud.js';
 import { initNews } from './ui/news.js';
 import { initInput, input } from './ui/input.js';
+import { initLanguage } from './ui/language.js';
 import { drawMaps, initMaps } from './ui/maps.js';
 import { askPick, initPicks, setShown } from './ui/picks.js';
 import { finishMatch, initResults, showDeath } from './ui/results.js';
@@ -89,8 +91,12 @@ function frame(ms) {
     if (!$('watch').hidden) {
       const k = watched(),
         n = w.mages.filter(m => m.alive).length,
-        t = !k || w.over ? `${k ? label(k) : 'Nobody'} won the match` : `${label(k)}, level ${k.lvl}. ${n} alive`;
-      if ($('watchT').textContent !== t) $('watchT').textContent = t;
+        text = !k
+          ? t('Nobody won the match')
+          : w.over
+            ? t('{name} won the match', { name: label(k) })
+            : t('{name}, level {level}. {n} alive', { name: label(k), level: k.lvl, n });
+      if ($('watchT').textContent !== text) $('watchT').textContent = text;
     }
     $('deadEye').disabled = w.over;
   } else if (w.over) {
@@ -125,13 +131,13 @@ function boot(d) {
   readTuning();
   if (!window.THREE) {
     $('tag').textContent =
-      'The 3D library did not load. Check your connection and reload the page.';
+      t('The 3D library did not load. Check your connection and reload the page.');
     return;
   }
   try {
     initScene();
   } catch {
-    $('tag').textContent = 'This browser cannot show 3D graphics, so the game cannot start here.';
+    $('tag').textContent = t('This browser cannot show 3D graphics, so the game cannot start here.');
     return;
   }
   resize();
@@ -160,6 +166,10 @@ function boot(d) {
 const hot = window.claude && window.claude.hot;
 
 initIcons();
+translatePage();
+// The name of the game stays, though its words have translations of their own
+$('rage').previousSibling.data = 'Wizard ';
+$('rage').textContent = 'Rage';
 initAudio();
 initInput();
 initMute();
@@ -174,6 +184,7 @@ initTrophies();
 initLobby();
 initTutorial();
 initProfile();
+initLanguage();
 initCustom();
 initWake();
 initNews();
@@ -201,7 +212,7 @@ $('rage').onclick = () => {
   drawMaps();
   $('tag').hidden = true;
   $('rageStatus').hidden = false;
-  $('rageStatus').textContent = 'Everything is open.';
+  $('rageStatus').textContent = t('Everything is open.');
   beep(220, 880, 0.7, 'sawtooth', 0.08);
 };
 if (hot && hot.snapshot) hot.snapshot(() => (mode === 'demo' || net || w.over ? {} : { v: 10, mode, w }));

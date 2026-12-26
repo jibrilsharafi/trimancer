@@ -69,7 +69,7 @@
 <canvas id="gl"></canvas><div id="cover" aria-hidden="true"></div><canvas id="fx"></canvas>
 
 <section id="home" class="screen">
-<nav class="corner" aria-label="Your mage and settings"><button id="toAccount"><svg class="i" aria-hidden="true"><use href="#mage"/></svg><span>Mage<span class="more"> and pet</span></span></button><button id="toRuns" aria-label="Trophies and matches"><svg class="i" aria-hidden="true"><use href="#cup"/></svg></button><button id="toSettings" aria-label="Settings"><svg class="i" aria-hidden="true"><use href="#cog"/></svg></button><button id="mute"></button><button id="full" hidden></button></nav>
+<nav class="corner" aria-label="Your mage and settings"><button id="toAccount"><svg class="i" aria-hidden="true"><use href="#mage"/></svg><span class="short">Mage</span><span class="more">Mage and pet</span></button><button id="toRuns" aria-label="Trophies and matches"><svg class="i" aria-hidden="true"><use href="#cup"/></svg></button><button id="toSettings" aria-label="Settings"><svg class="i" aria-hidden="true"><use href="#cog"/></svg></button><button id="mute"></button><button id="full" hidden></button></nav>
 <header><h1>Wizard <button id="rage" type="button">Rage</button></h1><p id="tag">100 mages, one storm. You cast where you walk.</p><p id="rageStatus" role="status" hidden></p><button class="plain" id="news" hidden></button></header>
 <div class="low"><div class="carousel"></div><div class="skill" role="group" aria-label="Difficulty"></div><p class="hint"></p>
 <div class="trio" id="first" role="group" aria-label="Play solo, choose your first element"></div>
@@ -81,6 +81,8 @@
 
 <section id="settings" class="screen page" hidden><div class="in">
 <header><h2>Settings</h2><button class="plain" data-icon="house" data-home>Home</button></header>
+<h3 id="languageL">Language</h3>
+<div class="segments languages" id="languages" role="group" aria-labelledby="languageL"></div>
 <h3>Touch controls</h3>
 <div class="layouts" id="layouts" role="group" aria-label="Touch controls">
 <button data-swap=""><span class="phone"><i class="walk"></i><i class="fire"></i></span>Walk left, cast right</button>

@@ -4,6 +4,8 @@
 
 **A mage battle royale in your browser. Nothing to install, no account.**
 
+English · Italiano · Français · Deutsch · Español
+
 <a href="https://jibrilsharafi.github.io/wizard-rage/"><img src="docs/play.svg" alt="Play now" height="72"></a>
 
 <a href="https://jibrilsharafi.github.io/wizard-rage/"><img src="docs/battle.webp" alt="Mages fighting on a lava field, on ice and between lava rivers" width="720"></a>

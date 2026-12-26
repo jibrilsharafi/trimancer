@@ -2,6 +2,7 @@
 import * as SIM from '../sim/index.js';
 import { MAPS, PERK, pureText, ROM, SAY, SAY_NAME, SKILL, STEP, STY, ULTD, UPS, upIcon, upName } from '../core/content.js';
 import { $, esc, face, ic } from '../core/dom.js';
+import { decimals, t } from '../core/lang.js';
 import { me, net, w } from '../core/state.js';
 import { ultIcon } from '../core/ult-icons.js';
 import { sayEmoji } from '../net/sync.js';
@@ -11,7 +12,7 @@ import { openBook } from './guide.js';
 import { mmss } from './widgets.js';
 
 export const spellName = p =>
-  SIM.NAMES[p.picks.slice(0, 3)] || [STEP[0][p.picks[0]], STEP[1][p.picks[1]]].filter(Boolean).join(' + ');
+  t(SIM.NAMES[p.picks.slice(0, 3)]) || [STEP[0][p.picks[0]], STEP[1][p.picks[1]]].filter(Boolean).join(' + ');
 
 let hk = '',
   ultShown = '';
@@ -23,7 +24,7 @@ export function hud(force) {
     q = Math.max(0, p.cd) / SIM.spell(p.picks, p.up).cd;
   c.style.setProperty('--p', (1 - q) * 100 + '%');
   c.className = p.picks[0] + (p.cd > 0 ? ' wait' : '');
-  const ct = p.cd > 0 ? p.cd.toFixed(1) : '';
+  const ct = p.cd > 0 ? decimals(p.cd.toFixed(1)) : '';
   if ($('cd').textContent !== ct) $('cd').textContent = ct;
   const U = $('ult');
   U.hidden = p.picks.length < 4;
@@ -33,33 +34,34 @@ export function hud(force) {
     if (recipe !== ultShown) {
       ultShown = recipe;
       $('ui').innerHTML = ultIcon(recipe);
-      U.setAttribute('aria-label', `Cast ultimate, ${SIM.ULT[recipe]}: ${ULTD[recipe]}`);
+      U.setAttribute('aria-label', t('Cast ultimate, {name}: {effect}', { name: t(SIM.ULT[recipe]), effect: ULTD[recipe] }));
       [...recipe].forEach((e, i) => U.style.setProperty(`--u${i}`, `var(--${e})`)); // its own elements around it
     }
     U.className = u > 0 ? 'wait' : '';
     U.style.setProperty('--p', (1 - u / SIM.ultCooldown(w, p)) * 100 + '%');
-    const t = u > 0 ? String(Math.ceil(u)) : '';
-    if ($('ucd').textContent !== t) $('ucd').textContent = t;
+    const secs = u > 0 ? String(Math.ceil(u)) : '';
+    if ($('ucd').textContent !== secs) $('ucd').textContent = secs;
   }
   const ping = net && !net.host && net.ping ? Math.round(net.ping / 10) * 10 : 0,
     k = [left, p.kills, p.picks, p.lvl, p.n, p.xp, p.max, ping, $('menu').hidden ? 0 : Math.floor(w.t)].join();
   if (k === hk && !force) return;
   hk = k;
+  const kills = t(p.kills === 1 ? '{n} kill' : '{n} kills', { n: p.kills });
   $('talk').hidden = !net;
   $('back').hidden = !w.practice || !!w.lesson;
   $('alive').hidden = w.practice || !!w.lesson;
   $('alive').textContent = w.practice
     ? ''
-    : `${left} alive${p.kills ? ` · ${p.kills} ${p.kills === 1 ? 'kill' : 'kills'}` : ''}${ping ? ` · ${ping} ms` : ''}`;
-  $('lv').textContent = `Lv ${p.lvl} ▾`;
-  face($('quit'), w.practice && !w.lesson ? 'arrow' : 'leave', w.lesson ? 'Leave tutorial' : w.practice ? 'Back to guide' : 'Leave match');
+    : `${t('{n} alive', { n: left })}${p.kills ? ` · ${kills}` : ''}${ping ? ` · ${ping} ms` : ''}`;
+  $('lv').textContent = `${t('Lv {n}', { n: p.lvl })} ▾`;
+  face($('quit'), w.practice && !w.lesson ? 'arrow' : 'leave', w.lesson ? t('Leave tutorial') : w.practice ? t('Back to guide') : t('Leave match'));
   $('facts').innerHTML = w.practice || w.lesson
-    ? `<b>${w.lesson ? 'Tutorial' : 'Practice'}</b>`
-    : `<b>${esc(w.custom ? w.custom.name : MAPS[w.map])}, ${net ? 'online' : SKILL[w.skill]}</b><span>${left} of ${w.mages.length} alive, ${mmss(w.t)}</span><span>${p.kills} ${p.kills === 1 ? 'kill' : 'kills'}, ${Math.round(p.dealt)} damage</span>`;
+    ? `<b>${t(w.lesson ? 'Tutorial' : 'Practice')}</b>`
+    : `<b>${esc(w.custom ? w.custom.name : MAPS[w.map])}, ${net ? t('online') : SKILL[w.skill]}</b><span>${t('{n} of {all} alive', { n: left, all: w.mages.length })}, ${mmss(w.t)}</span><span>${kills}, ${t('{n} damage', { n: Math.round(p.dealt) })}</span>`;
   $('lv').style.setProperty('--x', (w.practice && !w.lesson ? 100 : (p.xp / SIM.need(p.lvl)) * 100) + '%');
   $('ics').innerHTML = [...p.picks.slice(0, 3)].map(ic).join('');
   $('ups').innerHTML =
-    `<li><span></span><b>${spellName(p)}</b><span>${w.practice && !w.lesson ? '' : `${p.xp}/${SIM.need(p.lvl)} XP`}</span></li>` +
+    `<li><span></span><b>${spellName(p)}</b><span>${w.practice && !w.lesson ? '' : t('{n} XP', { n: `${p.xp}/${SIM.need(p.lvl)}` })}</span></li>` +
     [...'FWE']
       .filter(e => SIM.cnt(p, e))
       .map(
@@ -76,30 +78,30 @@ export function hud(force) {
       .join('');
 }
 
-// Exact before and after values for an upgrade card
+// Exact before and after values for an upgrade card: the number, its decimals and how it is written
 function stat(p, o, n) {
   const s = SIM.spell(p.picks, { ...p.up, [o]: n }),
     q = 1 + n * SIM.TUNE.up[o];
   return {
-    dmg: [s.dmg * SIM.hitDamage(p.picks[0]) * SIM.pure(p.picks), 0, ''],
-    rate: [s.cd, 2, ' s'],
-    range: [s.range, 0, ' m'],
-    size: [s.size * 100, 0, '%'],
-    move: [4.7 * q, 1, ' m/s'],
-    hp: [p.max + (n - (p.up.hp || 0)) * 22, 0, ''],
+    dmg: [s.dmg * SIM.hitDamage(p.picks[0]) * SIM.pure(p.picks), 0, '{n}'],
+    rate: [s.cd, 2, '{n} s'],
+    range: [s.range, 0, '{n} m'],
+    size: [s.size * 100, 0, '{n}%'],
+    move: [4.7 * q, 1, '{n} m/s'],
+    hp: [p.max + (n - (p.up.hp || 0)) * 22, 0, '{n}'],
     style: {
-      F: [SIM.TUNE.style.heat * 100 * q, 1, '% per hit'],
-      W: [SIM.TUNE.style.flow * SIM.cnt(p, 'W') * q, 0, ' HP/s'],
-      E: [SIM.TUNE.style.shield * SIM.cnt(p, 'E') * q, 0, ' shield'],
+      F: [SIM.TUNE.style.heat * 100 * q, 1, t('{n}% per hit')],
+      W: [SIM.TUNE.style.flow * SIM.cnt(p, 'W') * q, 0, t('{n} HP/s')],
+      E: [SIM.TUNE.style.shield * SIM.cnt(p, 'E') * q, 0, t('{n} shield')],
     }[SIM.main(p)],
   }[o];
 }
 
 const val = (p, o, n) => {
   const x = stat(p, o, n);
-  return x[0].toFixed(x[1]) + x[2];
+  return x[2].replace('{n}', decimals(x[0].toFixed(x[1])));
 };
-export const change = (p, o, a, b) => `${stat(p, o, a)[0].toFixed(stat(p, o, a)[1])} → ${val(p, o, b)}`;
+export const change = (p, o, a, b) => `${decimals(stat(p, o, a)[0].toFixed(stat(p, o, a)[1]))} → ${val(p, o, b)}`;
 /** Opens 'menu' (the match and your choices), 'opts' (sound, leave) or 'says' (emojis); anything else closes them. */
 export const menu = id => {
   for (const [panel, button] of [

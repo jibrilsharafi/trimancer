@@ -1,5 +1,6 @@
 // The button that hides the bars of the browser. It only shows where the browser can do it.
 import { $, face, ic } from '../core/dom.js';
+import { t } from '../core/lang.js';
 
 const page = document.documentElement;
 const active = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
@@ -9,7 +10,7 @@ const possible = () => (document.fullscreenEnabled || document.webkitFullscreenE
 
 function draw() {
   const on = active(),
-    name = on ? 'Exit full screen' : 'Full screen',
+    name = t(on ? 'Exit full screen' : 'Full screen'),
     icon = on ? 'shrink' : 'grow';
   $('full').innerHTML = ic(icon);
   $('full').setAttribute('aria-label', name);

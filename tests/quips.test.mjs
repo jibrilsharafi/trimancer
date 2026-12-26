@@ -6,7 +6,7 @@ test('a kill gets a line of its element, never the same twice in a row', () => {
   let last;
   for (let i = 0; i < 20; i++) {
     const line = killLine('Rue', 'WFE');
-    assert.ok(QUIPS.W.some(([them]) => line === `Rue ${them}`), line);
+    assert.ok(QUIPS.W.some(([them]) => line === them.replace('{name}', 'Rue')), line);
     assert.notEqual(line, last);
     last = line;
   }

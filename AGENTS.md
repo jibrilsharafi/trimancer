@@ -27,7 +27,7 @@ npm run banner  # redraw the title and the play button of the readme
 - Run `npm test`. Every push to `main` goes online.
 - Look at every screen you changed on a phone upright (390x844), a phone on its side (750x331) and a computer (1280x720). Nothing may overlap or be cut.
 - The game must be fair on every screen: all show the same square metres of ground (`js/render/view.js`).
-- Code, comments, commits and texts in the game are in English.
+- Code, comments and commits are in English. The game speaks English, Italian, French, German and Spanish, see Languages.
 
 ## Versions
 
@@ -58,6 +58,14 @@ The same action always has the same words, icon and style.
 - The way out of a page is at the top right.
 - In `index.html` write `data-icon="house"`. When the words change while playing, use `face(button, icon, text)` from `js/core/dom.js`.
 - Share buttons use `shareButton()` from `js/ui/widgets.js`, so they all answer "Copied" in the same way.
+
+## Languages
+
+- Write every text in English inside `t('...')` from `js/core/lang.js`. The English text is the key of `js/lang/it.js`, `fr.js`, `de.js` and `es.js`. Texts in `index.html` need no `t`.
+- One key is a whole sentence. Values have a name: `t('{name} got you', { name })`. One and many are two keys.
+- What is saved or sent to other devices stays in English, and is translated only on the screen.
+- `node tools/texts.mjs` lists what each language is missing. `npm test` fails until it is all there.
+- Translate the meaning and keep it as short as the English, or it does not fit on a phone.
 
 ## Texts
 

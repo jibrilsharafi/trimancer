@@ -2,6 +2,7 @@
 import * as SIM from '../sim/index.js';
 import { MAPS, MAP_NOTE, SKILL } from '../core/content.js';
 import { $, esc, ic } from '../core/dom.js';
+import { t } from '../core/lang.js';
 import {
   beaten,
   customSkill,
@@ -110,10 +111,10 @@ function paint(c) {
     card.querySelector('.state').innerHTML = guest
       ? ''
       : locked
-        ? `${ic('lock')}Win on ${MAPS[ORDER[i - 1]]}`
+        ? `${ic('lock')}${t('Win on {map}', { map: MAPS[ORDER[i - 1]] })}`
         : won < 0
           ? ''
-          : `${ic('check')}Won on ${SKILL[won]}`;
+          : `${ic('check')}${t('Won on {skill}', { skill: SKILL[won] })}`;
   });
   [...c.dots.children].forEach((dot, i) => dot.classList.toggle('on', i === c.at));
   c.root.querySelector('[data-turn="-1"]').disabled = c.at === 0;
@@ -128,15 +129,15 @@ function paintOwn(card, locked) {
   if (card.dataset.key === key) return;
   card.dataset.key = key;
   card.innerHTML = locked
-    ? `<h3>Your own arena</h3><p>Draw it, then play it</p><p class="state">${ic('lock')}Win on Master on any map</p>`
-    : `<h3>${esc(name)}</h3><p>${mages} mages</p><button class="plain edit">${ic('pencil')}<span>Edit</span></button><div class="plan" aria-hidden="true">${[...grid].map((t, i) => `<i class="${tileLook(t, i)}"></i>`).join('')}</div>`;
+    ? `<h3>${t('Your own arena')}</h3><p>${t('Draw it, then play it')}</p><p class="state">${ic('lock')}${t('Win on Master on any map')}</p>`
+    : `<h3>${esc(name)}</h3><p>${t('{n} mages', { n: mages })}</p><button class="plain edit">${ic('pencil')}<span>${t('Edit')}</span></button><div class="plan" aria-hidden="true">${[...grid].map((tile, i) => `<i class="${tileLook(tile, i)}"></i>`).join('')}</div>`;
 }
 
 function build(root) {
-  root.innerHTML = `<div class="reel" tabindex="0" role="group" aria-label="Maps, swipe or use the arrow keys">${ORDER.map(
-    map => map === OWN ? '<article class="map own"></article>' : `<article class="map m${map}"><h3>${MAPS[map]}</h3><p>${MAP_NOTE[map]}</p><p class="count">${ic('mage')}${SIM.ARENA[map].mages} mages</p><p class="state"></p></article>`,
+  root.innerHTML = `<div class="reel" tabindex="0" role="group" aria-label="${t('Maps, swipe or use the arrow keys')}">${ORDER.map(
+    map => map === OWN ? '<article class="map own"></article>' : `<article class="map m${map}"><h3>${MAPS[map]}</h3><p>${MAP_NOTE[map]}</p><p class="count">${ic('mage')}${t('{n} mages', { n: SIM.ARENA[map].mages })}</p><p class="state"></p></article>`,
   ).join('')}</div>
-  <button class="turn" data-turn="-1" aria-label="Previous map">‹</button><button class="turn" data-turn="1" aria-label="Next map">›</button>
+  <button class="turn" data-turn="-1" aria-label="${t('Previous map')}">‹</button><button class="turn" data-turn="1" aria-label="${t('Next map')}">›</button>
   <div class="dots" aria-hidden="true">${'<i></i>'.repeat(ORDER.length)}</div>`;
   const reel = root.querySelector('.reel'),
     c = { root, reel, cards: [...reel.children], dots: root.querySelector('.dots'), at: 0, sel: null, held: false, timer: 0 };
@@ -152,8 +153,8 @@ function build(root) {
   });
   // While a finger is down nothing is decided, even if it stops for a moment
   reel.addEventListener('touchstart', () => (c.held = true), { passive: true });
-  for (const t of ['touchend', 'touchcancel'])
-    reel.addEventListener(t, () => {
+  for (const type of ['touchend', 'touchcancel'])
+    reel.addEventListener(type, () => {
       c.held = false;
       rest();
     });
@@ -196,15 +197,15 @@ const onOwn = d => ORDER[reelOf(d.closest('.screen').id).at] === OWN;
 
 function hint(d, custom, locked) {
   if (isGuest()) return '';
-  if (custom) return myArena() ? '' : 'Walls close in some ground. Edit your arena and open a gap.';
-  if (locked && onOwn(d)) return 'Win on Master on any map to build your own arena.';
-  if (locked) return `Win on ${MAPS[ORDER[reelOf(d.closest('.screen').id).at - 1]]} to open this map.`;
+  if (custom) return myArena() ? '' : t('Walls close in some ground. Edit your arena and open a gap.');
+  if (locked && onOwn(d)) return t('Win on Master on any map to build your own arena.');
+  if (locked) return t('Win on {map} to open this map.', { map: MAPS[ORDER[reelOf(d.closest('.screen').id).at - 1]] });
   const map = selectedMap(),
     limit = skillLimit(map);
-  if (net) return 'Only solo wins open new maps and difficulties.';
-  if (limit < MASTER) return `Win on ${SKILL[limit]} here to open ${SKILL[limit + 1]}.`;
-  if (!customUnlocked()) return 'Win on Master to build your own arena.';
-  return beaten(map) === MASTER ? `You mastered ${MAPS[map]}.` : '';
+  if (net) return t('Only solo wins open new maps and difficulties.');
+  if (limit < MASTER) return t('Win on {skill} here to open {next}.', { skill: SKILL[limit], next: SKILL[limit + 1] });
+  if (!customUnlocked()) return t('Win on Master to build your own arena.');
+  return beaten(map) === MASTER ? t('You mastered {map}.', { map: MAPS[map] }) : '';
 }
 
 export function drawSkills() {
@@ -229,7 +230,7 @@ export function drawSkills() {
 
 function drawTag() {
   const { mages } = ownChosen() ? arena() : SIM.ARENA[selectedMap()];
-  $('tag').textContent = `${mages} mages, one storm. You cast where you walk.`;
+  $('tag').textContent = t('{n} mages, one storm. You cast where you walk.', { n: mages });
 }
 
 export function drawMaps() {

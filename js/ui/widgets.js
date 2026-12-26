@@ -1,13 +1,14 @@
 // Small pieces shared by several screens: toast, tip, element trio, mute button.
 import { EL, ROLES, STEP } from '../core/content.js';
 import { $, face, ic } from '../core/dom.js';
+import { t } from '../core/lang.js';
 import { save, store } from '../core/save.js';
 import { share } from '../core/share.js';
 
 export let toastT = 0;
 
-export function toast(t) {
-  $('toast').textContent = t;
+export function toast(text) {
+  $('toast').textContent = text;
   $('toast').style.opacity = 1;
   toastT = 1.8;
 }
@@ -32,10 +33,10 @@ export function shareButton(b, text, data, failed) {
   b.onclick = async () => {
     try {
       if (!(await share(data()))) return;
-      face(b, 'check', 'Copied');
+      face(b, 'check', t('Copied'));
     } catch {
       if (failed) return failed();
-      face(b, 'share', 'This browser cannot share');
+      face(b, 'share', t('This browser cannot share'));
     }
     clearTimeout(b.timer);
     b.timer = setTimeout(draw, 2000);
@@ -49,13 +50,13 @@ export const hideTip = () => {
 };
 
 /* Finished matches stay on this phone (last 60). */
-export const mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+export const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 const mute = () => {
   const icon = ic(save.mute ? 'nosnd' : 'snd');
   $('mute').innerHTML = icon;
-  $('mute').setAttribute('aria-label', save.mute ? 'Unmute' : 'Mute');
-  face($('mute2'), save.mute ? 'nosnd' : 'snd', save.mute ? 'Unmute' : 'Mute');
+  $('mute').setAttribute('aria-label', t(save.mute ? 'Unmute' : 'Mute'));
+  face($('mute2'), save.mute ? 'nosnd' : 'snd', t(save.mute ? 'Unmute' : 'Mute'));
 };
 
 export const start = e => `${STEP[0][e]}<br><b style="font-size:15px">${ROLES[e]}</b>`;

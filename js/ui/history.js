@@ -2,7 +2,8 @@
 import * as SIM from '../sim/index.js';
 import { MAPS, SKILL, upIcon, upName } from '../core/content.js';
 import { esc, ic } from '../core/dom.js';
-import { crowd, ordinal } from '../core/place.js';
+import { t } from '../core/lang.js';
+import { crowd, locale, number, ordinal } from '../core/place.js';
 import { save } from '../core/save.js';
 import { tally } from '../core/trophies.js';
 import { mmss } from './widgets.js';
@@ -12,16 +13,18 @@ const midnight = at => new Date(at).setHours(0, 0, 0, 0);
 /** "Today", "Yesterday", "24 December", with the year when it is another one. */
 export function dayName(at, now = Date.now()) {
   const days = Math.round((midnight(now) - midnight(at)) / DAY);
-  if (days === 0) return 'Today';
-  if (days === 1) return 'Yesterday';
+  if (days === 0) return t('Today');
+  if (days === 1) return t('Yesterday');
   const other = new Date(at).getFullYear() !== new Date(now).getFullYear();
-  return new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', ...(other && { year: 'numeric' }) });
+  return new Date(at).toLocaleDateString(locale, { day: 'numeric', month: 'long', ...(other && { year: 'numeric' }) });
 }
-const clock = at => new Date(at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-const number = n => Math.round(n).toLocaleString('en-US');
+const clock = at => new Date(at).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
 
 /** Older online matches did not keep how many were people. */
-const rivals = q => (q.hu || q.sk >= 0 ? crowd(q.of, q.hu || 1) : `${q.of} mages`);
+const rivals = q => (q.hu || q.sk >= 0 ? crowd(q.of, q.hu || 1) : t('{n} mages', { n: q.of }));
+
+/** What got you: a name is never translated. */
+const killer = by => (by === 'Yourself' ? t('Yourself') : by === 'Storm' ? t('Storm') : esc(by));
 
 const tiles = list => `<div class="tiles">${list.map(([n, name]) => `<div><b>${n}</b>${name}</div>`).join('')}</div>`;
 
@@ -31,15 +34,15 @@ function match(q) {
   const mage = { picks: q.pk },
     ups = Object.entries(q.up || {}),
     ultimate = q.pk.length > 3 && SIM.ULT[SIM.recipe(q.pk)];
-  return `<details class="match${q.pl === 1 ? ' first' : ''}"><summary><b>${ordinal(q.pl)}</b><span class="picks">${[...q.pk].map(ic).join('')}</span><span>Lv ${q.lv}</span><time>${clock(q.at)}</time></summary>
-<div class="inside"><div class="pills">${pill('atlas', esc(q.custom || MAPS[q.mp] || ''))}${q.sk < 0 ? pill('friends', 'Online') : pill('rise', SKILL[q.sk])}${pill('mage', rivals(q))}</div>${tiles([
-    [q.k, q.k === 1 ? 'kill' : 'kills'],
-    [number(q.dd), 'damage'],
-    [mmss(q.t), 'survived'],
+  return `<details class="match${q.pl === 1 ? ' first' : ''}"><summary><b>${ordinal(q.pl)}</b><span class="picks">${[...q.pk].map(ic).join('')}</span><span>${t('Lv {n}', { n: q.lv })}</span><time>${clock(q.at)}</time></summary>
+<div class="inside"><div class="pills">${pill('atlas', esc(q.custom || MAPS[q.mp] || ''))}${q.sk < 0 ? pill('friends', t('Online')) : pill('rise', SKILL[q.sk])}${pill('mage', rivals(q))}</div>${tiles([
+    [q.k, t(q.k === 1 ? 'kill' : 'kills')],
+    [number(Math.round(q.dd)), t('damage')],
+    [mmss(q.t), t('survived')],
   ])}<dl>${[
-    ['Spell', SIM.NAMES[q.pk.slice(0, 3)] || 'Unfinished'],
-    ultimate && ['Ultimate', ultimate],
-    q.by && ['Lost to', esc(q.by)],
+    [t('Spell'), t(SIM.NAMES[q.pk.slice(0, 3)] || 'Unfinished')],
+    ultimate && [t('Ultimate'), t(ultimate)],
+    q.by && [t('Lost to'), killer(q.by)],
   ]
     .filter(Boolean)
     .map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`)
@@ -50,19 +53,19 @@ function match(q) {
 
 export function history() {
   const runs = save.runs;
-  if (!runs.length) return '<p>No matches yet. Every match you finish shows up here, saved on this device only.</p>';
-  const t = tally(),
+  if (!runs.length) return `<p>${t('No matches yet. Every match you finish shows up here, saved on this device only.')}</p>`;
+  const c = tally(),
     best = key => Math.max(...runs.map(q => q[key])),
-    played = Math.max(t.matches, runs.length);
+    played = Math.max(c.matches, runs.length);
   let day = '';
   return (
     tiles([
-      [number(played), played === 1 ? 'match' : 'matches'],
-      [number(save.wins), save.wins === 1 ? 'win' : 'wins'],
-      [`${Math.round((save.wins / played) * 100)}%`, 'win rate'],
-      [number(Math.max(t.bestKills, best('k'))), 'most kills'],
-      [number(Math.max(t.bestDamage, best('dd'))), 'most damage'],
-      [Math.max(t.bestLevel, best('lv')), 'highest level'],
+      [number(played), t(played === 1 ? 'match' : 'matches')],
+      [number(save.wins), t(save.wins === 1 ? 'win' : 'wins')],
+      [`${Math.round((save.wins / played) * 100)}%`, t('win rate')],
+      [number(Math.max(c.bestKills, best('k'))), t('most kills')],
+      [number(Math.round(Math.max(c.bestDamage, best('dd')))), t('most damage')],
+      [Math.max(c.bestLevel, best('lv')), t('highest level')],
     ]) +
     runs
       .map(q => {

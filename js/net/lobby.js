@@ -4,6 +4,7 @@ import { EL, MAPS, SKILL } from '../core/content.js';
 import { country } from '../core/country.js';
 import { label } from '../core/label.js';
 import { $, face, ic, show } from '../core/dom.js';
+import { t } from '../core/lang.js';
 import { customSkill, ownChosen, selectedMap, selectedSkill } from '../core/progress.js';
 import { save } from '../core/save.js';
 import { mode, net, setMeId, setNet, w } from '../core/state.js';
@@ -21,16 +22,16 @@ import { beforeMatch } from '../ui/tutorial.js';
 import { myPet } from '../ui/pets.js';
 import { shareButton, trio } from '../ui/widgets.js';
 
-const lobMsg = t => {
-  $('lobMsg').textContent = t || '';
+const lobMsg = text => {
+  $('lobMsg').textContent = text || '';
 };
 
 const TROUBLE = {
-  offline: 'Could not reach the service that connects players. Check your internet connection.',
-  none: 'No game with this code. Check it with your friend.',
-  full: 'This game is full.',
-  busy: 'All the public games are taken. Join one, or create a private game.',
-  blocked: 'The two devices could not connect. Turn off any VPN, or try with both on the same Wi-Fi.',
+  offline: t('Could not reach the service that connects players. Check your internet connection.'),
+  none: t('No game with this code. Check it with your friend.'),
+  full: t('This game is full.'),
+  busy: t('All the public games are taken. Join one, or create a private game.'),
+  blocked: t('The two devices could not connect. Turn off any VPN, or try with both on the same Wi-Fi.'),
 };
 let invited = false; // came from a friend's link, so joining is the only thing to do
 let attempt = 0; // goes up when the player gives up waiting
@@ -93,7 +94,7 @@ async function enter(joining, anyone = false) {
   const nm = cleanName(save.nick),
     mine = ++attempt,
     host = !joining;
-  lobMsg('Connecting...');
+  lobMsg(t('Connecting...'));
   $('mkOpen').disabled = $('mkRoom').disabled = $('joinRoom').disabled = true;
   try {
     const [code, rm] = await open(joining, anyone);
@@ -133,10 +134,10 @@ async function enter(joining, anyone = false) {
     if (anyone) rm.card = () => net && card();
     rm.presence({ r: host ? 'h' : 'c', nm, el: 'F', cc: country(), pet: myPet() });
     pickArena();
-    rm.onPeers(onPeers, () => dropNet('The connection to the host ended.'));
+    rm.onPeers(onPeers, () => dropNet(t('The connection to the host ended.')));
     renderLobby();
   } catch (e) {
-    if (mine === attempt) lobMsg(TROUBLE[e.code] || 'Could not open the game. Try again in a moment.');
+    if (mine === attempt) lobMsg(TROUBLE[e.code] || t('Could not open the game. Try again in a moment.'));
   } finally {
     if (mine === attempt) $('mkOpen').disabled = $('mkRoom').disabled = $('joinRoom').disabled = false;
   }
@@ -166,10 +167,10 @@ function drawGames(games, state) {
     state === 'offline'
       ? TROUBLE.offline
       : games.length
-        ? `${games.length} public ${games.length === 1 ? 'game' : 'games'} open now`
+        ? t(games.length === 1 ? '{n} public game open now' : '{n} public games open now', { n: games.length })
         : state === 'looking'
-          ? 'Looking for public games...'
-          : 'No public games now. New ones show up here by themselves.';
+          ? t('Looking for public games...')
+          : t('No public games now. New ones show up here by themselves.');
   $('games').textContent = '';
   for (const [code, c] of games) {
     const people = whole(c.people, 1, MAX_PEOPLE),
@@ -180,11 +181,12 @@ function drawGames(games, state) {
       join = document.createElement('button');
     name.textContent = cleanName(c.name);
     const map = c.map === CUSTOM_BASE && c.custom ? cleanName(c.custom) : MAPS[cleanMap(c.map)];
-    more.textContent = `${people} of ${MAX_PEOPLE} players, ${map}, ${SKILL[whole(c.skill, 0, 3)]}${c.busy ? '. Match running' : ''}`;
+    const players = t('{n} of {max} players', { n: people, max: MAX_PEOPLE });
+    more.textContent = `${players}, ${map}, ${SKILL[whole(c.skill, 0, 3)]}${c.busy ? `. ${t('Match running')}` : ''}`;
     join.className = 'plain';
     join.disabled = people >= MAX_PEOPLE;
-    face(join, 'enter', 'Join');
-    join.setAttribute('aria-label', `Join the game of ${name.textContent}`);
+    face(join, 'enter', t('Join'));
+    join.setAttribute('aria-label', t('Join the game of {name}', { name: name.textContent }));
     join.onclick = () => beforeMatch('F', () => {
         show('lobby');
         enter(code);
@@ -245,14 +247,14 @@ export function renderLobby() {
   const on = !!net;
   $('lobOut').hidden = on;
   $('lobIn').hidden = !on;
-  if (on) face($('lobBack'), 'leave', 'Leave game');
-  else face($('lobBack'), 'house', 'Home');
+  if (on) face($('lobBack'), 'leave', t('Leave game'));
+  else face($('lobBack'), 'house', t('Home'));
   if (!on) {
     $('findBox').hidden = $('friendT').hidden = $('mkRoom').hidden = invited;
     $('lobHow').hidden = !invited;
     if (!$('lobby').hidden) lookForGames();
     $('joinRoom').classList.toggle('main', invited);
-    $('codeL').textContent = invited ? 'Game code' : 'Or join with their code';
+    $('codeL').textContent = t(invited ? 'Game code' : 'Or join with their code');
     lobKey = '';
     return;
   }
@@ -277,9 +279,9 @@ export function renderLobby() {
   drawMaps();
   const { customName } = net; // only a guest has it
   $('lobbyArena').hidden = net.host || !customName;
-  $('lobbyArena').textContent = customName ? `Custom arena, ${customName}` : '';
+  $('lobbyArena').textContent = customName ? t('Custom arena, {name}', { name: customName }) : '';
   $('lobIn').querySelector('.carousel').hidden = !net.host && !!customName;
-  $('codeCap').textContent = PUBLIC.includes(net.code) ? 'Public game, anyone can join' : 'Game code';
+  $('codeCap').textContent = t(PUBLIC.includes(net.code) ? 'Public game, anyone can join' : 'Game code');
   $('bigCode').textContent = net.code;
   const ul = $('who');
   ul.textContent = '';
@@ -291,17 +293,17 @@ export function renderLobby() {
     const name = document.createElement('span');
     name.textContent =
         label({ human: true, country: p.presence.cc, name: cleanName(p.sameTab ? net.nm : p.presence.nm) }) +
-          (p.sameTab ? ' (you)' : '') +
-          (p.presence.r === 'h' ? ', host' : '');
+          (p.sameTab ? ` (${t('you')})` : '') +
+          (p.presence.r === 'h' ? `, ${t('host')}` : '');
     li.append(
       b,
       name,
     );
     ul.append(li);
   }
-  $('whoT').textContent = `Players, ${ps.length} of ${MAX_PEOPLE}`;
-  $('elT').textContent = `Your first element is ${EL[net.el]}`;
-  $('arenaT').textContent = net.host ? 'Map and difficulty' : 'Map, chosen by the host';
+  $('whoT').textContent = t('Players, {n} of {max}', { n: ps.length, max: MAX_PEOPLE });
+  $('elT').textContent = t('Your first element is {element}', { element: EL[net.el] });
+  $('arenaT').textContent = t(net.host ? 'Map and difficulty' : 'Map, chosen by the host');
   for (const b of $('elTrio').children) b.setAttribute('aria-pressed', b.dataset.e === net.el);
   $('goNet').hidden = !net.host;
   const open = PUBLIC.includes(net.code),
@@ -311,29 +313,27 @@ export function renderLobby() {
   if (alone) {
     const li = document.createElement('li');
     li.className = 'coming';
-    li.innerHTML = `<span>${ic('friends')}</span><span>${open ? 'Waiting for players' : 'Waiting for friends'}<i>.</i><i>.</i><i>.</i></span>`;
+    li.innerHTML = `<span>${ic('friends')}</span><span>${t(open ? 'Waiting for players' : 'Waiting for friends')}<i>.</i><i>.</i><i>.</i></span>`;
     ul.append(li);
   }
   if (bots > 0) {
     const li = document.createElement('li');
     li.className = 'bots';
-    li.innerHTML = `<span>\u{1F916}</span><span>+${bots} ${bots === 1 ? 'bot' : 'bots'}</span>`;
+    li.innerHTML = `<span>\u{1F916}</span><span>${t(bots === 1 ? '+{n} bot' : '+{n} bots', { n: bots })}</span>`;
     ul.append(li);
   }
-  if (alone) face($('goNet'), 'friends', open ? 'Waiting for players' : 'Waiting for friends');
-  else face($('goNet'), 'start', busy ? 'Start new match' : 'Start match');
+  if (alone) face($('goNet'), 'friends', t(open ? 'Waiting for players' : 'Waiting for friends'));
+  else face($('goNet'), 'start', t(busy ? 'Start new match' : 'Start match'));
   $('goNet').disabled = alone || (net.host && (onLocked('lobby') || (ownChosen() && !net.custom)));
   $('lobWait').textContent = net.host
     ? alone
       ? open
-        ? 'You can start when at least one player joins. Keep this page open so others can find you.'
-        : `You can start when a friend joins. They open your link, or tap Play online and type ${net.code}.`
-      : 'Start when you want, bots take the other places. Keep this page open, it runs the match.'
+        ? t('You can start when at least one player joins. Keep this page open so others can find you.')
+        : t('You can start when a friend joins. They open your link, or tap Play online and type {code}.', { code: net.code })
+      : t('Start when you want, bots take the other places. Keep this page open, it runs the match.')
     : h
-      ? hostBusy()
-        ? 'A match is running. You play in the next one.'
-        : 'You are in. The host starts the match.'
-      : 'Looking for the game...';
+      ? t(hostBusy() ? 'A match is running. You play in the next one.' : 'You are in. The host starts the match.')
+      : t('Looking for the game...');
 }
 
 export function setEl(e) {
@@ -346,7 +346,7 @@ export function setEl(e) {
 const doJoin = () => {
   const c = $('code').value.trim().toUpperCase();
   if (!/^[A-Z]{4}$/.test(c)) {
-    lobMsg('The code has four letters.');
+    lobMsg(t('The code has four letters.'));
     return;
   }
   beforeMatch('F', () => {
@@ -363,13 +363,22 @@ export function openInvite() {
   show('lobby');
   renderLobby();
   $('code').value = m[1].toUpperCase();
-  lobMsg('Tap Join to enter the game.');
+  lobMsg(t('Tap Join to enter the game.'));
 }
 
 function openLobby() {
   invited = false;
   show('lobby');
   renderLobby();
+  lobMsg('');
+}
+
+const inviteLink = () => `${location.origin}${location.pathname}#join=${net.code}`;
+/** The player gave up waiting for the connection. */
+function stopEntering() {
+  attempt++;
+  stopLooking();
+  $('mkOpen').disabled = $('mkRoom').disabled = $('joinRoom').disabled = false;
   lobMsg('');
 }
 
@@ -381,9 +390,8 @@ export function initLobby() {
     });
   $('mkOpen').onclick = create(true);
   $('mkRoom').onclick = create(false);
-  const link = () => `${location.origin}${location.pathname}#join=${net.code}`;
   // Without a clipboard the link is there to copy by hand
-  shareButton($('invite'), 'Share invite link', () => ({ title: 'Wizard Rage', url: link() }), () => lobMsg(link()));
+  shareButton($('invite'), t('Share invite link'), () => ({ title: 'Wizard Rage', url: inviteLink() }), () => lobMsg(inviteLink()));
   // A link only helps when friends can open this page too
   $('invite').hidden = !location.protocol.startsWith('http') || ['localhost', '127.0.0.1'].includes(location.hostname);
   addEventListener('hashchange', openInvite);
@@ -392,10 +400,7 @@ export function initLobby() {
     if (e.key === 'Enter') doJoin();
   });
   $('lobBack').onclick = () => {
-    attempt++;
-    stopLooking();
-    $('mkOpen').disabled = $('mkRoom').disabled = $('joinRoom').disabled = false;
-    lobMsg('');
+    stopEntering();
     demo();
   };
   $('goNet').onclick = hostStart;

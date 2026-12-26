@@ -1,19 +1,20 @@
 // Arena editor: pick a tile, then tap or drag over the grid.
 import { $, show } from '../core/dom.js';
+import { t } from '../core/lang.js';
 import { customUnlocked } from '../core/progress.js';
 import { save, store } from '../core/save.js';
 import { CENTER, cleanCustom, CUSTOM_MAGES, EMPTY_GRID, GRID_SIZE, sealedTiles } from '../sim/custom.js';
 import { demo } from './flow.js';
 
 const TILES = {
-  w: ['wall', 'Wall'],
-  r: ['rocks', 'Rocks'],
-  b: ['bush', 'Bush'],
-  i: ['ice', 'Ice'],
-  l: ['lava', 'Lava'],
-  p: ['pad', 'Jump'],
-  s: ['shrine', 'Shrine'],
-  '.': ['grass', 'Erase'],
+  w: ['wall', t('Wall')],
+  r: ['rocks', t('Rocks')],
+  b: ['bush', t('Bush')],
+  i: ['ice', t('Ice')],
+  l: ['lava', t('Lava')],
+  p: ['pad', t('Jump')],
+  s: ['shrine', t('Shrine')],
+  '.': ['grass', t('Erase')],
 };
 
 /** Arenas drawn on the first, smaller grid keep their place in the middle. */
@@ -44,15 +45,21 @@ function draw() {
     b.className = tileLook(grid[i], i);
     b.setAttribute(
       'aria-label',
-      `Row ${Math.floor(i / GRID_SIZE) + 1}, column ${(i % GRID_SIZE) + 1}: ${i === CENTER || grid[i] !== '.' ? name : 'Grass'}`,
+      t('Row {row}, column {column}: {tile}', {
+        row: Math.floor(i / GRID_SIZE) + 1,
+        column: (i % GRID_SIZE) + 1,
+        tile: i === CENTER || grid[i] !== '.' ? name : t('Grass'),
+      }),
     );
   });
   for (const b of $('brush').children) b.setAttribute('aria-pressed', b.dataset.tile === brush);
   for (const b of $('arenaMages').children) b.setAttribute('aria-pressed', Number(b.dataset.n) === mages);
   const closed = sealedTiles(grid).length > 0;
-  $('arenaNote').textContent = closed
-    ? 'Some ground is closed in by walls. Open a gap to play here.'
-    : 'Tap or drag to paint. The shrine in the middle always stays.';
+  $('arenaNote').textContent = t(
+    closed
+      ? 'Some ground is closed in by walls. Open a gap to play here.'
+      : 'Tap or drag to paint. The shrine in the middle always stays.',
+  );
 }
 
 function paint(i) {
@@ -148,8 +155,8 @@ export function initCustom() {
   grid.addEventListener('pointermove', e => {
     if (e.pointerId === painting) stroke(e);
   });
-  for (const t of ['pointerup', 'pointercancel'])
-    grid.addEventListener(t, e => {
+  for (const type of ['pointerup', 'pointercancel'])
+    grid.addEventListener(type, e => {
       if (e.pointerId === painting) painting = null;
     });
   grid.addEventListener('click', e => {

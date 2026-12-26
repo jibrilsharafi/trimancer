@@ -85,6 +85,12 @@
   color: #14110c;
 }
 
+/* Five names do not fit in one row of a phone */
+.segments.languages {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+}
+
 /* Touch controls, drawn as two small phones */
 .layouts {
   display: grid;

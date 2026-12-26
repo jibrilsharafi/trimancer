@@ -1,16 +1,19 @@
 // The version of the game and what changed in each one, newest first. package.json has the same number.
 // A note is [icon, title, what it means for you], or one sentence for small things.
+// From 1.1.0 on they are translated, the older ones stay in English.
+import { t } from './lang.js';
+
 export const CHANGES = [
   {
     version: '1.1.0',
-    title: 'Bring your friends. Or strangers.',
+    title: t('Bring your friends. Or strangers.'),
     notes: [
-      ['friends', 'Play with anyone', 'Open a public game or join one, up to 16 people. Say hi with an emoji.'],
-      ['cup', '40 trophies', 'For winning, for losing, and for blowing yourself up.'],
-      ['mage', 'A new wardrobe', 'Trophies open pets, robes, beards and hats. One hat is a traffic cone.'],
-      ['snd', 'Our own music', 'It heats up when the match does.'],
-      ['guard', 'Your shield, in numbers', 'It is the gold part of your health bar.'],
-      ['eye', 'A sharper picture', 'Clean edges on every screen, and a guide with less to read and more to try.'],
+      ['friends', t('Play with anyone'), t('Open a public game or join one, up to 16 people. Say hi with an emoji.')],
+      ['cup', t('40 trophies'), t('For winning, for losing, and for blowing yourself up.')],
+      ['mage', t('A new wardrobe'), t('Trophies open pets, robes, beards and hats. One hat is a traffic cone.')],
+      ['snd', t('Our own music'), t('It heats up when the match does.')],
+      ['guard', t('Your shield, in numbers'), t('It is the gold part of your health bar.')],
+      ['eye', t('A sharper picture'), t('Clean edges on every screen, and a guide with less to read and more to try.')],
     ],
   },
   {

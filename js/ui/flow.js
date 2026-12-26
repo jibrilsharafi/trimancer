@@ -1,6 +1,7 @@
 // Starts the demo, a match or a practice.
 import * as SIM from '../sim/index.js';
 import { show } from '../core/dom.js';
+import { t } from '../core/lang.js';
 import { customSkill, ownChosen, selectedMap, selectedSkill } from '../core/progress.js';
 import { save, store } from '../core/save.js';
 import { floats, fresh, me, seed, setMeId, setMode, setSeed, setWait, setWorld } from '../core/state.js';
@@ -64,9 +65,11 @@ export function practice(p) {
   show('hud');
   hud(true);
   toast(
-    save.oneHand
-      ? 'Tap anywhere for the spell, tap the small button for the ultimate.'
-      : 'Hold the big button for the spell, tap the small one for the ultimate.',
+    t(
+      save.oneHand
+        ? 'Tap anywhere for the spell, tap the small button for the ultimate.'
+        : 'Hold the big button for the spell, tap the small one for the ultimate.',
+    ),
   );
 }
 

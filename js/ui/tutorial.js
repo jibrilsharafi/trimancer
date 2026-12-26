@@ -2,6 +2,7 @@
 import * as SIM from '../sim/index.js';
 import { beep } from '../core/audio.js';
 import { $, show } from '../core/dom.js';
+import { t } from '../core/lang.js';
 import { save, store } from '../core/save.js';
 import { floats, me, seed, setMeId, setMode, setPickAsk, setSeed, setWorld, w } from '../core/state.js';
 import { flash, ringFx } from '../render/effects.js';
@@ -47,7 +48,7 @@ function duel(p) {
   while (SIM.ringAt(w, w.t) > 24) w.t++;
   for (const m of w.mages.slice(2)) m.alive = false;
   const side = p.x > 0 ? -1 : 1; // the far side of the shrine
-  Object.assign(rival, { dummy: false, bot: true, name: 'Rival', alive: true, hp: 220, max: 220, x: side * 11, z: -4, cd: 2, kx: 0, kz: 0 });
+  Object.assign(rival, { dummy: false, bot: true, name: t('Rival'), alive: true, hp: 220, max: 220, x: side * 11, z: -4, cd: 2, kx: 0, kz: 0 });
   rival.ai.k = 0.2;
   Object.assign(p, { alive: true, hp: p.max, burn: 0, place: 0 });
   if (Math.hypot(p.x, p.z) > 18) Object.assign(p, { x: 0, z: 5, vx: 0, vz: 0 });
@@ -58,8 +59,8 @@ function duel(p) {
    goal() for the arrow around the mage, and the button to point at. */
 const STEPS = [
   {
-    title: 'Walk',
-    text: () => (touch() ? 'Drag with your thumb and reach the lights.' : 'Reach the lights with WASD or the arrow keys.'),
+    title: t('Walk'),
+    text: () => t(touch() ? 'Drag with your thumb and reach the lights.' : 'Reach the lights with WASD or the arrow keys.'),
     hand: true,
     begin(p) {
       w.hearts.length = 0; // they come later
@@ -82,19 +83,21 @@ const STEPS = [
     },
   },
   {
-    title: 'Cast',
+    title: t('Cast'),
     text: () =>
       save.oneHand
-        ? 'Walk toward the dummy and tap anywhere.'
-        : `Walk toward the dummy and hold ${touch() ? 'the big button' : keyName(castKey())}.`,
+        ? t('Walk toward the dummy and tap anywhere.')
+        : touch()
+          ? t('Walk toward the dummy and hold the big button.')
+          : t('Walk toward the dummy and hold {key}.', { key: keyName(castKey()) }),
     point: 'cast',
     begin: p => (from = { dealt: p.dealt }),
     goal: () => closest(w.mages.filter(m => m.dummy)),
     done: p => (p.dealt - from.dealt) / (SIM.hitDamage(p.picks[0]) * 3),
   },
   {
-    title: 'XP',
-    text: () => 'Every crystal is 1 XP. Fill the bar to level up.',
+    title: t('XP'),
+    text: () => t('Every crystal is 1 XP. Fill the bar to level up.'),
     point: 'lv',
     begin(p) {
       p.xp = 0;
@@ -111,18 +114,23 @@ const STEPS = [
     quick: true, // the cards are already on screen
   },
   {
-    title: 'Level up',
-    text: () => `${touch() ? 'Tap a card' : 'Press 1, 2 or 3'} to get stronger. The match never waits.`,
+    title: t('Level up'),
+    text: () =>
+      t(
+        touch()
+          ? 'Tap a card to get stronger. The match never waits.'
+          : 'Press 1, 2 or 3 to get stronger. The match never waits.',
+      ),
     done: p => (p.n >= p.lvl - 1 ? 1 : 0),
   },
   {
-    title: 'Mix elements',
+    title: t('Mix elements'),
     text: p =>
       p.picks.length < 2
-        ? 'Level 5! Add a second element.'
+        ? t('Level 5! Add a second element.')
         : p.lvl < 9
-          ? 'Your spell has changed. Try it!'
-          : 'Level 9! Add the last one. Every mix is a different spell.',
+          ? t('Your spell has changed. Try it!')
+          : t('Level 9! Add the last one. Every mix is a different spell.'),
     begin(p) {
       grant(p, 5);
       from = { cd: p.cd };
@@ -139,17 +147,21 @@ const STEPS = [
     },
   },
   {
-    title: 'The ultimate',
+    title: t('The ultimate'),
     text: p =>
-      p.picks.length < 4 ? 'Level 13! Choose your ultimate.' : `${touch() ? 'Tap the new button' : `Press ${keyName(ultKey())}`} and watch.`,
+      p.picks.length < 4
+        ? t('Level 13! Choose your ultimate.')
+        : touch()
+          ? t('Tap the new button and watch.')
+          : t('Press {key} and watch.', { key: keyName(ultKey()) }),
     point: 'ult',
     begin: p => grant(p, 13),
     done: p => (p.picks.length < 4 ? 0 : p.ucd > 0 ? 1 : 0.5),
     pause: 2.5, // time to enjoy it
   },
   {
-    title: 'Hearts',
-    text: () => 'You are hurt, and health does not come back. Grab a heart!',
+    title: t('Hearts'),
+    text: () => t('You are hurt, and health does not come back. Grab a heart!'),
     begin(p) {
       p.hp = Math.round(p.max * 0.35);
       from = { hp: p.hp };
@@ -160,8 +172,8 @@ const STEPS = [
     done: p => (p.hp > from.hp ? 1 : 0),
   },
   {
-    title: 'Shrine',
-    text: () => 'Stay on the shrine for 3 seconds to win 20 XP.',
+    title: t('Shrine'),
+    text: () => t('Stay on the shrine for 3 seconds to win 20 XP.'),
     begin() {
       w.shrines[0].cool = 0;
       w.school = true;
@@ -171,8 +183,13 @@ const STEPS = [
     end: () => (w.school = false),
   },
   {
-    title: 'Last mage standing',
-    text: () => (from.lost ? 'Try again! Stay out of the storm and beat your rival.' : 'The storm is closing. Stay inside and beat your rival!'),
+    title: t('Last mage standing'),
+    text: () =>
+      t(
+        from.lost
+          ? 'Try again! Stay out of the storm and beat your rival.'
+          : 'The storm is closing. Stay inside and beat your rival!',
+      ),
     begin(p) {
       from = { lost: false };
       duel(p);
@@ -192,8 +209,8 @@ const STEPS = [
     },
   },
   {
-    title: 'You won!',
-    text: () => 'You are ready for a real match.',
+    title: t('You won!'),
+    text: () => t('You are ready for a real match.'),
     last: true,
   },
 ];
@@ -209,7 +226,7 @@ function draw() {
     text = s.text(p);
   if ($('coachP').textContent !== text) $('coachP').textContent = text;
   $('coachT').textContent = s.title;
-  $('coachN').textContent = `${step + 1} of ${STEPS.length}`;
+  $('coachN').textContent = t('{n} of {all}', { n: step + 1, all: STEPS.length });
   $('coachGo').hidden = !s.last;
   $('coachSkip').hidden = !!s.last;
   $('coachBar').hidden = !!s.last;

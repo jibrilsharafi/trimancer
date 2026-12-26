@@ -1,6 +1,7 @@
 // Per-frame network work for host and guests.
 import * as SIM from '../sim/index.js';
 import { SAY } from '../core/content.js';
+import { t } from '../core/lang.js';
 import { ended, meId, mode, net, w, watched } from '../core/state.js';
 import { puppet } from './guest.js';
 import { away, hostInputs, queueEvents, say, snap } from './host.js';
@@ -65,5 +66,5 @@ export function netWatch() {
     if (busy !== net.busy) net.rm.presence({ busy: (net.busy = busy) });
   }
   const quiet = performance.now() - net.lastSnap > 1500;
-  if (!net.host && mode === 'match' && !ended && quiet && toastT <= 0) toast('Waiting for the host...');
+  if (!net.host && mode === 'match' && !ended && quiet && toastT <= 0) toast(t('Waiting for the host...'));
 }

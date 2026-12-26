@@ -1,5 +1,6 @@
 // Touch, mouse and keyboard: drag to walk, Cast fires where you are walking.
 import { $ } from '../core/dom.js';
+import { t } from '../core/lang.js';
 import { save } from '../core/save.js';
 import {
   castAsk,
@@ -29,9 +30,21 @@ export const ultKey = () => {
   if (bindable(save.ultKey) && save.ultKey !== castKey()) return save.ultKey;
   return castKey() === 'KeyQ' ? 'Space' : 'KeyQ';
 };
+/* The keys with a name of their own in other languages */
+const KEYS = {
+  Space: t('Space'),
+  Enter: t('Enter'),
+  Backspace: t('Backspace'),
+  ShiftLeft: t('Left Shift'),
+  ShiftRight: t('Right Shift'),
+  ControlLeft: t('Left Control'),
+  ControlRight: t('Right Control'),
+  AltLeft: t('Left Alt'),
+  AltRight: t('Right Alt'),
+};
 /** "ShiftLeft" becomes "Left Shift", "KeyQ" becomes "Q". */
 export const keyName = code =>
-  code.replace(/^(Key|Digit)/, '').replace(/^(Shift|Control|Alt)(Left|Right)$/, '$2 $1').replace(/([a-z])([A-Z0-9])/g, '$1 $2');
+  KEYS[code] || code.replace(/^(Key|Digit)/, '').replace(/([a-z])([A-Z0-9])/g, '$1 $2');
 export const padHome = () => {
   // With one hand the pad waits next to the buttons, under the same thumb
   const side = save.oneHand ? 194 : 86,
@@ -39,12 +52,12 @@ export const padHome = () => {
   return [left ? side + notch.left : innerWidth - side - notch.right, innerHeight - (sideways() ? 92 : 112)];
 };
 /** The first thing a player reads in a match. */
-export const walkTip = () => `Drag to walk. ${save.oneHand ? 'Tap to cast.' : 'You cast where you walk.'}`;
+export const walkTip = () => t(save.oneHand ? 'Drag to walk. Tap to cast.' : 'Drag to walk. You cast where you walk.');
 export const refreshControls = () => {
   document.body.classList.toggle('swap-touch', !!save.swapTouch);
   document.body.classList.toggle('one-hand', !!save.oneHand);
-  $('cast').title = `Cast spell (${keyName(castKey())})`;
-  $('ult').title = `Cast ultimate (${keyName(ultKey())})`;
+  $('cast').title = t('Cast spell ({key})', { key: keyName(castKey()) });
+  $('ult').title = t('Cast ultimate ({key})', { key: keyName(ultKey()) });
 };
 let castId = null;
 /** What the player walks with, "keys" or "touch". Keys get more help with aiming. */
@@ -151,15 +164,15 @@ export function initInput() {
   addEventListener('pointermove', e => {
     if (stick.on && e.pointerId === stick.id) tilt(e);
   });
-  for (const t of ['pointerup', 'pointercancel'])
-    addEventListener(t, e => {
-      if (stick.on && e.pointerId === stick.id) save.oneHand && t === 'pointerup' ? lift(e) : freeStick();
+  for (const type of ['pointerup', 'pointercancel'])
+    addEventListener(type, e => {
+      if (stick.on && e.pointerId === stick.id) save.oneHand && type === 'pointerup' ? lift(e) : freeStick();
       if (e.pointerId === castId) {
         setCastOn(false);
         castId = null;
       }
     });
-  for (const t of ['touchstart', 'touchmove']) gl.addEventListener(t, e => e.preventDefault(), { passive: false });
+  for (const type of ['touchstart', 'touchmove']) gl.addEventListener(type, e => e.preventDefault(), { passive: false });
   addEventListener('blur', () => {
     drop();
     for (const k in keys) keys[k] = 0;

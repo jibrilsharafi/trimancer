@@ -33,6 +33,9 @@
 #toAccount .i {
   font-size: 22px;
 }
+.corner .short {
+  display: none;
+}
 .corner #mute {
   margin-left: auto;
 }
@@ -43,6 +46,9 @@
   }
   .corner .more {
     display: none;
+  }
+  .corner .short {
+    display: inline;
   }
 }
 #home header {

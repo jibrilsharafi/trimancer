@@ -1,5 +1,6 @@
 // Settings. The screen for your mage and pet is in wardrobe.js.
 import { $, show } from '../core/dom.js';
+import { t } from '../core/lang.js';
 import { eraseSave, save, store } from '../core/save.js';
 import { bindable, castKey, keyName, refreshControls, ultKey } from './input.js';
 import { openTutorial } from './tutorial.js';
@@ -13,7 +14,7 @@ function drawSettings() {
     ['castKey', castKey()],
     ['ultKey', ultKey()],
   ])
-    $(id).textContent = listening === id ? 'Press a key' : keyName(key);
+    $(id).textContent = listening === id ? t('Press a key') : keyName(key);
 }
 
 function setKey(id, code) {
@@ -79,12 +80,12 @@ function initSettings() {
       e.stopPropagation();
       if (e.code !== 'Escape') {
         if (!bindable(e.code)) {
-          $('keyNote').textContent = `${keyName(e.code)} is already used by the game. Try another key.`;
+          $('keyNote').textContent = t('{key} is already used by the game. Try another key.', { key: keyName(e.code) });
           return;
         }
         setKey(listening, e.code);
       }
-      $('keyNote').textContent = 'Walk with WASD or the arrows, choose upgrades with 1, 2 and 3.';
+      $('keyNote').textContent = t('Walk with WASD or the arrows, choose upgrades with 1, 2 and 3.');
       listening = null;
       drawSettings();
     },
