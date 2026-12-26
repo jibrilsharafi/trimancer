@@ -20,6 +20,7 @@ import {
   wait,
   watched,
 } from './core/state.js';
+import { watchMatch } from './core/tally.js';
 import { initLobby, openInvite, renderLobby } from './net/lobby.js';
 import { initWake } from './net/wake.js';
 import { netStep, netWatch } from './net/sync.js';
@@ -32,7 +33,6 @@ import { demo, initHome, play, practice } from './ui/flow.js';
 import { arena, initCustom } from './ui/custom.js';
 import { initFullscreen } from './ui/fullscreen.js';
 import { initGuide } from './ui/guide.js';
-import { initHistory } from './ui/history.js';
 import { hud, initHud } from './ui/hud.js';
 import { initNews } from './ui/news.js';
 import { initInput, input } from './ui/input.js';
@@ -40,6 +40,7 @@ import { drawMaps, initMaps } from './ui/maps.js';
 import { askPick, initPicks, setShown } from './ui/picks.js';
 import { finishMatch, initResults, showDeath } from './ui/results.js';
 import { initProfile } from './ui/profile.js';
+import { initTrophies } from './ui/trophies.js';
 import { coach, initTutorial } from './ui/tutorial.js';
 import { hideTip, initMute, setTipT, setToastT, tipT, toastT } from './ui/widgets.js';
 
@@ -73,6 +74,7 @@ function frame(ms) {
       }
     }
     if (w.lesson) coach(dt);
+    if (p && mode === 'match') watchMatch(w, p, dt);
     events();
     render(dt, ms / 1000);
   }
@@ -165,7 +167,7 @@ initHud();
 initPicks();
 initResults();
 initGuide();
-initHistory();
+initTrophies();
 initLobby();
 initTutorial();
 initProfile();

@@ -2,7 +2,7 @@
 import * as SIM from '../sim/index.js';
 import { show } from '../core/dom.js';
 import { customSkill, ownChosen, selectedMap, selectedSkill } from '../core/progress.js';
-import { save } from '../core/save.js';
+import { save, store } from '../core/save.js';
 import { floats, fresh, me, seed, setMeId, setMode, setSeed, setWait, setWorld } from '../core/state.js';
 import { leaveNet } from '../net/lobby.js';
 import { buildWorld } from '../render/world.js';
@@ -16,6 +16,7 @@ import { beforeMatch } from './tutorial.js';
 import { start, toast, trio } from './widgets.js';
 
 export function demo() {
+  store(); // what you picked up counts, even when you leave before the end
   leaveNet();
   setMeId(0);
   setMode('demo');

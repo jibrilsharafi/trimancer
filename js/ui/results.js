@@ -8,14 +8,17 @@ import { crowd, humansIn, ordinal } from '../core/place.js';
 import { deathLine, winLine } from '../core/quips.js';
 import { recordWin } from '../core/progress.js';
 import { shareText } from '../core/share.js';
-import { save, store } from '../core/save.js';
+import { save } from '../core/save.js';
 import { death, hits, me, net, setEnded, w } from '../core/state.js';
 import { renderLobby, setLobKey } from '../net/lobby.js';
+import { settle } from '../core/tally.js';
 import { demo } from './flow.js';
 import { spellName } from './hud.js';
 import { drop } from './input.js';
+import { drawTrophyButton, trophyLines } from './trophies.js';
 import { hideTip, mmss, shareButton } from './widgets.js';
 
+/** Keeps the match and returns what is worth saying about it: records, then trophies. */
 function addRun(p, T, by) {
   if (w.practice || p.saved) return '';
   p.saved = true;
@@ -43,7 +46,8 @@ function addRun(p, T, by) {
     },
     ...save.runs,
   ].slice(0, 60);
-  store();
+  p.got = settle(w, p);
+  drawTrophyButton();
   return first
     ? ''
     : p.place < bp
@@ -59,6 +63,7 @@ function report(p, T, note) {
   const s = p.picks.slice(0, 3),
     full = s.length > 2;
   return (
+    trophyLines(p.got || []) +
     (note ? `<p class="best">${note}</p>` : '') +
     `<div class="st">${[
       [ordinal(p.place), crowd(w.mages.length, humansIn(w))],

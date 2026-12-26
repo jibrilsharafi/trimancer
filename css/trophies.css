@@ -1,0 +1,232 @@
+/* Trophies, in the same page as the match history */
+#runTabs {
+  margin-bottom: 16px;
+}
+#toRuns {
+  position: relative;
+}
+#toRuns.fresh::after {
+  content: '';
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 0 2px #0c272d;
+}
+.bronze {
+  --c: #e09a62;
+}
+.silver {
+  --c: #d5e0e4;
+}
+.gold {
+  --c: #ffd24a;
+}
+.platinum {
+  --c: #a8f0ff;
+}
+.complete {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  gap: 6px 12px;
+  margin-bottom: 14px;
+  font-weight: 700;
+}
+.complete b {
+  font: 800 44px/1 'Grenze Gotisch', Georgia, serif;
+  color: var(--gold);
+}
+.far {
+  height: 8px;
+  border-radius: 4px;
+  background: #fff3d926;
+  overflow: hidden;
+}
+.far i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--gold);
+}
+.complete .far {
+  grid-column: 1 / 3;
+}
+.trophies {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.trophy {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--sky);
+}
+.trophy.won {
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--c) 60%, transparent);
+}
+.medal {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #07191d;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--c) 35%, transparent);
+  font-size: 30px;
+}
+.trophy .medal .i {
+  opacity: 0.45;
+}
+.trophy.won .medal {
+  background: var(--c);
+}
+.trophy.won .medal .i {
+  --c: #14110c;
+  opacity: 1;
+}
+.trophy b {
+  font-size: 18px;
+  line-height: 1.2;
+}
+#runsBody .trophy p {
+  margin: 2px 0 0;
+  color: var(--dim);
+  font-size: 16px;
+  line-height: 1.25;
+}
+#runsBody .trophy .prize {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--gold);
+  font-weight: 700;
+}
+.prize .i {
+  --c: var(--gold);
+  font-size: 14px;
+}
+.trophy .far {
+  margin-top: 7px;
+}
+.trophy .far i {
+  background: var(--c);
+}
+.trophy small {
+  color: var(--dim);
+  font-size: 14px;
+}
+.opened:is(.bronze, .silver, .gold, .platinum) {
+  text-align: left;
+  background: color-mix(in srgb, var(--c) 14%, transparent);
+  box-shadow: inset 0 0 0 2px var(--c);
+}
+.opened:is(.bronze, .silver, .gold, .platinum) .i {
+  --c: inherit;
+  fill: currentColor;
+  width: 34px;
+  height: 34px;
+}
+
+/* Match history */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.tiles div {
+  padding: 10px 4px;
+  border-radius: 14px;
+  background: var(--sky);
+  color: var(--dim);
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.2;
+}
+.tiles b {
+  display: block;
+  color: var(--ink);
+  font-size: 27px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.match {
+  margin-bottom: 8px;
+  border-radius: 14px;
+  background: var(--sky);
+}
+.match.first {
+  box-shadow: inset 0 0 0 2px #ffe08a90;
+}
+.match summary {
+  display: grid;
+  grid-template-columns: 62px 1fr auto auto 14px;
+  gap: 12px;
+  align-items: center;
+  min-height: 54px;
+  padding: 6px 14px;
+  border-radius: 14px;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 700;
+}
+.match summary::-webkit-details-marker {
+  display: none;
+}
+.match summary::after {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border: solid var(--dim);
+  border-width: 0 3px 3px 0;
+  transform: translateY(-3px) rotate(45deg);
+}
+.match[open] summary::after {
+  transform: translateY(3px) rotate(225deg);
+}
+.match summary:focus-visible {
+  outline: 3px solid var(--gold);
+}
+.match summary b {
+  font-size: 23px;
+  font-weight: 800;
+}
+.match.first summary b {
+  color: var(--gold);
+}
+.match .picks {
+  display: flex;
+  gap: 3px;
+  font-size: 20px;
+}
+.match time {
+  color: var(--dim);
+  font-weight: 500;
+}
+.match .inside {
+  padding: 2px 14px 14px;
+}
+.match .tiles div {
+  background: #07191d;
+}
+.match .tiles b {
+  font-size: 22px;
+}
+#runsBody .match dl {
+  margin: 8px 0 4px;
+}
+#runsBody .match dl > :is(dt, dd):nth-of-type(1) {
+  border-top: 0;
+}
+.match .inside > .pills:first-child {
+  margin: 0 0 10px;
+}

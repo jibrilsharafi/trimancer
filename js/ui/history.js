@@ -1,52 +1,76 @@
+// The list of finished matches: one line each, and the rest when you open it.
 import * as SIM from '../sim/index.js';
-import { EL, MAPS, SKILL } from '../core/content.js';
-import { $, esc, ic, show } from '../core/dom.js';
+import { MAPS, SKILL, upIcon, upName } from '../core/content.js';
+import { esc, ic } from '../core/dom.js';
 import { crowd, ordinal } from '../core/place.js';
 import { save } from '../core/save.js';
+import { tally } from '../core/trophies.js';
 import { mmss } from './widgets.js';
 
-const dl = a => `<dl>${a.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
+const DAY = 864e5;
+const midnight = at => new Date(at).setHours(0, 0, 0, 0);
+/** "Today", "Yesterday", "24 December", with the year when it is another one. */
+export function dayName(at, now = Date.now()) {
+  const days = Math.round((midnight(now) - midnight(at)) / DAY);
+  if (days === 0) return 'Today';
+  if (days === 1) return 'Yesterday';
+  const other = new Date(at).getFullYear() !== new Date(now).getFullYear();
+  return new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', ...(other && { year: 'numeric' }) });
+}
+const clock = at => new Date(at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+const number = n => Math.round(n).toLocaleString('en-US');
 
 /** Older online matches did not keep how many were people. */
 const rivals = q => (q.hu || q.sk >= 0 ? crowd(q.of, q.hu || 1) : `${q.of} mages`);
 
-function history() {
-  const R = save.runs;
-  if (!R.length) return '<p>No matches yet. Every match you finish shows up here, saved on this device only.</p>';
-  return (
-    `<div class="st">${[
-      [R.length, 'matches'],
-      [save.wins, 'wins'],
-      [ordinal(Math.min(...R.map(q => q.pl))), 'best place'],
-      [Math.max(...R.map(q => q.k)), 'most kills'],
-    ]
-      .map(([a, b]) => `<div><b>${a}</b>${b}</div>`)
-      .join('')}</div><h3>By first element</h3>` +
-    dl(
-      [...'FWE'].map(e => {
-        const l = R.filter(q => q.pk[0] === e);
-        return [
-          `<span style="display:flex;gap:6px;align-items:center">${ic(e)}${EL[e]}</span>`,
-          l.length
-            ? `${l.length} played, average place ${ordinal(Math.round(l.reduce((a, q) => a + q.pl, 0) / l.length))}, ${(l.reduce((a, q) => a + q.k, 0) / l.length).toFixed(1)} kills`
-            : 'Not played yet',
-        ];
-      }),
-    ) +
-    `<h3>Last matches</h3>` +
-    R.slice(0, 30)
-      .map(
-        q =>
-          `<div class="run"><b>${ordinal(q.pl)}</b><span>${[...q.pk].map(ic).join('')} ${SIM.NAMES[q.pk.slice(0, 3)] || 'Unfinished spell'}, level ${q.lv}</span><span>${q.k} ${q.k === 1 ? 'kill' : 'kills'}, ${q.dd} damage, ${mmss(q.t)}. ${esc(q.custom || MAPS[q.mp] || '')}, ${q.sk < 0 ? 'online' : SKILL[q.sk]}, ${rivals(q)}${q.by ? `. Lost to ${esc(q.by)}` : ''}</span></div>`,
-      )
-      .join('')
-  );
+const tiles = list => `<div class="tiles">${list.map(([n, name]) => `<div><b>${n}</b>${name}</div>`).join('')}</div>`;
+
+const pill = (icon, text) => `<span class="pill">${ic(icon)}${text}</span>`;
+
+function match(q) {
+  const mage = { picks: q.pk },
+    ups = Object.entries(q.up || {}),
+    ultimate = q.pk.length > 3 && SIM.ULT[SIM.recipe(q.pk)];
+  return `<details class="match${q.pl === 1 ? ' first' : ''}"><summary><b>${ordinal(q.pl)}</b><span class="picks">${[...q.pk].map(ic).join('')}</span><span>Lv ${q.lv}</span><time>${clock(q.at)}</time></summary>
+<div class="inside"><div class="pills">${pill('atlas', esc(q.custom || MAPS[q.mp] || ''))}${q.sk < 0 ? pill('friends', 'Online') : pill('rise', SKILL[q.sk])}${pill('mage', rivals(q))}</div>${tiles([
+    [q.k, q.k === 1 ? 'kill' : 'kills'],
+    [number(q.dd), 'damage'],
+    [mmss(q.t), 'survived'],
+  ])}<dl>${[
+    ['Spell', SIM.NAMES[q.pk.slice(0, 3)] || 'Unfinished'],
+    ultimate && ['Ultimate', ultimate],
+    q.by && ['Lost to', esc(q.by)],
+  ]
+    .filter(Boolean)
+    .map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`)
+    .join('')}</dl>${
+    ups.length ? `<div class="pills">${ups.map(([k, n]) => pill(upIcon(mage, k), `${upName(mage, k)[0]} ${n}`)).join('')}</div>` : ''
+  }</div></details>`;
 }
 
-export function initHistory() {
-  $('toRuns').onclick = () => {
-    $('runsBody').innerHTML = history();
-    show('runs');
-    $('runs').scrollTop = 0;
-  };
+export function history() {
+  const runs = save.runs;
+  if (!runs.length) return '<p>No matches yet. Every match you finish shows up here, saved on this device only.</p>';
+  const t = tally(),
+    best = key => Math.max(...runs.map(q => q[key])),
+    played = Math.max(t.matches, runs.length);
+  let day = '';
+  return (
+    tiles([
+      [number(played), played === 1 ? 'match' : 'matches'],
+      [number(save.wins), save.wins === 1 ? 'win' : 'wins'],
+      [`${Math.round((save.wins / played) * 100)}%`, 'win rate'],
+      [number(Math.max(t.bestKills, best('k'))), 'most kills'],
+      [number(Math.max(t.bestDamage, best('dd'))), 'most damage'],
+      [Math.max(t.bestLevel, best('lv')), 'highest level'],
+    ]) +
+    runs
+      .map(q => {
+        const name = dayName(q.at),
+          title = name === day ? '' : `<h3>${name}</h3>`;
+        day = name;
+        return title + match(q);
+      })
+      .join('')
+  );
 }
