@@ -143,72 +143,233 @@
   }
 }
 
-/* Your mage and pet: the mage stands above the sheet */
+/* Your mage and pet: the mage stands above the sheet, or beside it */
 #account {
   padding: 0;
   justify-content: space-between;
+}
+#stage {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  touch-action: none;
+  cursor: grab;
 }
 #account .top {
   margin: 0;
   padding: max(16px, env(safe-area-inset-top)) var(--right) 0 var(--left);
   text-shadow: 0 2px 4px #07191d;
+  pointer-events: none;
+}
+#account .top button {
+  pointer-events: auto;
 }
 .sheet {
-  max-height: min(64%, calc(100% - 200px)); /* the mage needs the rest */
-  overflow-y: auto;
-  padding: 12px var(--right) max(18px, env(safe-area-inset-bottom)) var(--left);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: min(468px, calc(100% - 270px)); /* the mage needs the rest */
+  padding: 10px var(--right) max(14px, env(safe-area-inset-bottom)) var(--left);
   border-radius: 24px 24px 0 0;
   background: #0c272df5;
 }
+.sheet .setting {
+  flex: none;
+  padding: 0;
+}
+.sheet .segments {
+  flex: none;
+}
+#looks {
+  flex: 0 1 auto;
+  margin: 0 -8px;
+  padding: 6px 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+#looks button {
+  position: relative;
+  padding: 0;
+}
 .swatches {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px 6px;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 10px 0;
   justify-items: center;
 }
 .swatches button {
   width: 36px;
   height: 36px;
   min-height: 0;
-  padding: 0;
   border-radius: 50%;
   background: var(--c);
   box-shadow: inset 0 0 0 1px #fff3d940;
 }
-/* One row that follows the finger. A mouse cannot swipe, so there all the colors stay in sight. */
-@media (pointer: coarse) {
-  #robe {
-    display: flex;
-    gap: 12px;
-    padding: 7px;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
-    touch-action: pan-x pan-y;
-  }
-  #robe::-webkit-scrollbar {
-    display: none;
-  }
-  #robe button {
-    flex: none;
-  }
+.swatches button::after {
+  content: '';
+  position: absolute;
+  inset: -5px -4px; /* easier to hit */
 }
-#beardColor {
+.swatches.robe {
+  grid-template-columns: repeat(6, 1fr);
+  gap: 14px 0;
+}
+.swatches.robe button {
+  width: 46px;
+  height: 46px;
+}
+.swatches.beardColor {
+  margin-bottom: 14px;
+}
+.pictures {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.pictures.beard {
   grid-template-columns: repeat(5, 1fr);
 }
-.swatches [aria-pressed='true'] {
+.pictures button {
+  height: 72px;
+  border-radius: 14px;
+  background: #1c4d54;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.pictures img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 3px;
+  object-fit: contain;
+}
+.pictures.pet button {
+  height: 88px;
+}
+#looks .locked img {
+  opacity: 0.7;
+}
+#looks .locked .i {
+  --c: var(--ink);
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  font-size: 16px;
+  filter: drop-shadow(0 0 2px #07191d) drop-shadow(0 0 1px #07191d);
+}
+#looks .swatches .locked .i {
+  right: -3px;
+  bottom: -3px;
+}
+#looks [aria-pressed='true'] {
   box-shadow:
-    0 0 0 3px #0c272d,
-    0 0 0 6px var(--gold);
+    0 0 0 2px #0c272d,
+    0 0 0 5px var(--gold);
+}
+/* On the mage only to try it */
+#looks .tried {
+  outline: 3px dashed var(--ink);
+  outline-offset: 2px;
+}
+#petNote,
+#lookNote {
+  flex: none;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.25;
+}
+#petNote {
+  color: var(--dim);
+}
+#petNote:empty {
+  display: none;
+}
+#lookNote {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 24px;
+  font-size: 17px;
+}
+#lookNote .i {
+  --c: var(--gold);
+  font-size: 22px;
+}
+#lookNote small {
+  color: var(--dim);
+  font-size: 15px;
 }
 @media (min-aspect-ratio: 1/1) {
-  #account .low {
+  .sheet {
     width: min(56%, 480px);
-    max-height: calc(100% - 70px);
-    overflow-y: auto;
+    height: min(440px, calc(100% - 66px));
     margin: auto 0 0 auto;
     padding-left: 16px;
     border-radius: 24px 0 0 0;
+  }
+  #account .setting {
+    position: absolute;
+    top: max(16px, env(safe-area-inset-top));
+    right: calc(var(--right) + 118px);
+    width: 270px;
+    padding: 0;
+    text-shadow: 0 2px 4px #07191d;
+  }
+}
+@media (min-width: 900px) and (min-height: 521px) {
+  .swatches.robe {
+    gap: 18px 0;
+  }
+  .swatches.robe button {
+    width: 56px;
+    height: 56px;
+  }
+  .pictures button {
+    height: 88px;
+  }
+}
+/* A phone on its side: everything in two rows */
+@media (min-aspect-ratio: 1/1) and (max-height: 520px) {
+  .sheet {
+    gap: 4px;
+    padding-top: 6px;
+    padding-bottom: max(6px, env(safe-area-inset-bottom));
+  }
+  .swatches.robe {
+    grid-template-columns: repeat(8, 1fr);
+  }
+  .swatches.robe button {
+    width: 40px;
+    height: 40px;
+  }
+  .swatches.beardColor {
+    margin-bottom: 9px;
+  }
+  .pictures {
+    grid-template-columns: repeat(6, 1fr);
+    gap: 7px;
+  }
+  .pictures button {
+    height: 60px;
+  }
+  .pictures.beard button {
+    height: 46px;
+  }
+  .pictures.pet {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .pictures.pet button {
+    height: 60px;
+  }
+  #petNote {
+    font-size: 15px;
+    line-height: 1.15;
+  }
+  #looks .pictures .locked .i {
+    right: 3px;
+    bottom: 3px;
+    font-size: 14px;
   }
 }
 
@@ -399,17 +560,6 @@
   }
 }
 
-/* Pet choice, with a line that says what the chosen one does */
-.pets b {
-  display: block;
-  margin: 6px 0;
-}
-.pets p {
-  min-height: 1.35em;
-  margin: 6px 0 0;
-  color: var(--dim);
-  font-size: 16px;
-}
 
 /* A thumb that shows how to drag, over the walking pad */
 #hand {

@@ -135,33 +135,64 @@ export const MAPS = SIM.ARENA.map(a => a.name);
 export const MAP_NOTE = ['Fire, snow and canyon', 'Maze of walls', 'Lava rivers', 'Rings of hedge', 'Slippery ice'];
 export const SKILL = ['Easy', 'Normal', 'Hard', 'Master'];
 
-/** Looks for your own mage. Saves keep the position in these lists, so only add at the end. */
+/* Looks for your own mage. Saves keep the position in these lists, so only add at the end.
+   The shapes of hats and beards are in js/render/gear.js. */
+/** Name, color, and what makes the special ones shine. */
 export const ROBES = [
   ['Ivory', 0xf5efdf],
-  ['Plum', 0x9b62d5],
-  ['Forest', 0x58ab75],
-  ['Ember', 0xc76847],
-  ['Glacier', 0x569dcc],
-  ['Rose', 0xe0709c],
-  ['Midnight', 0x3b4580],
+  ['Plum', 0x8a4fd0],
+  ['Forest', 0x1d6b3c],
+  ['Ember', 0xe2532a],
+  ['Glacier', 0x3f9df0],
+  ['Rose', 0xf07fb0],
+  ['Midnight', 0x2c3a94],
   ['Coal', 0x4a4e57],
+  ['Mustard', 0xf5c52c],
+  ['Crimson', 0x9c1630],
+  ['Slime', 0xa4dc2e],
+  ['Lagoon', 0x14a89a],
+  ['Lavender', 0xc9b2f7],
+  ['Starfire', 0xff8a14, { emissive: 0x6e2600 }],
+  ['Void', 0x1c1030, { emissive: 0x2a0860 }],
+  ['Platinum', 0x7d93b0, { emissive: 0x0c2036, specular: 0xffffff, shininess: 12 }],
 ];
-export const HATS = ['Classic', 'Tall', 'Wide'];
-/** Name and length, 0 is no beard. */
+export const HATS = [
+  'Classic',
+  'Tall',
+  'Wide',
+  'Crooked',
+  'Straw',
+  'Hood',
+  'Mushroom',
+  'Jester',
+  'Traffic cone',
+  'Cooking pot',
+  'Rubber duck',
+  'Crown',
+];
+/** Name and shape. */
 export const BEARDS = [
-  ['None', 0],
-  ['Short', 0.6],
-  ['Medium', 1],
-  ['Long', 1.45],
+  ['None', ''],
+  ['Short', 'short'],
+  ['Full', 'full'],
+  ['Long', 'long'],
+  ['Mustache', 'mustache'],
+  ['Goatee', 'goatee'],
+  ['Forked', 'forked'],
+  ['Braided', 'braided'],
+  ['Sideburns', 'sideburns'],
 ];
-/** The beard of who has never chosen one: medium. */
+/** The beard of who has never chosen one: full. */
 export const BEARD = 2;
 export const BEARD_COLORS = [
   ['White', 0xf4efe2],
-  ['Brown', 0x4a3328],
-  ['Ginger', 0xc9772e],
+  ['Brown', 0x5a3a28],
+  ['Ginger', 0xd9742a],
   ['Gray', 0x9aa3a8],
   ['Black', 0x23262e],
+  ['Blue', 0x3f86e0],
+  ['Moss', 0x6fa53a],
+  ['Gold', 0xffc62e],
 ];
 /** What three equal elements give, such as "Pure fire: +50% damage". */
 export const pureText = picks => `Pure ${EL[picks[0]].toLowerCase()}: +${Math.round((SIM.pure(picks) - 1) * 100)}% damage`;

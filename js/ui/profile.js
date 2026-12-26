@@ -1,18 +1,10 @@
-// Settings, and the screen for your mage and pet.
-import * as SIM from '../sim/index.js';
-import { BEARD, BEARD_COLORS, BEARDS, HATS, ROBES } from '../core/content.js';
+// Settings. The screen for your mage and pet is in wardrobe.js.
 import { $, show } from '../core/dom.js';
 import { eraseSave, save, store } from '../core/save.js';
-import { meId, seed, setMeId, setMode, setWorld, w } from '../core/state.js';
-import { cleanName } from '../net/codec.js';
-import { leaveNet } from '../net/lobby.js';
-import { buildWorld } from '../render/world.js';
-import { demo } from './flow.js';
 import { bindable, castKey, keyName, refreshControls, ultKey } from './input.js';
-import { drawPets, myPet } from './pets.js';
 import { openTutorial } from './tutorial.js';
+import { initWardrobe } from './wardrobe.js';
 
-/* ---- settings ---- */
 let listening = null; // the key button waiting for a key
 
 function drawSettings() {
@@ -102,74 +94,8 @@ function initSettings() {
   $('replayTutorial').onclick = () => openTutorial('F', null);
 }
 
-/* ---- account ---- */
-/** Shows your mage alone on the grass, facing you. */
-function pose() {
-  const world = SIM.create({ seed, player: w.booth ? w.mages[meId].picks : 'F', practice: true, pets: [myPet()] });
-  world.mages.length = 1;
-  for (const k of ['rocks', 'areas', 'walls', 'pads', 'shrines', 'gems', 'hearts']) world[k] = [];
-  Object.assign(world.mages[0], { x: 0, z: 0, fx: 0.2, fz: 0.98 });
-  world.booth = true;
-  setWorld(world);
-  buildWorld();
-}
-
-/** One choice: the names, and the colors when it is made of swatches. */
-const looks = (id, names, colors, usual = 0) => ({ names, colors, now: () => (names[save[id]] ? save[id] : usual) });
-const LOOKS = {
-  robe: looks('robe', ROBES.map(r => r[0]), ROBES.map(r => r[1])),
-  hat: looks('hat', HATS),
-  beard: looks('beard', BEARDS.map(b => b[0]), null, BEARD),
-  beardColor: looks('beardColor', BEARD_COLORS.map(c => c[0]), BEARD_COLORS.map(c => c[1])),
-};
-
-function drawLooks() {
-  for (const [id, { now }] of Object.entries(LOOKS))
-    for (const b of $(id).children) b.setAttribute('aria-pressed', b.dataset.v === String(now()));
-}
-
-function initAccount() {
-  for (const [id, { names, colors }] of Object.entries(LOOKS)) {
-    $(id).innerHTML = names
-      .map((name, v) =>
-        colors
-          ? `<button data-v="${v}" aria-label="${name}" style="--c:#${colors[v].toString(16).padStart(6, '0')}"></button>`
-          : `<button data-v="${v}">${name}</button>`,
-      )
-      .join('');
-    $(id).onclick = e => {
-      const b = e.target.closest('button');
-      if (!b) return;
-      save[id] = Number(b.dataset.v);
-      store();
-      drawLooks();
-      pose();
-    };
-  }
-  $('pets').addEventListener('click', pose);
-  $('toAccount').onclick = () => {
-    leaveNet();
-    setMeId(0);
-    setMode('practice');
-    pose();
-    $('profileName').value = save.nick || '';
-    drawLooks();
-    drawPets();
-    show('account');
-    $('robe').querySelector('[aria-pressed=true]').scrollIntoView({ block: 'nearest', inline: 'center' });
-    $('account').querySelector('.sheet').scrollTop = 0;
-  };
-  $('profileName').onchange = () => {
-    const typed = $('profileName').value.trim();
-    save.nick = typed ? cleanName(typed) : '';
-    $('profileName').value = save.nick;
-    store();
-  };
-  $('accountBack').onclick = demo;
-}
-
 export function initProfile() {
   for (const b of document.querySelectorAll('[data-home]')) b.onclick = () => show('home');
   initSettings();
-  initAccount();
+  initWardrobe();
 }

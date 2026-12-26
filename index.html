@@ -109,14 +109,14 @@
 </div></section>
 
 <section id="account" class="screen" hidden>
+<div id="stage" aria-hidden="true"></div>
 <header class="top"><h2>Mage and pet</h2><button class="plain" data-icon="house" id="accountBack">Home</button></header>
 <div class="low sheet">
 <label class="setting" for="profileName"><span>Name</span><input id="profileName" maxlength="12" placeholder="Mage" autocomplete="off"></label>
-<div class="setting"><span id="robeL">Robe</span><div class="swatches" id="robe" role="group" aria-labelledby="robeL"></div></div>
-<div class="setting"><span id="hatL">Hat</span><div class="segments" id="hat" role="group" aria-labelledby="hatL"></div></div>
-<div class="setting"><span id="beardL">Beard</span><div class="segments" id="beard" role="group" aria-labelledby="beardL"></div></div>
-<div class="setting"><span id="beardColorL">Beard color</span><div class="swatches" id="beardColor" role="group" aria-labelledby="beardColorL"></div></div>
-<div class="pets" id="pets"></div>
+<div class="segments" id="parts" role="group" aria-label="Part"><button data-part="robe">Robe</button><button data-part="hat">Hat</button><button data-part="beard">Beard</button><button data-part="pet">Pet</button></div>
+<div id="looks"></div>
+<p id="lookNote" role="status"></p>
+<p id="petNote"></p>
 </div>
 </section>
 
