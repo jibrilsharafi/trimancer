@@ -244,7 +244,7 @@ export function step(w, inputs, dt) {
       ultimate(w, m);
       m.rec = 0.6;
     } else if (i.fire && can && m.cd <= 0 && (!m.bot || face > 0.955 + 0.035 * m.ai.k)) {
-      cast(w, m);
+      cast(w, m, i.device);
       m.rec = 0.35 / (1 + (m.up.rate || 0) * TUNE.up.rate);
     }
   }

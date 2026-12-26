@@ -5,6 +5,8 @@ export const TUNE = {
   // Damage of three equal elements, against the reactions and styles that a mix has
   pure: { F: 1.5, W: 1.15, E: 1.05 },
   ultCooldown: 16,
+  // Degrees a player's spell may bend toward an enemy. Keys only have eight directions, 45 degrees apart
+  aim: { keys: 15, touch: 6 },
   // First element: how the shot flies
   form: {
     F: { speed: 14.5, r: 0.6, cd: 1.35, range: 11 },

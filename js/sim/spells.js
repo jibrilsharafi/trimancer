@@ -1,4 +1,5 @@
 // Casting, flying shots and the zones they leave behind.
+import { aim } from './aim.js';
 import { hitWall } from './arena.js';
 import { breakRocks, hurt, safe, status } from './combat.js';
 import { H, rnd } from './math.js';
@@ -6,18 +7,19 @@ import { petGuards } from './pets.js';
 import { pw, spell } from './rules.js';
 import { TUNE } from './tuning.js';
 
-export function cast(w, m) {
-  const s = spell(m.picks, m.up);
+export function cast(w, m, device) {
+  const s = spell(m.picks, m.up),
+    [ax, az] = aim(w, m, device);
   m.cd = s.cd * (1 - Math.min(0.35, 0.03 * m.heat * pw(m)));
   w.shots.push({
     id: w.nid++,
     own: m.id,
     p: m.picks,
     form: s.form,
-    x: m.x + m.fx * 0.9,
-    z: m.z + m.fz * 0.9,
-    vx: m.fx * s.speed,
-    vz: m.fz * s.speed,
+    x: m.x + ax * 0.9,
+    z: m.z + az * 0.9,
+    vx: ax * s.speed,
+    vz: az * s.speed,
     sp: s.speed,
     r: s.r,
     r0: s.r,
@@ -31,7 +33,7 @@ export function cast(w, m) {
     tr: 0,
     done: false,
   });
-  w.ev.push({ t: 'cast', x: m.x, z: m.z, f: s.form, id: m.id, a: Math.atan2(m.fz, m.fx) });
+  w.ev.push({ t: 'cast', x: m.x, z: m.z, f: s.form, id: m.id, a: Math.atan2(az, ax) });
 }
 
 function impact(w, p, x, z) {
