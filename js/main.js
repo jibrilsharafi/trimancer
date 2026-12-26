@@ -3,6 +3,7 @@ import * as SIM from './sim/index.js';
 import { beep, initAudio } from './core/audio.js';
 import { $, show, initIcons } from './core/dom.js';
 import { label } from './core/label.js';
+import { moodOf, music } from './core/music.js';
 import { ownChosen, rageTaps, selectedMap, tapRage } from './core/progress.js';
 import {
   ended,
@@ -20,6 +21,7 @@ import {
   wait,
   watched,
 } from './core/state.js';
+import { save } from './core/save.js';
 import { watchMatch } from './core/tally.js';
 import { initLobby, openInvite, renderLobby } from './net/lobby.js';
 import { initWake } from './net/wake.js';
@@ -105,6 +107,7 @@ function frame(ms) {
   }
   if (tipT > 0 && (setTipT(tipT - dt) <= 0 || !p || !p.alive)) hideTip();
   if (toastT > 0 && setToastT(toastT - dt) <= 0) $('toast').style.opacity = 0;
+  music({ ...moodOf(w, me(), mode), muted: !!save.mute, hidden: document.hidden });
 }
 
 // The balance lab opens the game with changed numbers in the address
